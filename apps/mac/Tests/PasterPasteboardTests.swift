@@ -91,6 +91,25 @@ final class PasterPasteboardTests: XCTestCase {
         XCTAssertEqual(text(in: restored), ["copied since"])
     }
 
+    /// one flavour its owner can no longer hand over — an office copy, an
+    /// app since quit — still leaves the rest of the clipboard to put back.
+    func testAnUnreadableFlavourKeepsTheRestOfTheClipboard() throws {
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        pasteboard.clearContents()
+        let item = NSPasteboardItem()
+        item.setString("what you had", forType: .string)
+        item.setDataProvider(
+            BrokenPromise(),
+            forTypes: [NSPasteboard.PasteboardType("com.example.promised")]
+        )
+        pasteboard.writeObjects([item])
+
+        let snapshot = try XCTUnwrap(Paster.snapshot(of: pasteboard))
+
+        XCTAssertEqual(text(in: snapshot), ["what you had"])
+    }
+
     // MARK: - a whole paste, with nothing typed anywhere
 
     func testAPastePostsTheKeyAndPutsTheClipboardBack() async throws {
@@ -208,6 +227,15 @@ final class PasterPasteboardTests: XCTestCase {
                 .compactMap { String(data: $0.data, encoding: .utf8) }
         }
     }
+}
+
+/// a promised flavour whose owner never delivers.
+private final class BrokenPromise: NSObject, NSPasteboardItemDataProvider {
+    func pasteboard(
+        _ pasteboard: NSPasteboard?,
+        item: NSPasteboardItem,
+        provideDataForType type: NSPasteboard.PasteboardType
+    ) {}
 }
 
 /// how many times a paste has asked, and the paste itself.

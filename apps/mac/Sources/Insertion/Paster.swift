@@ -296,8 +296,12 @@ final class Paster {
             representations.reserveCapacity(pasteboardItem.types.count)
 
             for type in pasteboardItem.types {
+                // a promise its owner can no longer keep (an office copy,
+                // an app since quit) costs that one flavour, not the whole
+                // clipboard: dropping the snapshot strands the transcript
+                // over what you had copied.
                 guard let data = pasteboardItem.data(forType: type) else {
-                    return nil
+                    continue
                 }
 
                 representations.append(
@@ -308,10 +312,15 @@ final class Paster {
                 )
             }
 
-            items.append(Snapshot.Item(representations: representations))
+            if !representations.isEmpty {
+                items.append(Snapshot.Item(representations: representations))
+            }
         }
 
-        guard pasteboard.changeCount == changeCount else {
+        // nothing readable at all is not an empty clipboard: putting
+        // "nothing" back would wipe the transcript too.
+        guard pasteboard.changeCount == changeCount,
+              items.isEmpty == pasteboardItems.isEmpty else {
             return nil
         }
 
