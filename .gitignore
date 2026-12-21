@@ -30,3 +30,6 @@ apps/mac/.build-dev/
 
 # the fidelity tool is its own package (apps/mac/Tools/fidelity)
 apps/mac/Tools/fidelity/.build/
+
+# the build made without xcode (see apps/mac/build-local.sh)
+apps/mac/.build-local/

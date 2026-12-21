@@ -129,6 +129,15 @@ jobs:
           fi
           echo "version smoke ok: $ACTUAL"
 
+      # a run by hand publishes nothing, so its dmg is left on the run.
+      - name: keep the dmg
+        if: env.PUBLISH != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: andrew-dictate-dmg
+          path: apps/mac/AndrewDictate-*.dmg
+          retention-days: 14
+
       # three lines a person wrote, the commit log folded underneath, and the
       # install block last. --generate-notes gave a compare link and nothing
       # else, because the work lands as commits rather than pull requests.
@@ -163,9 +172,9 @@ jobs:
             echo
             echo '---'
             echo
-            echo "install: \`brew install --cask jassuwu/tap/andrew-dictate\`, then \`xattr -dr com.apple.quarantine \"/Applications/Andrew Dictate.app\"\`, then \`open \"/Applications/Andrew Dictate.app\"\`. no dock icon — look for the gold badge in your menu bar."
+            echo "install: open the dmg and drag the app to applications, then \`xattr -dr com.apple.quarantine \"/Applications/Andrew Dictate.app\"\`, then \`open \"/Applications/Andrew Dictate.app\"\`. no dock icon — look for the gold badge in your menu bar."
             echo
-            echo "update: \`brew upgrade --cask jassuwu/tap/andrew-dictate\` — no xattr needed, your approval carries over"
+            echo "update: the same again over the old one. your permissions carry over, because the signer is the same."
             echo
             echo "sha256: $(cat dmg.sha256)"
           } >> notes.md
