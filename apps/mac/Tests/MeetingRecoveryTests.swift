@@ -41,8 +41,8 @@ final class MeetingRecoveryTests: XCTestCase {
     private var spool: MeetingSpool { MeetingSpool(root: dir.appendingPathComponent("spool")) }
 
     private func coordinator(
-        readSpool: @escaping @Sendable (URL) throws -> (you: [Float], them: [Float]) = {
-            try SpoolAudioFile.read($0)
+        readSpool: @escaping @Sendable (URL) throws -> Int = {
+            try SpoolAudioFile.frames($0)
         }
     ) -> MeetingCoordinator {
         let c = MeetingCoordinator(
@@ -382,7 +382,7 @@ final class MeetingRecoveryTests: XCTestCase {
         let reads = Reads()
         let c = coordinator(readSpool: { url in
             reads.note(onTheMainThread: Thread.isMainThread)
-            return try SpoolAudioFile.read(url)
+            return try SpoolAudioFile.frames(url)
         })
 
         c.recoverOrphans()

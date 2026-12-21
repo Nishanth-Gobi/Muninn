@@ -374,12 +374,11 @@ final class MeetingCoordinator: ObservableObject {
     /// The bytes free on the disk holding a folder, or nil when that cannot
     /// be told. Injected so a test can fill the disk.
     private let freeSpace: @Sendable (URL) -> Int64?
-    /// A whole spool, or kept audio, read into memory: for a recovery, a
-    /// reading again and a transcribing again. Never on the main actor —
-    /// three hours of it is gigabytes and seconds of reading, and the menu
-    /// and the lamp would stand still for it. Injected so a test can see
-    /// where it runs.
-    private let readSpool: @Sendable (URL) throws -> (you: [Float], them: [Float])
+    /// A spool, or kept audio, opened to see that it reads and how long it
+    /// is: for a recovery, a reading again and a transcribing again. Never
+    /// on the main actor, where the menu and the lamp would wait on the
+    /// disk for it. Injected so a test can see where it runs.
+    private let readSpool: @Sendable (URL) throws -> Int
     /// When the disk is next looked at, from the meeting's start: nil
     /// before it has started.
     private var nextDiskLook: Duration?
@@ -416,8 +415,8 @@ final class MeetingCoordinator: ObservableObject {
             try SpoolAudioFile(url: $0)
         },
         freeSpace: @escaping @Sendable (URL) -> Int64? = { MeetingCoordinator.freeSpace(at: $0) },
-        readSpool: @escaping @Sendable (URL) throws -> (you: [Float], them: [Float]) = {
-            try SpoolAudioFile.read($0)
+        readSpool: @escaping @Sendable (URL) throws -> Int = {
+            try SpoolAudioFile.frames($0)
         },
         preferences: @escaping @MainActor () -> MeetingPreferences
     ) {
@@ -1616,8 +1615,10 @@ final class MeetingCoordinator: ObservableObject {
         return (try? await loud.value) ?? .zero
     }
 
-    /// A whole spool, or kept audio, off the main actor.
-    private func read(_ url: URL) async throws -> (you: [Float], them: [Float]) {
+    /// How long a spool, or kept audio, is in frames, off the main actor:
+    /// opened to prove it reads, never held. The audio itself is streamed to
+    /// the transcriber (`SpoolAudioFile.blocks`) — an hour of it is 460 mb.
+    private func frames(in url: URL) async throws -> Int {
         let readSpool = readSpool
         return try await Task.detached(priority: .utility) {
             try readSpool(url)
@@ -1632,9 +1633,10 @@ final class MeetingCoordinator: ObservableObject {
         clock: SpoolClock
     ) async -> Reading? {
         do {
-            let audio = try await read(handle.audioURL)
+            _ = try await frames(in: handle.audioURL)
             let transcriber = try await makeTranscriber(model)
-            let turns = try await transcriber.transcribe(you: audio.you, them: audio.them)
+            let turns = try await transcriber.transcribe(
+                blocks: SpoolAudioFile.blocks(handle.audioURL))
             return Reading(
                 turns: clock.onTheMeetingsClock(turns),
                 tally: await transcriber.decodeTally())
@@ -1807,9 +1809,9 @@ final class MeetingCoordinator: ObservableObject {
         manifest: MeetingSpool.Manifest,
         tryingAgain: Bool
     ) async {
-        let audio: (you: [Float], them: [Float])
+        let spooled: Int
         do {
-            audio = try await read(handle.audioURL)
+            spooled = try await frames(in: handle.audioURL)
         } catch {
             // audio the app cannot read is still the only copy of the
             // meeting, and the next build or a person with another tool may
@@ -1821,7 +1823,7 @@ final class MeetingCoordinator: ObservableObject {
                 startedAt: manifest.started, duration: .zero, recovered: true))
             return
         }
-        guard !audio.them.isEmpty || !audio.you.isEmpty else {
+        guard spooled > 0 else {
             // it reads, and there is nothing in it: a meeting that never
             // captured a sample. the only audio recovery lets go.
             spool.discard(handle)
@@ -1833,7 +1835,7 @@ final class MeetingCoordinator: ObservableObject {
         // the meeting as it was, not as long as its audio: a gap it had is a
         // gap in the file, and the turns after it land where they were said.
         let (recording, clock) = manifest.meeting(
-            spooled: StretchCutter.duration(of: max(audio.you.count, audio.them.count)))
+            spooled: StretchCutter.duration(of: spooled))
         let duration = recording.duration
         // the model that actually reads it, which the file and the record
         // name: not always the one the manifest does.
@@ -1860,7 +1862,8 @@ final class MeetingCoordinator: ObservableObject {
             // will not read, is not being written out, whatever the lamp says.
             recovering = manifest.app
             onEvent?(.recovering(app: manifest.app))
-            let turns = try await transcriber.transcribe(you: audio.you, them: audio.them)
+            let turns = try await transcriber.transcribe(
+                blocks: SpoolAudioFile.blocks(handle.audioURL))
             let reading = Reading(
                 turns: clock.onTheMeetingsClock(turns), tally: await transcriber.decodeTally())
             // checked like any meeting, and not read again: this was the
@@ -2285,10 +2288,8 @@ extension MeetingCoordinator {
     /// to pay for. Whatever goes wrong leaves the file as it was, says so on
     /// the lamp, and leaves the audio for another try.
     ///
-    /// The kept audio is read whole, not a block at a time:
-    /// `transcribe(you:them:)` takes the two sides as arrays, as a
-    /// recovery's does, so an hour of the meeting is in memory while it
-    /// runs.
+    /// The kept audio is read a block at a time, as a recovery's is, so an
+    /// hour of the meeting is never in memory while it runs.
     func transcribeAgain(_ transcript: URL, with model: SpeechModel) async {
         if isRecording {
             onEvent?(.couldNotTranscribeAgain(AgainFailure.recording.localizedDescription))
@@ -2356,12 +2357,11 @@ extension MeetingCoordinator {
         }
         attempt.entry = entry
         let url = entry.audio
-        let audio = try await read(url)
-        guard !audio.you.isEmpty || !audio.them.isEmpty else {
+        guard try await frames(in: url) > 0 else {
             throw AgainFailure.emptyAudio
         }
         let transcriber = try await makeTranscriber(model)
-        let turns = try await transcriber.transcribe(you: audio.you, them: audio.them)
+        let turns = try await transcriber.transcribe(blocks: SpoolAudioFile.blocks(url))
         // the label knows where the audio has holes; audio kept before it
         // did has only the file's gaps, and each is taken for one.
         let clock = entry.label.clock ?? SpoolClock(nothingSpooledDuring: header.gaps)
