@@ -91,6 +91,55 @@ final class PasterPasteboardTests: XCTestCase {
         XCTAssertEqual(text(in: restored), ["copied since"])
     }
 
+    // MARK: - a whole paste, with nothing typed anywhere
+
+    func testAPastePostsTheKeyAndPutsTheClipboardBack() async throws {
+        let pasteboard = clipboard(holding: "what you had")
+        defer { pasteboard.releaseGlobally() }
+        let keys = Keys()
+        let paster = paster(on: pasteboard, keys)
+
+        let outcome = await paster.paste(
+            "the words", reasonForLeavingOnPasteboard: { nil })
+
+        XCTAssertEqual(outcome.result, .pasted)
+        XCTAssertEqual(pasteboard.string(forType: .string), "the words")
+        // queued behind the restore, so by the time it writes, that is done.
+        await paster.copy("next", to: .withUniqueName())
+        XCTAssertEqual(keys.presses, [true, false])
+        XCTAssertEqual(pasteboard.string(forType: .string), "what you had")
+    }
+
+    func testAReasonToStopShortLeavesTheWordsAndPostsNothing() async {
+        let pasteboard = clipboard(holding: "what you had")
+        defer { pasteboard.releaseGlobally() }
+        let keys = Keys()
+
+        let outcome = await paster(on: pasteboard, keys).paste(
+            "the words", reasonForLeavingOnPasteboard: { .focusChanged })
+
+        XCTAssertEqual(outcome.result, .leftOnPasteboard(.focusChanged))
+        XCTAssertEqual(keys.presses, [])
+        XCTAssertEqual(pasteboard.string(forType: .string), "the words")
+    }
+
+    private func clipboard(holding text: String) -> NSPasteboard {
+        let pasteboard = NSPasteboard.withUniqueName()
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+        return pasteboard
+    }
+
+    private func paster(on pasteboard: NSPasteboard, _ keys: Keys) -> Paster {
+        Paster(
+            pasteboard: pasteboard,
+            mayPostKeys: { true },
+            postKey: { _, isDown in
+                keys.presses.append(isDown)
+                return true
+            })
+    }
+
     // MARK: - a copy you asked for
 
     /// the menu's copy timings and copy diagnostics: a plain write you can
@@ -131,4 +180,10 @@ final class PasterPasteboardTests: XCTestCase {
                 .compactMap { String(data: $0.data, encoding: .utf8) }
         }
     }
+}
+
+/// the ⌘V a paste would have posted: down, then up.
+@MainActor
+private final class Keys {
+    var presses: [Bool] = []
 }

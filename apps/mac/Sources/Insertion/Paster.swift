@@ -62,6 +62,9 @@ final class Paster {
     private var isPasting = false
     private var pasteWaiters: [CheckedContinuation<Void, Never>] = []
     private let keyCodeResolver = PasteKeyCodeResolver()
+    private let pasteboard: NSPasteboard
+    private let mayPostKeys: @MainActor () -> Bool
+    private let postKey: @MainActor @Sendable (CGKeyCode, Bool) -> Bool
     /// the clipboard as key-up found it, read off the main thread while
     /// the engine works: a clipboard holding an image can take tens of
     /// milliseconds to read, and none of them need be after the words.
@@ -71,6 +74,22 @@ final class Paster {
     /// not outlive the take it was read for. a take that runs past this
     /// reads the clipboard at the paste, as every take used to.
     private static let readAheadLifetime = Duration.seconds(30)
+
+    /// the clipboard and the keyboard are handed in, so a test can run a
+    /// whole paste without touching yours or typing into the app in front.
+    init(
+        pasteboard: NSPasteboard = .general,
+        mayPostKeys: @escaping @MainActor () -> Bool = {
+            CGPreflightPostEventAccess()
+        },
+        postKey: @escaping @MainActor @Sendable (CGKeyCode, Bool) -> Bool = {
+            Paster.postPasteKey($0, keyDown: $1)
+        }
+    ) {
+        self.pasteboard = pasteboard
+        self.mayPostKeys = mayPostKeys
+        self.postKey = postKey
+    }
 
     /// reads the clipboard now, for the paste to come. not while a paste
     /// or its restore is still out: that one writes the clipboard on the
@@ -83,10 +102,11 @@ final class Paster {
         }
         readAheadSequence &+= 1
         let id = readAheadSequence
+        nonisolated(unsafe) let pasteboard = pasteboard
         readingAhead = (
             id,
             Task.detached(priority: .userInitiated) {
-                Self.snapshot(of: .general)
+                Self.snapshot(of: pasteboard)
             }
         )
         Task { [weak self] in
@@ -122,7 +142,6 @@ final class Paster {
         // caller. miss one of the early returns and the next paste hangs.
 
         let early = await takeReadAhead()
-        let pasteboard = NSPasteboard.general
         var snapshot = Self.snapshotToRestore(early: early, on: pasteboard)
 
         if let capturedSnapshot = snapshot,
@@ -155,7 +174,7 @@ final class Paster {
             releasePasteTransaction()
             return PasteOutcome(result: .leftOnPasteboard(leaveBehindReason))
         }
-        guard CGPreflightPostEventAccess() else {
+        guard mayPostKeys() else {
             releasePasteTransaction()
             return PasteOutcome(result: .leftOnPasteboard(.accessibilityUnavailable))
         }
@@ -166,7 +185,8 @@ final class Paster {
             Self.restore(
                 snapshot,
                 expectedChangeCount: writtenChangeCount,
-                transcript: text
+                transcript: text,
+                on: pasteboard
             )
             releasePasteTransaction()
             return PasteOutcome(result: .leftOnPasteboard(.cancelled))
@@ -177,7 +197,7 @@ final class Paster {
             releasePasteTransaction()
             return PasteOutcome(result: .leftOnPasteboard(reason))
         }
-        guard Self.postPasteKey(keyCode, keyDown: true) else {
+        guard postKey(keyCode, true) else {
             releasePasteTransaction()
             return PasteOutcome(result: .leftOnPasteboard(.shortcutUnavailable))
         }
@@ -191,17 +211,19 @@ final class Paster {
         let ourChangeCount = Self.markTransient(pasteboard)
             ?? writtenChangeCount
 
-        Task.detached { [weak self] in
+        nonisolated(unsafe) let pasteboard = pasteboard
+        Task.detached { [weak self, postKey] in
             try? await Task.sleep(for: .milliseconds(10))
             await MainActor.run {
-                _ = Self.postPasteKey(keyCode, keyDown: false)
+                _ = postKey(keyCode, false)
             }
             try? await Task.sleep(for: .milliseconds(290))
             await MainActor.run { [weak self] in
                 Self.restore(
                     snapshot,
                     expectedChangeCount: ourChangeCount,
-                    transcript: text
+                    transcript: text,
+                    on: pasteboard
                 )
                 self?.releasePasteTransaction()
             }
@@ -366,9 +388,9 @@ final class Paster {
     private static func restore(
         _ snapshot: Snapshot?,
         expectedChangeCount: Int,
-        transcript: String
+        transcript: String,
+        on pasteboard: NSPasteboard
     ) {
-        let pasteboard = NSPasteboard.general
         guard let snapshot,
               let restoredItems = makePasteboardItems(from: snapshot),
               pasteboard.changeCount == expectedChangeCount else {
