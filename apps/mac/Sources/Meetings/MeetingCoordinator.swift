@@ -744,7 +744,8 @@ final class MeetingCoordinator: ObservableObject {
     }
 
     /// Files a transcript already written under `task`, or under none, and
-    /// says where it is now. Its kept audio goes on being its audio.
+    /// says where it is now. Its kept audio goes on being its audio, and the
+    /// hook is told it moved.
     ///
     /// Not while a meeting is being written out: its audio may be on its way
     /// to being kept, under a label that names the file where it was.
@@ -753,17 +754,33 @@ final class MeetingCoordinator: ObservableObject {
         guard writingOut.isEmpty, recovering == nil else { throw FilingFailure.stillWriting }
         guard transcribingAgain == nil else { throw FilingFailure.beingTranscribedAgain }
         guard task?.exists() ?? true else { throw FilingFailure.noSuchTask }
+        let prefs = preferences()
         let moved: URL
         do {
             moved = try MeetingTranscriptFile.file(
-                transcript, under: task, meetingsIn: preferences().folder)
+                transcript, under: task, meetingsIn: prefs.folder)
         } catch {
             throw FilingFailure.couldNotMove(error.localizedDescription)
         }
-        if moved != transcript {
-            keptAudio.follow(transcript, to: moved)
+        guard moved != transcript else { return moved }
+        keptAudio.follow(transcript, to: moved)
+        if let told = Self.filed(moved, from: transcript) {
+            Task { await runHook(prefs.hook, telling: told) }
         }
         return moved
+    }
+
+    private static func filed(_ transcript: URL, from previous: URL) -> MeetingSavedEvent? {
+        guard let header = try? MeetingTranscriptFile.header(of: transcript) else { return nil }
+        return MeetingSavedEvent(
+            transcript: transcript,
+            app: header.app,
+            startedAt: header.started,
+            durationS: Int(header.duration.components.seconds),
+            complete: header.complete,
+            gaps: header.gaps.map { [$0.began.totalSeconds, $0.ended.totalSeconds] },
+            recovered: header.recovered,
+            previous: previous)
     }
 
     /// A start the pill would otherwise leave silent: the model still

@@ -21,7 +21,7 @@ final class MeetingHookTests: XCTestCase {
         XCTAssertEqual(
             Set(object.keys),
             ["event", "transcript", "folder", "app", "started_at",
-             "duration_s", "complete", "gaps", "recovered", "again"]
+             "duration_s", "complete", "gaps", "recovered", "again", "previous"]
         )
         XCTAssertEqual(object["event"] as? String, "meeting-saved")
         XCTAssertEqual(object["app"] as? String, "zoom")
@@ -29,6 +29,7 @@ final class MeetingHookTests: XCTestCase {
         XCTAssertEqual(object["complete"] as? Bool, false)
         XCTAssertEqual(object["recovered"] as? Bool, false)
         XCTAssertEqual(object["again"] as? Bool, false, "a first save is not a rerun")
+        XCTAssertTrue(object["previous"] is NSNull, "a first save was nowhere before")
         XCTAssertEqual(object["gaps"] as? [[Double]], [[41.2, 63.0]])
         XCTAssertEqual(object["folder"] as? String, dir.path)
     }
@@ -44,6 +45,7 @@ final class MeetingHookTests: XCTestCase {
         XCTAssertEqual(env["ANDREW_GAPS"], "[[41.2,63.0]]")
         XCTAssertEqual(env["ANDREW_RECOVERED"], "false")
         XCTAssertEqual(env["ANDREW_AGAIN"], "0")
+        XCTAssertEqual(env["ANDREW_PREVIOUS"], "")
         XCTAssertNotNil(env["ANDREW_STARTED_AT"])
     }
 
@@ -58,6 +60,20 @@ final class MeetingHookTests: XCTestCase {
         XCTAssertEqual(object["event"] as? String, "meeting-saved")
         XCTAssertEqual(again.environment()["ANDREW_AGAIN"], "1")
         XCTAssertEqual(again.environment()["ANDREW_EVENT"], "meeting-saved")
+    }
+
+    /// a transcript that moved is another event, so a hook that only copies
+    /// new meetings can tell it is not one.
+    func testATranscriptThatMovedSaysWhereItWas() throws {
+        var filed = event()
+        filed.previous = URL(fileURLWithPath: "/docs/meetings/2026-08/t.md")
+
+        let object = try XCTUnwrap(
+            JSONSerialization.jsonObject(with: filed.payloadJSON()) as? [String: Any])
+        XCTAssertEqual(object["event"] as? String, "meeting-filed")
+        XCTAssertEqual(object["previous"] as? String, "/docs/meetings/2026-08/t.md")
+        XCTAssertEqual(filed.environment()["ANDREW_EVENT"], "meeting-filed")
+        XCTAssertEqual(filed.environment()["ANDREW_PREVIOUS"], "/docs/meetings/2026-08/t.md")
     }
 
     func testAScriptThatExitsZeroSucceedsAndItsOutputIsLogged() async throws {

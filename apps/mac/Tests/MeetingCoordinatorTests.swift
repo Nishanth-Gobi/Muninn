@@ -544,6 +544,32 @@ final class MeetingCoordinatorTests: XCTestCase {
         XCTAssertEqual(try MeetingTask(holding: c.file(saved.fileURL, under: task)), task)
     }
 
+    /// what a hook wrote down about the file is about the one it is now, so
+    /// it is told both names; filing it where it already is tells nobody.
+    func testTheHookIsToldWhenATranscriptIsFiled() async throws {
+        let task = try task("task_1_first")
+        let c = coordinator()
+        c.start()
+        await source.awaitStart()
+        source.send(loud(at: .zero))
+        await settle()
+        c.stop()
+        await c.untilWrittenOut()
+        let saved = try XCTUnwrap(MeetingTranscriptFile.listAll(in: meetingsFolder).first)
+        hook = try script("#!/bin/sh\necho \"$ANDREW_EVENT $ANDREW_PREVIOUS $1\" >> \"$ANDREW_FOLDER/told\"\n")
+
+        let moved = try c.file(saved.fileURL, under: task)
+        try c.file(moved, under: task)
+        for _ in 0..<200 where hookRuns.isEmpty {
+            try await Task.sleep(for: .milliseconds(25))
+        }
+
+        XCTAssertEqual(hookRuns.map(\.outcome), [.succeeded])
+        XCTAssertEqual(
+            try String(contentsOf: task.transcripts.appendingPathComponent("told"), encoding: .utf8),
+            "meeting-filed \(saved.fileURL.path) \(moved.path)\n")
+    }
+
     private func task(_ name: String) throws -> MeetingTask {
         let task = MeetingTask(folder: dir.appendingPathComponent("tasks/\(name)"))
         try FileManager.default.createDirectory(
