@@ -78,6 +78,8 @@ struct SettingsView: View {
                             transcript, with: model)
                     }
                 },
+                tasks: { coordinator.meetingTasks },
+                file: { try coordinator.file($0, under: $1) },
                 load: meetingsLoader
             )
         )

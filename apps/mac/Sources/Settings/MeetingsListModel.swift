@@ -34,6 +34,12 @@ final class MeetingsListModel: ObservableObject {
     @Published var isRecording = false
     @Published var transcribingAgain: URL?
 
+    /// the tasks a row can be filed under, as they were when the pane last
+    /// read the disk. empty when no tasks folder is picked.
+    @Published private(set) var tasks: [MeetingTask] = []
+    /// the groups folded away, by their id.
+    @Published private(set) var folded: Set<String> = []
+
     /// a retry of those is running. it can take a quarter of an hour a
     /// recording, so the line says so instead of offering the button again.
     @Published private(set) var tryingAgain = false
@@ -44,6 +50,8 @@ final class MeetingsListModel: ObservableObject {
     private let keptAudio: KeptAudio?
     private let installedModels: () -> Set<SpeechModel>
     private let startAgain: ((URL, SpeechModel) -> Void)?
+    private let listTasks: () -> [MeetingTask]
+    private let moveTo: ((URL, MeetingTask?) throws -> Void)?
     private let now: () -> Date
     private let locale: Locale
     private let timeZone: TimeZone
@@ -60,6 +68,8 @@ final class MeetingsListModel: ObservableObject {
         keptAudio: KeptAudio? = nil,
         installedModels: @escaping () -> Set<SpeechModel> = { [] },
         transcribeAgain: ((URL, SpeechModel) -> Void)? = nil,
+        tasks: @escaping () -> [MeetingTask] = { [] },
+        file: ((URL, MeetingTask?) throws -> Void)? = nil,
         now: @escaping () -> Date = { Date() },
         locale: Locale = .current,
         timeZone: TimeZone = .current,
@@ -72,6 +82,8 @@ final class MeetingsListModel: ObservableObject {
         self.keptAudio = keptAudio
         self.installedModels = installedModels
         self.startAgain = transcribeAgain
+        self.listTasks = tasks
+        self.moveTo = file
         self.now = now
         self.locale = locale
         self.timeZone = timeZone
@@ -87,22 +99,77 @@ final class MeetingsListModel: ObservableObject {
 
     var isSearching: Bool { !trimmedQuery.isEmpty }
 
-    /// what the list shows. the app and the date are the only two things a
-    /// row says that anyone remembers, so `zoom` or the date exactly as the
-    /// row writes it — whatever locale that is — narrows the pile.
+    /// what the list shows. the app, the date and the task are the only
+    /// things a row says that anyone remembers, so `zoom`, a word of the
+    /// task's name, or the date exactly as the row writes it — whatever
+    /// locale that is — narrows the pile.
     var filtered: [MeetingSummary] {
         guard isSearching else { return items }
         let needle = trimmedQuery
         return items.filter {
             $0.app.localizedStandardContains(needle)
+                || $0.task?.name.localizedStandardContains(needle) == true
                 || $0.started
                     .formatted(date: .abbreviated, time: .shortened)
                     .localizedStandardContains(needle)
         }
     }
 
+    // MARK: - by task
+
+    /// the meetings of one task, or the ones under none.
+    struct Group: Identifiable, Equatable {
+        let task: MeetingTask?
+        let meetings: [MeetingSummary]
+
+        var id: String { task?.id ?? "" }
+    }
+
+    /// what the list shows, a task at a time: the ones under no task first,
+    /// because they are waiting to be put somewhere, then the task that met
+    /// last. a list nobody has filed anything in stays one plain list.
+    var groups: [Group] {
+        let byTask = Dictionary(grouping: filtered, by: \.task)
+        return byTask
+            .map { Group(task: $0.key, meetings: $0.value) }
+            .sorted { one, other in
+                guard one.task != nil, other.task != nil else { return one.task == nil }
+                return (one.meetings.first?.started ?? .distantPast)
+                    > (other.meetings.first?.started ?? .distantPast)
+            }
+    }
+
+    var isGrouped: Bool { items.contains { $0.task != nil } }
+
+    /// a search opens every group: one that found something folded away
+    /// would look like one that found nothing.
+    func isFolded(_ group: Group) -> Bool {
+        !isSearching && folded.contains(group.id)
+    }
+
+    func toggle(_ group: Group) {
+        folded.formSymmetricDifference([group.id])
+    }
+
+    /// whether a row can be filed: there are tasks to file it under, or it
+    /// is under one and can be taken off.
+    func canFile(_ meeting: MeetingSummary) -> Bool {
+        moveTo != nil && (!tasks.isEmpty || meeting.task != nil)
+    }
+
+    func file(_ meeting: MeetingSummary, under task: MeetingTask?) {
+        do {
+            try moveTo?(meeting.fileURL, task)
+            failure = nil
+        } catch {
+            failure = "couldn’t file that one — \(error.localizedDescription)."
+        }
+        reload()
+    }
+
     func reload() {
         items = load()
+        tasks = listTasks()
         setAsideCount = countSetAside()
         audio = Dictionary(
             (keptAudio?.all() ?? []).map { (Self.key($0.label.transcript), $0) },

@@ -58,16 +58,20 @@ struct MeetingsBrowserView: View {
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(viewModel.filtered) { meeting in
-                            MeetingRow(
-                                meeting: meeting,
-                                audioNote: viewModel.audioNote(for: meeting),
-                                again: viewModel.again(for: meeting),
-                                transcribeAgain: { viewModel.transcribeAgain(meeting, with: $0) },
-                                deleteAudio: { viewModel.deleteAudio(of: meeting) },
-                                delete: { viewModel.delete(meeting) }
-                            )
-                            Divider().overlay(BrandUI.hairline)
+                        if viewModel.isGrouped {
+                            ForEach(viewModel.groups) { group in
+                                TaskHeader(
+                                    group: group,
+                                    isFolded: viewModel.isFolded(group),
+                                    toggle: { viewModel.toggle(group) }
+                                )
+                                Divider().overlay(BrandUI.hairline)
+                                if !viewModel.isFolded(group) {
+                                    rows(group.meetings)
+                                }
+                            }
+                        } else {
+                            rows(viewModel.filtered)
                         }
                     }
                     .padding(.vertical, 6)
@@ -76,6 +80,22 @@ struct MeetingsBrowserView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .preferredColorScheme(.dark)
+    }
+
+    private func rows(_ meetings: [MeetingSummary]) -> some View {
+        ForEach(meetings) { meeting in
+            MeetingRow(
+                meeting: meeting,
+                audioNote: viewModel.audioNote(for: meeting),
+                again: viewModel.again(for: meeting),
+                tasks: viewModel.canFile(meeting) ? viewModel.tasks : nil,
+                file: { viewModel.file(meeting, under: $0) },
+                transcribeAgain: { viewModel.transcribeAgain(meeting, with: $0) },
+                deleteAudio: { viewModel.deleteAudio(of: meeting) },
+                delete: { viewModel.delete(meeting) }
+            )
+            Divider().overlay(BrandUI.hairline)
+        }
     }
 
     /// what the line says: how many, or that they are being tried.
@@ -89,12 +109,65 @@ struct MeetingsBrowserView: View {
     }
 }
 
+/// a task's name over its meetings, and what it knows one click away.
+private struct TaskHeader: View {
+    let group: MeetingsListModel.Group
+    let isFolded: Bool
+    let toggle: () -> Void
+
+    @State private var isHovering = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Button(action: toggle) {
+                HStack(spacing: 8) {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 9, weight: .semibold))
+                        .rotationEffect(.degrees(isFolded ? 0 : 90))
+                        .foregroundStyle(BrandUI.textSecondary)
+
+                    Text(group.task?.name ?? "no task")
+                        .font(BrandUI.bodyFont.weight(.medium))
+                        .foregroundStyle(
+                            group.task == nil ? BrandUI.textSecondary : BrandUI.gold)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+
+                    Text("\(group.meetings.count)")
+                        .font(BrandUI.machineFont(size: 12))
+                        .foregroundStyle(BrandUI.textSecondary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(isFolded ? "shows its meetings" : "hides its meetings")
+
+            Spacer(minLength: 8)
+
+            if let task = group.task {
+                Button("show in finder") {
+                    NSWorkspace.shared.activateFileViewerSelecting([task.transcripts])
+                }
+                .font(.caption)
+                .opacity(isHovering ? 1 : 0)
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 8)
+        .background(BrandUI.hairline.opacity(0.35))
+        .onHover { isHovering = $0 }
+    }
+}
+
 private struct MeetingRow: View {
     let meeting: MeetingSummary
     /// `audio until fri 14:02`, `audio kept`, or nil when there is none.
     let audioNote: String?
     /// `transcribe again with ▸`, or why it is off, or that it is running.
     let again: MeetingsListModel.Again
+    /// where it can be filed, or nil when it cannot be.
+    let tasks: [MeetingTask]?
+    let file: (MeetingTask?) -> Void
     let transcribeAgain: (SpeechModel) -> Void
     let deleteAudio: () -> Void
     let delete: () -> Void
@@ -158,6 +231,7 @@ private struct MeetingRow: View {
                         [meeting.fileURL]
                     )
                 }
+                fileAction
                 againAction
                 if audioNote != nil {
                     Button("delete audio now", action: deleteAudio)
@@ -173,6 +247,24 @@ private struct MeetingRow: View {
         .contentShape(Rectangle())
         .onTapGesture(count: 2, perform: open)
         .onHover { isHovering = $0 }
+    }
+
+    @ViewBuilder
+    private var fileAction: some View {
+        if let tasks {
+            Menu("file under") {
+                ForEach(tasks) { task in
+                    Button(task.name) { file(task) }
+                        .disabled(task == meeting.task)
+                }
+                if meeting.task != nil {
+                    Divider()
+                    Button("no task") { file(nil) }
+                }
+            }
+            .fixedSize()
+            .help("moves the transcript to the task's context/meetings folder")
+        }
     }
 
     /// while the audio is kept, the models to read it again with. off, it
