@@ -69,6 +69,82 @@ final class FocusAnchorTests: XCTestCase {
         )
     }
 
+    // MARK: - an app that is slow to answer, or never does
+
+    /// nobody knows where focus is, so the words are left to be pasted by
+    /// hand — and a password field is still one, so they stay concealed.
+    func testNoAnswerCopiesAndKeepsAPasswordConcealed() {
+        XCTAssertEqual(
+            focusRevalidationDecision(
+                anchor: anchor(isSecure: false), current: nil),
+            .copyFocusChanged
+        )
+        XCTAssertEqual(
+            focusRevalidationDecision(
+                anchor: anchor(isSecure: true), current: nil),
+            .copySecure
+        )
+    }
+
+    @MainActor
+    func testAHungAppIsGivenUpOnAndNotWaitedFor() async {
+        let began = ContinuousClock.now
+
+        let decision = await FocusAnchor.capture(in: anchoredApplication)
+            .revalidationDecision(
+                patience: .milliseconds(50),
+                frontmost: { self.anchoredApplication },
+                read: {
+                    Thread.sleep(forTimeInterval: 2)
+                    return (true, false)
+                }
+            )
+
+        XCTAssertEqual(decision, .copyFocusChanged)
+        XCTAssertLessThan(ContinuousClock.now - began, .seconds(1))
+    }
+
+    /// you switched apps while the old one was thinking: the app in front is
+    /// read once it has answered, so the ⌘V does not follow you.
+    @MainActor
+    func testSwitchingAppsWhileItAnswersCopiesInstead() async {
+        let front = Front(anchoredApplication)
+
+        let decision = await FocusAnchor.capture(in: anchoredApplication)
+            .revalidationDecision(
+                frontmost: { front.application },
+                read: {
+                    DispatchQueue.main.sync {
+                        front.application = FocusApplicationIdentity(
+                            processIdentifier: 99,
+                            bundleIdentifier: "example.browser")
+                    }
+                    return (true, false)
+                }
+            )
+
+        XCTAssertEqual(decision, .copyFocusChanged)
+    }
+
+    @MainActor
+    func testAnAppThatAnswersIsPastedInto() async {
+        let decision = await FocusAnchor.capture(in: anchoredApplication)
+            .revalidationDecision(
+                frontmost: { self.anchoredApplication },
+                read: { (true, false) }
+            )
+
+        XCTAssertEqual(decision, .paste)
+    }
+
+    private func anchor(isSecure: Bool) -> AnchoredFocusState {
+        AnchoredFocusState(
+            application: anchoredApplication,
+            hasFocusedElement: true,
+            isSecureTextField: isSecure
+        )
+    }
+
     // MARK: - handing the frontmost spot back
 
     /// The seam this exists for: a locked recording ended while our own
@@ -241,5 +317,15 @@ final class FocusAnchorTests: XCTestCase {
                 isSecureTextField: currentIsSecure
             )
         )
+    }
+}
+
+/// which app is in front, changed under a decision being made.
+@MainActor
+private final class Front {
+    var application: FocusApplicationIdentity
+
+    init(_ application: FocusApplicationIdentity) {
+        self.application = application
     }
 }

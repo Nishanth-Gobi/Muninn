@@ -133,7 +133,7 @@ final class Paster {
 
     func paste(
         _ text: String,
-        reasonForLeavingOnPasteboard: (() -> LeftOnPasteboardReason?)? = nil
+        reasonForLeavingOnPasteboard: (() async -> LeftOnPasteboardReason?)? = nil
     ) async -> PasteOutcome {
         await acquirePasteTransaction()
         // released by hand on every path out of here rather than by a defer:
@@ -160,7 +160,7 @@ final class Paster {
         // asked once here, before anything is written: a password has to go
         // onto the clipboard concealed, and that cannot be decided after the
         // write. the later re-checks still catch a focus that moves since.
-        let leaveBehindReason = reasonForLeavingOnPasteboard?()
+        let leaveBehindReason = await reasonForLeavingOnPasteboard?()
 
         guard let writtenChangeCount = Self.writeTranscript(
             text,
@@ -178,10 +178,13 @@ final class Paster {
             releasePasteTransaction()
             return PasteOutcome(result: .leftOnPasteboard(.accessibilityUnavailable))
         }
+        let keyCode = keyCodeResolver.keyCodeForV()
+        let lastReason = await reasonForLeavingOnPasteboard?()
         guard !Task.isCancelled else {
-            // cancelled after the write — the reason check makes
-            // accessibility round-trips, so that window is real. hand the
-            // clipboard back, since the caller swallows this result.
+            // cancelled after the write — the reason checks make
+            // accessibility round-trips, up to a second each, so that window
+            // is real, and an esc in it must not be followed by the words.
+            // hand the clipboard back, since the caller swallows this result.
             Self.restore(
                 snapshot,
                 expectedChangeCount: writtenChangeCount,
@@ -191,9 +194,7 @@ final class Paster {
             releasePasteTransaction()
             return PasteOutcome(result: .leftOnPasteboard(.cancelled))
         }
-
-        let keyCode = keyCodeResolver.keyCodeForV()
-        if let reason = reasonForLeavingOnPasteboard?() {
+        if let reason = lastReason {
             releasePasteTransaction()
             return PasteOutcome(result: .leftOnPasteboard(reason))
         }

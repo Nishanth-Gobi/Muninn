@@ -123,6 +123,34 @@ final class PasterPasteboardTests: XCTestCase {
         XCTAssertEqual(pasteboard.string(forType: .string), "the words")
     }
 
+    /// the last look at where focus is can take a second in an app that is
+    /// slow to answer. an esc in it is an esc: nothing is typed, and what
+    /// you had copied is back.
+    func testAnEscDuringTheLastCheckPostsNothing() async {
+        let pasteboard = clipboard(holding: "what you had")
+        defer { pasteboard.releaseGlobally() }
+        let keys = Keys()
+        let paster = paster(on: pasteboard, keys)
+        let checks = Checks()
+
+        let pasting = Task {
+            await paster.paste("the words", reasonForLeavingOnPasteboard: {
+                checks.count += 1
+                if checks.count == 2 {
+                    checks.pasting?.cancel()
+                }
+                return nil
+            })
+        }
+        checks.pasting = pasting
+        let outcome = await pasting.value
+
+        XCTAssertEqual(checks.count, 2)
+        XCTAssertEqual(outcome.result, .leftOnPasteboard(.cancelled))
+        XCTAssertEqual(keys.presses, [])
+        XCTAssertEqual(pasteboard.string(forType: .string), "what you had")
+    }
+
     private func clipboard(holding text: String) -> NSPasteboard {
         let pasteboard = NSPasteboard.withUniqueName()
         pasteboard.clearContents()
@@ -180,6 +208,13 @@ final class PasterPasteboardTests: XCTestCase {
                 .compactMap { String(data: $0.data, encoding: .utf8) }
         }
     }
+}
+
+/// how many times a paste has asked, and the paste itself.
+@MainActor
+private final class Checks {
+    var count = 0
+    var pasting: Task<PasteOutcome, Never>?
 }
 
 /// the ⌘V a paste would have posted: down, then up.

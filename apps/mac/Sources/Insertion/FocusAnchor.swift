@@ -1,4 +1,5 @@
 import AppKit
+import os
 @preconcurrency import ApplicationServices
 
 struct FocusApplicationIdentity: Equatable, Sendable {
@@ -24,10 +25,16 @@ enum FocusRevalidationDecision: Equatable, Sendable {
     case copyFocusChanged
 }
 
+/// `current` is nil when the app in front did not say in time. a field known
+/// to be a password one is still that, so its words stay concealed.
 func focusRevalidationDecision(
     anchor: AnchoredFocusState,
-    current: CurrentFocusState
+    current: CurrentFocusState?
 ) -> FocusRevalidationDecision {
+    guard let current else {
+        return anchor.isSecureTextField ? .copySecure : .copyFocusChanged
+    }
+
     if anchor.isSecureTextField || current.isSecureTextField {
         return .copySecure
     }
@@ -266,10 +273,53 @@ struct FocusAnchor: @unchecked Sendable {
         return false
     }
 
+    /// the AX half of asking where focus is now.
+    typealias FocusReading = (matchesAnchor: Bool, isSecure: Bool)
+
+    /// how long the app in front gets to name its focused element before
+    /// the paste. a healthy one answers in milliseconds; one that has hung
+    /// would otherwise hold the paste for the AX default of six seconds,
+    /// twice. no answer in time is not knowing where focus is, and the
+    /// transcript stays on the clipboard.
+    static let revalidationPatience: Duration = .seconds(1)
+
+    /// the system-wide element, not the app's: a panel that takes key
+    /// without activating (spotlight, a launcher) has to read as focus
+    /// moved. its timeout cannot be bounded without bounding every AX call
+    /// this process makes, so the wait is bounded instead, off the main
+    /// actor; the read it gives up on finishes on its own.
     @MainActor
     func revalidationDecision(
-        workspace: NSWorkspace = .shared
-    ) -> FocusRevalidationDecision {
+        patience: Duration = FocusAnchor.revalidationPatience,
+        frontmost: @MainActor () -> FocusApplicationIdentity? = {
+            FocusAnchor.frontmost()
+        },
+        read: (@Sendable () -> FocusReading)? = nil
+    ) async -> FocusRevalidationDecision {
+        let reading = await Self.firstOf(
+            patience: patience, read ?? { currentFocus() })
+        // asked after the wait, never before it: the ⌘V goes to whatever is
+        // in front now, and you may have switched while the app was slow.
+        let application = frontmost()
+
+        return focusRevalidationDecision(
+            anchor: AnchoredFocusState(
+                application: self.application,
+                hasFocusedElement: focusedElement != nil,
+                isSecureTextField: focusedElementWasSecure
+            ),
+            current: reading.map {
+                CurrentFocusState(
+                    application: application,
+                    focusedElementMatchesAnchor: $0.matchesAnchor,
+                    isSecureTextField: $0.isSecure
+                )
+            }
+        )
+    }
+
+    /// IPC to the app in front, from any thread.
+    private func currentFocus() -> FocusReading {
         let currentElement = Self.focusedElement()
         let elementMatches: Bool
 
@@ -280,19 +330,35 @@ struct FocusAnchor: @unchecked Sendable {
         } else {
             elementMatches = true
         }
+        return (elementMatches, Self.isSecureTextField(currentElement))
+    }
 
-        return focusRevalidationDecision(
-            anchor: AnchoredFocusState(
-                application: application,
-                hasFocusedElement: focusedElement != nil,
-                isSecureTextField: focusedElementWasSecure
-            ),
-            current: CurrentFocusState(
-                application: Self.applicationIdentity(workspace: workspace),
-                focusedElementMatchesAnchor: elementMatches,
-                isSecureTextField: Self.isSecureTextField(currentElement)
-            )
-        )
+    /// `read`'s answer, or nil once `patience` runs out. unstructured on
+    /// purpose: a blocked AX call cannot be cancelled, and a task group
+    /// would wait for it anyway.
+    private static func firstOf<T: Sendable>(
+        patience: Duration,
+        _ read: @escaping @Sendable () -> T
+    ) async -> T? {
+        await withCheckedContinuation { continuation in
+            let answered = OSAllocatedUnfairLock(initialState: false)
+            let answer: @Sendable (T?) -> Void = { value in
+                let first = answered.withLock { done in
+                    defer { done = true }
+                    return !done
+                }
+                if first {
+                    continuation.resume(returning: value)
+                }
+            }
+            Task.detached(priority: .userInitiated) {
+                answer(read())
+            }
+            Task.detached {
+                try? await Task.sleep(for: patience)
+                answer(nil)
+            }
+        }
     }
 
     /// the last few characters before the caret, read off the element this
