@@ -94,7 +94,12 @@ jobs:
             # ad-hoc: the signature changes every build, so brew sees a new
             # signer on upgrade and the "your approval carries over" copy in
             # the readme, the site and the release notes stops being true.
-            # don't ship a release from this branch.
+            # don't ship a release from this branch: a publishing run stops
+            # here rather than resetting every user's grants on upgrade.
+            if [ "$PUBLISH" = "true" ]; then
+              echo "no signing cert secret — refusing to publish an ad-hoc build" >&2
+              exit 1
+            fi
             echo "no signing cert secret — falling back to ad-hoc"
             codesign --force --deep -s - "$APP"
           fi
