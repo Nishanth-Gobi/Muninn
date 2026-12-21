@@ -639,6 +639,8 @@ struct SettingsView: View {
             rowDivider
             meetingsFolderRow
             rowDivider
+            tasksFolderRow
+            rowDivider
             meetingAudioRow
             rowDivider
             meetingHookRow
@@ -704,6 +706,41 @@ struct SettingsView: View {
             .buttonStyle(.plain)
             .font(.caption)
             .foregroundStyle(BrandUI.textSecondary)
+        }
+    }
+
+    /// nothing about tasks shows anywhere until this is picked.
+    private var tasksFolderRow: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("your tasks are in")
+                    .font(BrandUI.bodyFont.weight(.medium))
+
+                Text(settings.tasksFolder.map(tildePath) ?? "no folder picked")
+                    .font(BrandUI.machineFont(size: 12))
+                    .foregroundStyle(BrandUI.textSecondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .textSelection(.enabled)
+
+                Text("each folder in it is a task. a meeting filed under one is saved in its context/meetings folder.")
+                    .font(.caption)
+                    .foregroundStyle(BrandUI.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            Button("choose…", action: chooseTasksFolder)
+
+            if settings.tasksFolder != nil {
+                Button("clear") {
+                    settings.tasksFolder = nil
+                }
+                .buttonStyle(.plain)
+                .font(.caption)
+                .foregroundStyle(BrandUI.textSecondary)
+            }
         }
     }
 
@@ -827,6 +864,21 @@ struct SettingsView: View {
             return
         }
         settings.meetingsFolder = folder
+    }
+
+    private func chooseTasksFolder() {
+        let panel = NSOpenPanel()
+        panel.title = "your tasks are in"
+        panel.prompt = "choose"
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = settings.tasksFolder
+
+        guard panel.runModal() == .OK, let folder = panel.url else {
+            return
+        }
+        settings.tasksFolder = folder
     }
 
     /// any file: the hook is whatever you can run — a shell script, a

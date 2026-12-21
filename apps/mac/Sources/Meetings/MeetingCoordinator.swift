@@ -111,6 +111,10 @@ enum MeetingEvent: Equatable, Sendable {
     /// of it takes minutes, so the lamp says why it is still working.
     case readingAgain
     case saved(MeetingSummary)
+    /// Saved, but in the meetings folder: the task it was for would not
+    /// take it, or its folder is gone. Said, because that is not where
+    /// anybody will look.
+    case notFiled(under: String)
     case nothingToKeep
     case hookFailed(String)
     /// The model would not load. The recording stops; the spool stays for
@@ -159,6 +163,7 @@ enum MeetingEvent: Equatable, Sendable {
         case .writingItOut: "writing it out…"
         case .readingAgain: "the transcript looked thin — reading the audio again…"
         case .saved(let summary): Self.savedText(summary)
+        case .notFiled(let task): "saved with your meetings — couldn't put it in \(task)"
         case .nothingToKeep: "nothing was heard, nothing kept"
         case .hookFailed(let label): "hook failed (\(label))"
         case .engineFailed(let reason): "meeting model failed — \(reason)"
@@ -1770,9 +1775,6 @@ final class MeetingCoordinator: ObservableObject {
         let url: URL
         do {
             url = try MeetingTranscriptFile.write(transcript, in: folder, task: task)
-            if let task, MeetingTask(holding: url) != task {
-                logger.error("a meeting's task would not take its transcript; it is in the meetings folder")
-            }
         } catch {
             // The spool stays: it is the only copy, and next launch will
             // find it and try again. Said out loud — "writing it out…" was
@@ -1812,6 +1814,10 @@ final class MeetingCoordinator: ObservableObject {
             complete: transcript.complete, gapCount: recording.gaps.count,
             recovered: recovered)
         onEvent?(.saved(summary))
+        if let task, summary.task != task {
+            logger.error("a meeting's task would not take its transcript; it is in the meetings folder")
+            onEvent?(.notFiled(under: task.name))
+        }
 
         return Saved(
             event: MeetingSavedEvent(

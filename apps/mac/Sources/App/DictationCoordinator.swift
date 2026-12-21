@@ -2235,8 +2235,13 @@ extension DictationCoordinator {
     /// and the hook say `zoom` (ADR 0047); `name` is the call the pill
     /// asked about. `model` is `record with`: this one meeting is heard by
     /// it instead of the default, and only the menu passes one — the pill's
-    /// button and the hotkey always use the default.
-    func startMeeting(name: String? = nil, model: SpeechModel? = nil) {
+    /// button and the hotkey always use the default. `task` is `record for`:
+    /// where the transcript goes, which can still be changed on the call.
+    func startMeeting(
+        name: String? = nil,
+        model: SpeechModel? = nil,
+        task: MeetingTask? = nil
+    ) {
         guard !meetings.isRecording else { return }
         guard installedMeetingModels.contains(model ?? settings.meetingModel) else {
             if let model {
@@ -2268,7 +2273,38 @@ extension DictationCoordinator {
             await notifier.requestPermissionIfNeeded()
         }
         withdrawQuestions { !$0.isAboutARecording }
-        meetings.coordinator.start(name: name ?? meetings.currentCall, model: model)
+        meetings.coordinator.start(
+            name: name ?? meetings.currentCall, model: model, task: task)
+    }
+
+    /// the tasks a meeting can be filed under, the newest first, read off
+    /// the disk each time: one made a minute ago is one you are about to
+    /// have a call about. empty until a tasks folder is picked.
+    var meetingTasks: [MeetingTask] {
+        settings.tasksFolder.map { MeetingTask.all(in: $0) } ?? []
+    }
+
+    /// a transcript already written, moved to `task` or back to none.
+    func file(_ transcript: URL, under task: MeetingTask?) throws {
+        let moved = try meetings.coordinator.file(transcript, under: task)
+        if lastMeeting?.fileURL == transcript {
+            lastMeeting = try? MeetingTranscriptFile.summary(of: moved)
+        }
+    }
+
+    /// the menu's `file last meeting under`, which has only the pill to say
+    /// it could not.
+    func fileLastMeeting(under task: MeetingTask) {
+        guard let lastMeeting else { return }
+        do {
+            try file(lastMeeting.fileURL, under: task)
+            flashNotice("filed under \(task.name)", aboutAMeeting: true)
+        } catch {
+            flashNotice(
+                "couldn't file it — \(error.localizedDescription)",
+                aboutAMeeting: true
+            )
+        }
     }
 
     /// the lines of `record with ▸`, empty when the menu shows none.
@@ -2591,6 +2627,10 @@ extension DictationCoordinator {
                 }
             }
             .store(in: &meetingCancellables)
+        built.$task
+            .removeDuplicates()
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &meetingCancellables)
         // settings › history watches this object too, and its rows say which
         // transcript is being made again.
         built.$transcribingAgain
@@ -2662,7 +2702,7 @@ extension DictationCoordinator {
             }
         case .gettingReady, .recovering, .gapBegan, .gapEnded, .problemBegan,
              .problemCleared, .micMuted, .micUnmuted, .writingItOut, .readingAgain,
-             .hookFailed, .transcribingAgain, .transcribedAgain,
+             .hookFailed, .notFiled, .transcribingAgain, .transcribedAgain,
              .couldNotTranscribeAgain:
             break
         }
@@ -2671,7 +2711,7 @@ extension DictationCoordinator {
             let duration: TimeInterval
             switch event {
             case .hookFailed, .engineFailed, .spoolFailed, .saveFailed, .couldNotTranscribeAgain,
-                 .transcribedAgain, .micFailed: duration = 4
+                 .transcribedAgain, .micFailed, .notFiled: duration = 4
             // a recovered meeting arrives unprompted and is about yesterday:
             // two seconds is not long enough to read it.
             case .saved(let summary): duration = summary.recovered ? 4 : 2

@@ -477,6 +477,26 @@ final class MeetingCoordinatorTests: XCTestCase {
         XCTAssertNil(c.task, "the next meeting starts with none")
     }
 
+    /// deleted while the call ran: the words are safe, and it is said where
+    /// they went, because that is not where anybody will look.
+    func testATaskThatWentAwayIsSaidAndTheTranscriptIsKept() async throws {
+        let task = try task("task_1_first")
+        let c = coordinator()
+        c.start(task: task)
+        await source.awaitStart()
+        source.send(loud(at: .zero))
+        await settle()
+        try FileManager.default.removeItem(at: task.folder)
+        c.stop()
+        await c.untilWrittenOut()
+
+        XCTAssertEqual(MeetingTranscriptFile.listAll(in: meetingsFolder).count, 1)
+        XCTAssertEqual(events.last, .notFiled(under: "task_1_first"))
+        XCTAssertEqual(
+            events.last?.hudText,
+            "saved with your meetings — couldn't put it in task_1_first")
+    }
+
     func testATaskCanBeTakenOffAgain() async throws {
         let task = try task("task_1_first")
         let c = coordinator()

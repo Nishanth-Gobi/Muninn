@@ -180,6 +180,21 @@ final class AppSettings: ObservableObject {
         userDefaults.string(forKey: Self.meetingsFolderKey) != nil
     }
 
+    /// the folder whose folders are your tasks, or nil for none: a meeting
+    /// can be filed under any of them, and nothing about tasks is on screen
+    /// until this is set.
+    @Published var tasksFolder: URL? {
+        didSet {
+            guard tasksFolder != oldValue else {
+                return
+            }
+            userDefaults.set(
+                tasksFolder?.path(percentEncoded: false),
+                forKey: Self.tasksFolderKey
+            )
+        }
+    }
+
     /// one executable run detached after a transcript is closed, or nil.
     @Published var meetingHook: URL? {
         didSet {
@@ -353,6 +368,7 @@ final class AppSettings: ObservableObject {
     private static let meetingModelKey = "AndrewDictate.meetingModel"
     private static let meetingShortcutKey = "AndrewDictate.meetingShortcut"
     private static let meetingsFolderKey = "AndrewDictate.meetingsFolder"
+    private static let tasksFolderKey = "AndrewDictate.tasksFolder"
     private static let meetingHookKey = "AndrewDictate.meetingHook"
     private static let keepMeetingAudioKey = "AndrewDictate.keepMeetingAudio"
     private static let meetingHookLastRunAtKey =
@@ -473,6 +489,9 @@ final class AppSettings: ObservableObject {
             .string(forKey: Self.meetingsFolderKey)
             .map { URL(fileURLWithPath: $0, isDirectory: true) }
         meetingsFolder = pickedMeetingsFolder ?? unpickedMeetingsFolder
+        tasksFolder = userDefaults
+            .string(forKey: Self.tasksFolderKey)
+            .map { URL(fileURLWithPath: $0, isDirectory: true) }
         meetingHook = userDefaults
             .string(forKey: Self.meetingHookKey)
             .map { URL(fileURLWithPath: $0) }

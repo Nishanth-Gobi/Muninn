@@ -105,12 +105,52 @@ struct AndrewDictateApp: App {
             coordinator.startMeeting()
         }
 
+        let tasks = coordinator.meetingTasks.prefix(Self.tasksInTheMenu)
+        if !tasks.isEmpty {
+            Menu("record for") {
+                ForEach(tasks) { task in
+                    Button(task.name) {
+                        coordinator.startMeeting(task: task)
+                    }
+                }
+            }
+        }
+
         let others = coordinator.recordWithChoices
         if !others.isEmpty {
             Menu("record with") {
                 ForEach(others, id: \.model) { choice in
                     Button(choice.title) {
                         coordinator.startMeeting(model: choice.model)
+                    }
+                }
+            }
+        }
+    }
+
+    /// the newest few: a call is about what you are working on now, and a
+    /// menu taller than the screen helps nobody. history lists every task.
+    private static let tasksInTheMenu = 20
+
+    /// what the meeting being recorded is about. the pill and the shortcut
+    /// start one without asking, so it is picked here, or changed, for as
+    /// long as it records.
+    @ViewBuilder
+    private var taskOfThisMeeting: some View {
+        let picked = coordinator.meetings.task
+        let tasks = coordinator.meetingTasks.prefix(Self.tasksInTheMenu)
+        if picked != nil || !tasks.isEmpty {
+            Menu(picked.map { "for \($0.name)" } ?? "file under") {
+                ForEach(tasks) { task in
+                    Button(task.name) {
+                        coordinator.meetings.file(under: task)
+                    }
+                    .disabled(task == picked)
+                }
+                if picked != nil {
+                    Divider()
+                    Button("no task") {
+                        coordinator.meetings.file(under: nil)
                     }
                 }
             }
@@ -164,6 +204,8 @@ struct AndrewDictateApp: App {
                 }
                 .keyboardShortcut(".", modifiers: [.command, .shift])
 
+                taskOfThisMeeting
+
                 Button(
                     coordinator.isLiveTranscriptShown
                         ? "hide live transcript"
@@ -190,6 +232,19 @@ struct AndrewDictateApp: App {
                 if coordinator.showsLastMeetingRow {
                     Button("show last meeting in finder") {
                         coordinator.revealLastMeeting()
+                    }
+
+                    // one the pill or the shortcut started has no task yet,
+                    // and now is when you know which it was.
+                    let tasks = coordinator.meetingTasks.prefix(Self.tasksInTheMenu)
+                    if coordinator.lastMeeting?.task == nil, !tasks.isEmpty {
+                        Menu("file last meeting under") {
+                            ForEach(tasks) { task in
+                                Button(task.name) {
+                                    coordinator.fileLastMeeting(under: task)
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -345,7 +400,8 @@ struct AndrewDictateApp: App {
                 coordinator: coordinator,
                 meetingsLoader: {
                     MeetingTranscriptFile.listAll(
-                        in: coordinator.settings.meetingsFolder)
+                        in: coordinator.settings.meetingsFolder,
+                        tasks: coordinator.meetingTasks)
                 }
             )
         }
