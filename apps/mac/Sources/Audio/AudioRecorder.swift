@@ -220,6 +220,9 @@ private final class CaptureEngine: @unchecked Sendable {
     private let queue: DispatchQueue
     private let preRollEnabled: Bool
     private let firstBufferNotifier = AudioFirstBufferNotifier()
+    /// how many buffers the tap has handed over, ever: stop waits for one
+    /// more (`awaitTheTapsLastBlock`).
+    private let tapDeliveries = OSAllocatedUnfairLock(initialState: 0)
     private let bound = OSAllocatedUnfairLock<MicDescription?>(initialState: nil)
     private let discarded = OSAllocatedUnfairLock(initialState: false)
 
@@ -346,6 +349,9 @@ private final class CaptureEngine: @unchecked Sendable {
             throw AudioRecorderError.notRecording
         }
 
+        if engine.isRunning, !reconfigured {
+            awaitTheTapsLastBlock()
+        }
         if !preRollEnabled {
             if !reconfigured {
                 engine.pause()
@@ -362,6 +368,20 @@ private final class CaptureEngine: @unchecked Sendable {
             buffers,
             from: inputFormat
         )
+    }
+
+    /// the tap hands audio over a tenth of a second at a time, and a pause
+    /// or a seal throws away the block it was still filling: the end of
+    /// the last word, 30–70 ms of it measured. so stop waits, on this
+    /// queue, for one more delivery, which carries the instant of key-up.
+    /// a tap that has stopped delivering gets two blocks' worth and no more.
+    private func awaitTheTapsLastBlock() {
+        let seen = tapDeliveries.withLock { $0 }
+        let deadline = ContinuousClock.now + .seconds(Self.tapDuration * 2)
+        while tapDeliveries.withLock({ $0 }) == seen,
+              ContinuousClock.now < deadline {
+            usleep(2_000)
+        }
     }
 
     func cancel() {
@@ -502,7 +522,8 @@ private final class CaptureEngine: @unchecked Sendable {
             onBus: 0,
             bufferSize: tapFrameCapacity,
             format: format
-        ) { [storage, levelStorage, soundFlag, firstBufferNotifier] buffer, _ in
+        ) { [storage, levelStorage, soundFlag, firstBufferNotifier, tapDeliveries] buffer, _ in
+            defer { tapDeliveries.withLock { $0 &+= 1 } }
             if storage.appendCopy(of: buffer) {
                 levelStorage.update(from: buffer)
                 // frames, not loudness: a device that delivers is alive,
