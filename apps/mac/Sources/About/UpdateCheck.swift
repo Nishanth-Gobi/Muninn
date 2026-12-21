@@ -91,9 +91,20 @@ enum UpdateCheck {
             }
         }
 
-        let (data, _) = try await URLSession.shared.data(
-            from: latestReleaseURL
+        // the same pinned headers and cookieless session as the daily check
+        // (UpdateOffer.request): URLSession's defaults carry the build, the
+        // darwin version and the region.
+        var request = URLRequest(
+            url: latestReleaseURL,
+            cachePolicy: .reloadIgnoringLocalCacheData,
+            timeoutInterval: 15
         )
+        request.httpShouldHandleCookies = false
+        request.setValue("andrew-dictate", forHTTPHeaderField: "User-Agent")
+        request.setValue("en", forHTTPHeaderField: "Accept-Language")
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.finishTasksAndInvalidate() }
+        let (data, _) = try await session.data(for: request)
         let release = try JSONDecoder().decode(Release.self, from: data)
         return Latest(version: release.tagName, page: release.htmlURL)
     }
