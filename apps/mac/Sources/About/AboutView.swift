@@ -235,9 +235,14 @@ struct AboutView: View {
         Group {
             switch updateStatus {
             case .idle:
-                Button("check for updates") { checkForUpdates() }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(BrandUI.textSecondary)
+                if Capabilities.current.offersUpdates {
+                    Button("check for updates") { checkForUpdates() }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(BrandUI.textSecondary)
+                } else {
+                    Text("a fork, updated by hand.")
+                        .foregroundStyle(BrandUI.textSecondary)
+                }
 
             case .checking:
                 Text("checking…")

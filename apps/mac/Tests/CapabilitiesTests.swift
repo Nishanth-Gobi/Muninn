@@ -34,6 +34,13 @@ final class CapabilitiesTests: XCTestCase {
         XCTAssertFalse(Capabilities.development.refusesASecondInstance)
     }
 
+    /// the only updates there are belong to the app this was forked from, and
+    /// taking one would undo the fork.
+    func testNeitherBuildOffersTheOriginalsUpdates() {
+        XCTAssertFalse(Capabilities.release.offersUpdates)
+        XCTAssertFalse(Capabilities.development.offersUpdates)
+    }
+
     func testTheReleaseBuildNeverGetsDevelopmentCapabilities() {
         // Belt and braces: if `current` ever resolved the wrong way, the
         // release app would ship a one-click wipe of a stranger's archive.
@@ -45,7 +52,8 @@ final class CapabilitiesTests: XCTestCase {
                 canCopyTimings: true,
                 announcesItself: false,
                 hasLampLab: false,
-                refusesASecondInstance: true
+                refusesASecondInstance: true,
+                offersUpdates: false
             )
         )
     }

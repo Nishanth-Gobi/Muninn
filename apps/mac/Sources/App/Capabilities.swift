@@ -42,13 +42,19 @@ struct Capabilities: Equatable, Sendable {
     /// relaunch down before it drew a badge.
     let refusesASecondInstance: Bool
 
+    /// Ask for a newer version, and offer it. **Neither build** — this is a
+    /// fork, and every version the check knows of is the original's: a click
+    /// would replace this app with one that has none of its changes.
+    let offersUpdates: Bool
+
     static let release = Capabilities(
         canUninstall: true,
         canResetInPlace: false,
         canCopyTimings: true,
         announcesItself: false,
         hasLampLab: false,
-        refusesASecondInstance: true
+        refusesASecondInstance: true,
+        offersUpdates: false
     )
 
     static let development = Capabilities(
@@ -57,7 +63,8 @@ struct Capabilities: Equatable, Sendable {
         canCopyTimings: true,
         announcesItself: true,
         hasLampLab: true,
-        refusesASecondInstance: false
+        refusesASecondInstance: false,
+        offersUpdates: false
     )
 
     static var current: Capabilities {

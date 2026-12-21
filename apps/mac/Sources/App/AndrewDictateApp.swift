@@ -281,7 +281,8 @@ struct AndrewDictateApp: App {
             // and an old version still works. a meeting owns the menu while
             // it runs, so the line waits for it. once clicked, the line is
             // the upgrade's progress: the menu is where the click was.
-            if let line = updateHandOff.state(offering: updates.line),
+            if Capabilities.current.offersUpdates,
+               let line = updateHandOff.state(offering: updates.line),
                !coordinator.meetings.isRecording {
                 Button(line.title) {
                     updateHandOff.click(offering: updates.line)
@@ -329,7 +330,9 @@ struct AndrewDictateApp: App {
                     return coordinator.state != .idle
                         || coordinator.meetings.isRecording
                 }
-                updates.start(isBusy: isBusy)
+                if Capabilities.current.offersUpdates {
+                    updates.start(isBusy: isBusy)
+                }
                 updateHandOff.isBusy = isBusy
             }
         }
