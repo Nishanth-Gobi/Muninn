@@ -113,6 +113,26 @@ final class MeetingRecoveryTests: XCTestCase {
         XCTAssertEqual(MeetingTranscriptFile.listAll(in: docs).count, 0)
     }
 
+    // MARK: - the task it was about
+
+    /// picked on the call, before the app died: the recovery files it where
+    /// the meeting would have gone.
+    func testARecoveredMeetingIsFiledUnderItsTask() async throws {
+        let task = MeetingTask(folder: dir.appendingPathComponent("tasks/task_1_first"))
+        try FileManager.default.createDirectory(
+            at: task.folder, withIntermediateDirectories: true)
+        let handle = try await orphan("teams", started: started)
+        XCTAssertTrue(spool.note(handle, task: task))
+        transcribers.transcriber.batchTurns = [
+            .init(speaker: .them(nil), at: .zero, text: "recovered words here")]
+        let c = coordinator()
+
+        c.recoverOrphans()
+        await awaitRecords(1)
+
+        XCTAssertEqual(MeetingTranscriptFile.listAll(in: docs, tasks: [task]).map(\.task), [task])
+    }
+
     // MARK: - a model that is gone
 
     /// The model that recorded the meeting was removed since. Any other

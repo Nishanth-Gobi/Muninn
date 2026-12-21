@@ -270,6 +270,21 @@ struct KeptAudio: Sendable {
         }
     }
 
+    /// Its transcript was filed somewhere else, and the audio is still that
+    /// transcript's: without this, history would lose sight of it and the
+    /// sweep would take the file for one you had thrown away.
+    func follow(_ transcript: URL, to moved: URL) {
+        guard let entry = entry(for: transcript) else { return }
+        let label = Label(
+            transcript: moved, started: entry.label.started, model: entry.label.model,
+            until: entry.label.until, gaps: entry.label.gaps)
+        do {
+            try write(label, to: labelURL(entry.id))
+        } catch {
+            Self.logger.error("kept audio could not follow its transcript: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
     // MARK: - letting go
 
     /// Gone now: the audio, then its label.

@@ -455,6 +455,82 @@ final class MeetingCoordinatorTests: XCTestCase {
             "zoom · 1h 42m · recovered · 2026-09-05-1402-zoom.md")
     }
 
+    // MARK: - which task a meeting is about
+
+    /// picked at the start and changed on the call: the last pick is where
+    /// the file goes, and the meetings folder never sees it.
+    func testAMeetingIsSavedUnderTheTaskPickedLast() async throws {
+        let first = try task("task_1_first"), second = try task("task_2_second")
+        let c = coordinator()
+        c.start(task: first)
+        XCTAssertEqual(c.task, first)
+        await source.awaitStart()
+        source.send(loud(at: .zero))
+        await settle()
+        c.file(under: second)
+        XCTAssertEqual(c.task, second)
+        c.stop()
+        await c.untilWrittenOut()
+
+        let saved = MeetingTranscriptFile.listAll(in: meetingsFolder, tasks: [first, second])
+        XCTAssertEqual(saved.map(\.task), [second])
+        XCTAssertNil(c.task, "the next meeting starts with none")
+    }
+
+    func testATaskCanBeTakenOffAgain() async throws {
+        let task = try task("task_1_first")
+        let c = coordinator()
+        c.start(task: task)
+        await source.awaitStart()
+        source.send(loud(at: .zero))
+        await settle()
+        c.file(under: nil)
+        c.stop()
+        await c.untilWrittenOut()
+
+        let saved = MeetingTranscriptFile.listAll(in: meetingsFolder, tasks: [task])
+        XCTAssertEqual(saved.count, 1)
+        XCTAssertNil(saved.first?.task)
+    }
+
+    /// its audio may be on the way to being kept under the name the file has
+    /// now, so nothing is moved until that is done.
+    func testNothingIsFiledWhileAMeetingIsBeingWrittenOut() async throws {
+        let task = try task("task_1_first")
+        let c = coordinator()
+        c.start()
+        await source.awaitStart()
+        source.send(loud(at: .zero))
+        await settle()
+        c.stop()
+        await c.untilWrittenOut()
+        let saved = try XCTUnwrap(MeetingTranscriptFile.listAll(in: meetingsFolder).first)
+        let held = FakeTranscriber()
+        held.holds = true
+        transcribers.lineUp(held)
+        c.start()
+        await source.awaitStart()
+        source.send(loud(at: .zero))
+        await settle()
+        c.stop()
+        await self.held(held)
+
+        XCTAssertThrowsError(try c.file(saved.fileURL, under: task)) {
+            XCTAssertEqual($0 as? MeetingCoordinator.FilingFailure, .stillWriting)
+        }
+
+        held.release()
+        await c.untilWrittenOut()
+        XCTAssertEqual(try MeetingTask(holding: c.file(saved.fileURL, under: task)), task)
+    }
+
+    private func task(_ name: String) throws -> MeetingTask {
+        let task = MeetingTask(folder: dir.appendingPathComponent("tasks/\(name)"))
+        try FileManager.default.createDirectory(
+            at: task.folder, withIntermediateDirectories: true)
+        return task
+    }
+
     // MARK: - what a meeting is called
 
     /// Nothing picks an app any more (ADR 0049): a meeting nobody named is

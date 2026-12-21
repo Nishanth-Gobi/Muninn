@@ -274,6 +274,8 @@ final class MeetingCoordinator: ObservableObject {
     /// The transcript being made again from its kept audio, while one is.
     /// One at a time; history's rows say which.
     @Published private(set) var transcribingAgain: URL?
+    /// The task the meeting being recorded is filed under, if one is picked.
+    @Published private(set) var task: MeetingTask?
 
     var onEvent: (@MainActor (MeetingEvent) -> Void)?
     var onLine: (@MainActor (LiveLine) -> Void)?
@@ -299,7 +301,10 @@ final class MeetingCoordinator: ObservableObject {
 
     /// The meeting being recorded, from `start` until it stops.
     private var current: Meeting? {
-        didSet { wakeWhoeverIsWaiting() }
+        didSet {
+            task = current?.task
+            wakeWhoeverIsWaiting()
+        }
     }
     /// Meetings that have stopped and are still being written out.
     private var writingOut: [Meeting] = [] {
@@ -474,7 +479,8 @@ final class MeetingCoordinator: ObservableObject {
     /// `name` is the call app's, once something can tell which one held the
     /// mic at the start (ADR 0047); without one the meeting is `unnamed`.
     /// It is a name and nothing more: the tap hears the whole mac either way.
-    func start(name: String? = nil, model: SpeechModel? = nil) {
+    /// `task` is where its transcript goes, and `file(under:)` changes it.
+    func start(name: String? = nil, model: SpeechModel? = nil, task: MeetingTask? = nil) {
         guard session.state == .idle else { return }
         // `model` is `record with`: this one meeting's model, in its own
         // snapshot, so the spool, the file and a recovery all say the model
@@ -483,7 +489,7 @@ final class MeetingCoordinator: ObservableObject {
         if let model { snapshot.model = model }
         let meeting = Meeting(
             app: name ?? Self.unnamed, started: date(),
-            preferences: snapshot)
+            preferences: snapshot, task: task)
         current = meeting
         meeting.awake = keepAwake.hold()
 
@@ -692,7 +698,7 @@ final class MeetingCoordinator: ObservableObject {
         let model = meeting.preferences.model
         let handle = try spool.begin(.init(
             app: meeting.app, started: meeting.started,
-            engine: model.rawValue, model: model))
+            engine: model.rawValue, model: model, task: meeting.task?.folder))
         do {
             meeting.audioFile = try openAudioFile(handle.audioURL)
         } catch {
@@ -700,6 +706,59 @@ final class MeetingCoordinator: ObservableObject {
             throw error
         }
         meeting.handle = handle
+    }
+
+    /// Which task the meeting being recorded is about, picked or changed at
+    /// any time until it stops: a call is often under way before anybody
+    /// knows. After that its file is moved instead (`file(_:under:)`).
+    func file(under task: MeetingTask?) {
+        guard let current else { return }
+        current.task = task
+        self.task = task
+        if let handle = current.handle, !spool.note(handle, task: task) {
+            logger.error("could not note a meeting's task; a recovery would not know it")
+        }
+    }
+
+    /// Why a transcript could not be filed: a clause for a sentence that
+    /// ends with the file still being where it was.
+    enum FilingFailure: LocalizedError, Equatable {
+        case stillWriting
+        case beingTranscribedAgain
+        case noSuchTask
+        case couldNotMove(String)
+
+        var errorDescription: String? {
+            switch self {
+            case .stillWriting: "a meeting is still being written out"
+            case .beingTranscribedAgain: "it is being transcribed again"
+            case .noSuchTask: "the task's folder is gone"
+            case .couldNotMove(let reason): reason
+            }
+        }
+    }
+
+    /// Files a transcript already written under `task`, or under none, and
+    /// says where it is now. Its kept audio goes on being its audio.
+    ///
+    /// Not while a meeting is being written out: its audio may be on its way
+    /// to being kept, under a label that names the file where it was.
+    @discardableResult
+    func file(_ transcript: URL, under task: MeetingTask?) throws -> URL {
+        guard writingOut.isEmpty, recovering == nil else { throw FilingFailure.stillWriting }
+        guard transcribingAgain == nil else { throw FilingFailure.beingTranscribedAgain }
+        guard task?.exists() ?? true else { throw FilingFailure.noSuchTask }
+        let moved: URL
+        do {
+            moved = try MeetingTranscriptFile.file(
+                transcript, under: task, meetingsIn: preferences().folder)
+        } catch {
+            throw FilingFailure.couldNotMove(error.localizedDescription)
+        }
+        if moved != transcript {
+            keptAudio.follow(transcript, to: moved)
+        }
+        return moved
     }
 
     /// A start the pill would otherwise leave silent: the model still
@@ -1530,7 +1589,8 @@ final class MeetingCoordinator: ObservableObject {
         let saved = await save(
             covered, recording: recording, clock: clock, handle: handle,
             app: meeting.app, started: meeting.started, model: prefs.model,
-            folder: prefs.folder, keepAudio: prefs.keepAudio, recovered: false,
+            folder: prefs.folder, task: meeting.task,
+            keepAudio: prefs.keepAudio, recovered: false,
             notes: meeting.notes, speakers: meeting.speakers)
         if let label = saved?.keep {
             await keep(handle, as: label)
@@ -1668,6 +1728,7 @@ final class MeetingCoordinator: ObservableObject {
         started: Date,
         model: SpeechModel,
         folder: URL,
+        task: MeetingTask?,
         keepAudio: KeepMeetingAudio,
         recovered: Bool,
         notes: MeetingRecord.Notes = .init(),
@@ -1708,7 +1769,10 @@ final class MeetingCoordinator: ObservableObject {
 
         let url: URL
         do {
-            url = try MeetingTranscriptFile.write(transcript, in: folder)
+            url = try MeetingTranscriptFile.write(transcript, in: folder, task: task)
+            if let task, MeetingTask(holding: url) != task {
+                logger.error("a meeting's task would not take its transcript; it is in the meetings folder")
+            }
         } catch {
             // The spool stays: it is the only copy, and next launch will
             // find it and try again. Said out loud — "writing it out…" was
@@ -1882,6 +1946,7 @@ final class MeetingCoordinator: ObservableObject {
                 started: manifest.started,
                 model: model,
                 folder: prefs.folder,
+                task: manifest.task.map(MeetingTask.init(folder:)),
                 keepAudio: prefs.keepAudio,
                 recovered: true)
             if let label = saved?.keep {
@@ -2090,6 +2155,8 @@ extension MeetingCoordinator {
         /// Read once, at the start: the folder, the model and the hook this
         /// meeting is written out with, whatever settings say by the end.
         let preferences: MeetingPreferences
+        /// What it is about: where its transcript goes, as last picked.
+        var task: MeetingTask?
         /// Set once the spool is open, and nil for good if it never was.
         var handle: MeetingSpool.Handle?
         var audioFile: (any MeetingAudioWriter)?
@@ -2129,7 +2196,8 @@ extension MeetingCoordinator {
         /// what the phase calls writing it out.
         var hasAFile = false
 
-        init(app: String, started: Date, preferences: MeetingPreferences) {
+        init(app: String, started: Date, preferences: MeetingPreferences, task: MeetingTask?) {
+            self.task = task
             self.app = app
             self.started = started
             self.preferences = preferences

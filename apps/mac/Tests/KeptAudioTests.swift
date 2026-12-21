@@ -102,6 +102,28 @@ final class KeptAudioTests: XCTestCase {
         }
     }
 
+    // MARK: - a transcript filed somewhere else
+
+    /// the audio is still that transcript's: history finds it by the new
+    /// place, and its date is as it was.
+    func testTheAudioFollowsATranscriptFiledUnderATask() async throws {
+        transcribers.lineUp(healthy())
+        let c = coordinator()
+        try await meeting(seconds: 2, on: c)
+        let written = try XCTUnwrap(MeetingTranscriptFile.listAll(in: docs).first).fileURL
+        let before = try XCTUnwrap(kept.entry(for: written))
+        let task = MeetingTask(folder: dir.appendingPathComponent("tasks/task_1_first"))
+        try FileManager.default.createDirectory(
+            at: task.folder, withIntermediateDirectories: true)
+
+        let filed = try c.file(written, under: task)
+
+        XCTAssertNil(kept.entry(for: written))
+        let after = try XCTUnwrap(kept.entry(for: filed))
+        XCTAssertEqual(after.id, before.id)
+        XCTAssertEqual(after.label.until, before.label.until)
+    }
+
     // MARK: - the sweep
 
     /// A day and a second later, the sweep deletes it without asking.
