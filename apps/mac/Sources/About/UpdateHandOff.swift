@@ -58,8 +58,9 @@ final class UpdateHandOff: ObservableObject {
         self.idlePoll = idlePoll
     }
 
-    /// the shipped app's hand-off: this bundle's version, and the bundle
-    /// brew installs to, read fresh after the run.
+    /// the shipped app's hand-off: this bundle's version, and this bundle
+    /// read fresh after the run. brew upgrades the cask where it is, which
+    /// is /Applications only when nobody passed `--appdir`.
     static func live() -> UpdateHandOff {
         let version = Bundle.main.object(
             forInfoDictionaryKey: "CFBundleShortVersionString"
@@ -67,7 +68,7 @@ final class UpdateHandOff: ObservableObject {
         return UpdateHandOff(
             runningVersion: version ?? "development",
             onDiskVersion: {
-                UpdateCheck.installedVersion(atBundle: BrewUpgrade.installedApp)
+                UpdateCheck.installedVersion(atBundle: Bundle.main.bundleURL)
             },
             relaunch: { AppRelaunch.now() }
         )
@@ -145,7 +146,7 @@ final class UpdateHandOff: ObservableObject {
         switch result.ending {
         case .exited(0):
             let holds = onDisk ?? "no readable version"
-            return "brew upgrade exited 0, but /Applications still holds "
+            return "brew upgrade exited 0, but the app on disk is still "
                 + "\(holds): \(reason)"
         case let .exited(status):
             return "brew upgrade exited \(status): \(reason)"

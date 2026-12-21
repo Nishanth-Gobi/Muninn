@@ -21,7 +21,7 @@ enum UpdateCheck {
     /// the new version, so there is no `xattr` line to run afterwards.
     static let upgradeCommand = "brew upgrade --cask jassuwu/tap/andrew-dictate"
 
-    /// What is in /Applications *now*, which is not what this process
+    /// What the bundle on disk is *now*, which is not what this process
     /// launched with: brew replaces the bundle under a running app, and
     /// `Bundle.main`'s Info.plist was cached at launch. Read fresh off disk,
     /// so the old process can stop offering an update it is standing on.

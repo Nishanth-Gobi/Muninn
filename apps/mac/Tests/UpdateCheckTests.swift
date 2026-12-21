@@ -921,7 +921,7 @@ final class UpdateCheckTests: XCTestCase {
         )
         XCTAssertEqual(
             world.logged,
-            ["brew upgrade exited 0, but /Applications still holds 0.9.4: "
+            ["brew upgrade exited 0, but the app on disk is still 0.9.4: "
                 + "Warning: Not upgrading andrew-dictate, the latest version is already installed"]
         )
     }
