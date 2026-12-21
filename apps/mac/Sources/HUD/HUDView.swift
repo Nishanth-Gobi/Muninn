@@ -385,7 +385,15 @@ final class HUDViewModel: ObservableObject {
         let attack = 1 - exp(-interval / 0.040)
         let release = 1 - exp(-interval / 0.200)
         let gain = shaped > loudness ? attack : release
-        loudness += (shaped - loudness) * Float(gain)
+        let next = loudness + (shaped - loudness) * Float(gain)
+        // published, so every write redraws the whole lamp, thirty times a
+        // second: a step too small to see — a held note, a quiet room — is
+        // not written. under the gate the release still lands on nothing.
+        if abs(next - loudness) > 0.002 {
+            loudness = next
+        } else if shaped == 0, loudness != 0 {
+            loudness = 0
+        }
     }
 }
 
