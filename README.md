@@ -4,6 +4,15 @@
 
 a mac app. it's alpha. the words and the formatting aren't always right, and [they get better over time](https://dictate.jass.gg/changelog).
 
+## this fork
+
+[the original](https://github.com/jassuwu/andrew-dictate) plus meetings filed by task. the rest of this page is the original's, and its brew install and updates give you the original, not this.
+
+- **build it:** `cd apps/mac && ./signing-setup.sh` once, then `./build-local.sh`. no xcode needed. the app lands in `apps/mac/.build-local`.
+- **tasks:** settings › meetings › *your tasks are in*. pick the folder your task folders are in. a meeting recorded for a task is saved in its `context/meetings/`, and history groups meetings by task.
+- **context.md:** settings › meetings › *after a meeting is saved, run*. pick `apps/mac/Tools/task-context/update-context`. it [has claude read each transcript](apps/mac/Tools/task-context/README.md) and keeps the decisions, asks and to-dos in the task's `context/context.md`.
+- **updates:** off, so the original cannot replace this one.
+
 ## dictate
 
 hold `fn`, talk, let go. the text lands where your cursor is, in any app. double-tap `fn` to talk hands-free, and `esc` throws it away. a dictionary fixes a word it keeps mishearing. if your keyboard eats `fn`, pick another key in settings. english, or 25 languages.
