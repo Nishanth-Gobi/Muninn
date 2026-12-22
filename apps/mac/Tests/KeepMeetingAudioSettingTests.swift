@@ -55,11 +55,11 @@ final class KeepMeetingAudioSettingTests: XCTestCase {
     func testTheCaptionFitsTheChoice() {
         XCTAssertEqual(
             KeepMeetingAudio.deleteAtOnce.caption,
-            "Deleted the moment the transcript is written. A transcript that comes out thin keeps its audio on this Mac, never in the transcripts folder, until you delete it.")
+            "Deleted the moment the transcript is written. A transcript that comes out thin keeps its audio on this Mac, never in the transcripts folder, until you delete it or for 30 days at most.")
         for kept in [KeepMeetingAudio.oneDay, .sevenDays] {
             XCTAssertEqual(
                 kept.caption,
-                "It stays on this Mac, never in the transcripts folder, and is deleted by itself after that. A transcript that comes out thin keeps its audio until you delete it.")
+                "It stays on this Mac, never in the transcripts folder, and is deleted by itself after that. A transcript that comes out thin keeps its audio until you delete it, for 30 days at most.")
         }
     }
 }

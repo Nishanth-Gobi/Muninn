@@ -95,6 +95,62 @@ final class KeptAudioSweepTests: XCTestCase {
         XCTAssertEqual(kept.all().map(\.label.transcript.lastPathComponent), [here])
     }
 
+    /// Nothing outlives its meeting by more than thirty days, audio a thin
+    /// transcript keeps until you delete it included: storage never grows
+    /// without end.
+    func testNothingIsKeptPastThirtyDaysNotEvenAudioKeptUntilYouDeleteIt() async throws {
+        let thin = "2026-10-02-0900-meeting.md"
+        try writeTranscript(thin)
+        try await keepAudio(for: thin, until: nil)
+
+        wall.advance(by: KeptAudio.longestKept - 1)
+        kept.sweep()
+        XCTAssertEqual(kept.all().count, 1, "not yet")
+
+        wall.advance(by: 1)
+        XCTAssertEqual(kept.sweep(), 1)
+        XCTAssertTrue(kept.all().isEmpty)
+        XCTAssertEqual(KeptAudio.longestKept, 30 * 86_400)
+    }
+
+    /// Past the ceiling, the oldest go first, and only as many as it takes.
+    func testPastTheCeilingTheOldestGoFirst() async throws {
+        let roomy = KeptAudio(
+            root: dir.appendingPathComponent("meeting-audio"), now: { [wall] in wall!.now },
+            ceilingBytes: .max)
+        for (hoursAgo, name) in [(3.0, "oldest.md"), (2.0, "middle.md"), (1.0, "newest.md")] {
+            try await keepAudio(
+                for: name, until: nil, started: keptAt.addingTimeInterval(-hoursAgo * 3_600), into: roomy)
+        }
+        let sizes = roomy.all().map {
+            ((try? FileManager.default.attributesOfItem(atPath: $0.audio.path))?[.size] as? NSNumber)?.int64Value ?? 0
+        }
+        let tight = KeptAudio(
+            root: dir.appendingPathComponent("meeting-audio"), now: { [wall] in wall!.now },
+            ceilingBytes: sizes.reduce(0, +) - 1)
+
+        XCTAssertEqual(tight.sweep(), 1)
+        XCTAssertEqual(tight.all().map(\.label.transcript.lastPathComponent), ["middle.md", "newest.md"])
+        XCTAssertEqual(KeptAudio.ceilingBytes, 2 * 1_024 * 1_024 * 1_024)
+    }
+
+    /// Recordings set aside are raw audio, and are held to the same limits.
+    func testRecordingsSetAsideAreHeldToTheSameLimits() throws {
+        let spool = MeetingSpool(root: dir.appendingPathComponent("spool"))
+        let aside = spool.unreadableFolder
+        let fm = FileManager.default
+        for (name, daysAgo) in [("old", 31.0), ("older-ok", 2.0), ("newer-ok", 1.0)] {
+            let folder = aside.appendingPathComponent(name, isDirectory: true)
+            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+            try Data(count: 1_000).write(to: folder.appendingPathComponent("audio.caf"))
+            try fm.setAttributes(
+                [.creationDate: keptAt.addingTimeInterval(-daysAgo * 86_400)], ofItemAtPath: folder.path)
+        }
+
+        XCTAssertEqual(spool.sweepSetAside(now: keptAt, ceilingBytes: 1_500), 2)
+        XCTAssertEqual(try fm.contentsOfDirectory(atPath: aside.path), ["newer-ok"])
+    }
+
     // MARK: -
 
     private var transcripts: URL {
@@ -107,17 +163,19 @@ final class KeptAudioSweepTests: XCTestCase {
     }
 
     /// Two seconds of a meeting's audio, kept for `transcript` until `until`.
-    private func keepAudio(for transcript: String, until: Date?) async throws {
+    private func keepAudio(
+        for transcript: String, until: Date?, started: Date? = nil, into kept: KeptAudio? = nil
+    ) async throws {
         let spool = MeetingSpool(root: dir.appendingPathComponent("spool"))
         let handle = try spool.begin(.init(
-            app: "meeting", started: keptAt, engine: "parakeetV3", model: .parakeetV3))
+            app: "meeting", started: started ?? keptAt, engine: "parakeetV3", model: .parakeetV3))
         let file = try SpoolAudioFile(url: handle.audioURL)
         try await file.append(MeetingAudioChunk(
             you: Array(repeating: 0.05, count: 32_000),
             them: Array(repeating: 0.05, count: 32_000), at: .zero))
-        XCTAssertTrue(kept.keep(handle, label: .init(
+        XCTAssertTrue((kept ?? self.kept).keep(handle, label: .init(
             transcript: dir.appendingPathComponent("transcripts/meetings/2026-10/\(transcript)"),
-            started: keptAt, model: .parakeetV3, until: until)))
+            started: started ?? keptAt, model: .parakeetV3, until: until)))
     }
 
     private func holder() -> LazyMeetings {

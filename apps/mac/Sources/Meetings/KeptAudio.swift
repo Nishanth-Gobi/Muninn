@@ -29,9 +29,9 @@ enum KeepMeetingAudio: String, CaseIterable, Identifiable, Sendable {
     var caption: String {
         switch self {
         case .deleteAtOnce:
-            "Deleted the moment the transcript is written. A transcript that comes out thin keeps its audio on this Mac, never in the transcripts folder, until you delete it."
+            "Deleted the moment the transcript is written. A transcript that comes out thin keeps its audio on this Mac, never in the transcripts folder, until you delete it or for 30 days at most."
         case .oneDay, .sevenDays:
-            "It stays on this Mac, never in the transcripts folder, and is deleted by itself after that. A transcript that comes out thin keeps its audio until you delete it."
+            "It stays on this Mac, never in the transcripts folder, and is deleted by itself after that. A transcript that comes out thin keeps its audio until you delete it, for 30 days at most."
         }
     }
 
@@ -88,17 +88,31 @@ struct KeptAudio: Sendable {
     let root: URL
     /// The wall its dates are read against. Injected so a test can move it.
     let now: @Sendable () -> Date
+    /// The most all of it may weigh together. Injected so a test need not
+    /// write gigabytes.
+    let ceilingBytes: Int64
     private let compress: @Sendable (_ caf: URL, _ m4a: URL) throws -> Void
 
     init(
         root: URL = Self.defaultRoot,
         now: @escaping @Sendable () -> Date = { Date() },
+        ceilingBytes: Int64 = Self.ceilingBytes,
         compress: @escaping @Sendable (_ caf: URL, _ m4a: URL) throws -> Void = KeptAudio.aac
     ) {
         self.root = root
         self.now = now
+        self.ceilingBytes = ceilingBytes
         self.compress = compress
     }
+
+    /// Kept audio never grows without end, whatever the setting or the
+    /// transcript says. Nothing outlives its meeting by more than thirty
+    /// days, a thin transcript's audio included, and all of it together
+    /// stays under 2 GB, the oldest going first: about 65 hours of meetings
+    /// at the AAC it is kept in, far past what the one-day default holds,
+    /// so a net and not a setting.
+    static let longestKept: TimeInterval = 30 * 86_400
+    static let ceilingBytes: Int64 = 2 * 1_024 * 1_024 * 1_024
 
     static var defaultRoot: URL {
         AppIdentity.supportDirectory.appendingPathComponent(folderName, isDirectory: true)
@@ -309,14 +323,20 @@ struct KeptAudio: Sendable {
     /// you delete it has no date and is not deleted — but it is deleted
     /// from its transcript's row, so once its transcript has been moved,
     /// renamed or deleted outside the app it is given a date a week out,
-    /// and goes then like any other. A look at one folder, the small files
-    /// in it and the transcripts they name, so launch can afford it.
-    /// Returns how many went.
+    /// and goes then like any other. Past those, the two limits that hold
+    /// for all of it: `longestKept`, then `ceilingBytes`, oldest first. A
+    /// look at one folder, the small files in it and the transcripts they
+    /// name, so launch can afford it. Returns how many went.
     @discardableResult
     func sweep() -> Int {
         let now = now()
         var swept = 0
         for (id, label) in labelled() {
+            if label.started.addingTimeInterval(Self.longestKept) <= now {
+                delete(id: id)
+                swept += 1
+                continue
+            }
             guard let until = label.until else {
                 if !FileManager.default.fileExists(atPath: label.transcript.path) {
                     dateAudioWithNoTranscript(id, label, now: now)
@@ -327,7 +347,25 @@ struct KeptAudio: Sendable {
             delete(id: id)
             swept += 1
         }
-        return swept
+        return swept + sweepPastTheCeiling()
+    }
+
+    private func sweepPastTheCeiling() -> Int {
+        let weighed = all().map { ($0.id, Self.bytes(of: $0.audio)) }
+        let overweight = weighed.map(\.1).reduce(0, +) - ceilingBytes
+        guard overweight > 0 else { return 0 }
+        let oldestFirst = weighed.reduce(into: (freed: Int64(0), ids: [String]())) { acc, entry in
+            guard acc.freed < overweight else { return }
+            acc.freed += entry.1
+            acc.ids.append(entry.0)
+        }.ids
+        oldestFirst.forEach(delete(id:))
+        return oldestFirst.count
+    }
+
+    private static func bytes(of url: URL) -> Int64 {
+        let size = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.size]
+        return (size as? NSNumber)?.int64Value ?? 0
     }
 
     private func dateAudioWithNoTranscript(_ id: String, _ label: Label, now: Date) {

@@ -1639,11 +1639,14 @@ final class MeetingCoordinator: ObservableObject {
         }
     }
 
-    /// After every meeting, and every recovery: whatever is past its date.
+    /// After every meeting, and every recovery: whatever is past its date,
+    /// or past the limits all of it is held to.
     private func sweepKeptAudio() async {
         let keptAudio = keptAudio
+        let spool = spool
         _ = await Task.detached(priority: .utility) {
             keptAudio.sweep()
+            spool.sweepSetAside()
         }.value
     }
 
