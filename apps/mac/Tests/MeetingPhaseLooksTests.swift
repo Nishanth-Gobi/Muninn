@@ -10,17 +10,17 @@ final class MeetingPhaseLooksTests: XCTestCase {
     func testTheMenuSaysEachPhaseInWords() {
         let elapsed = Duration.seconds(12 * 60 + 34)
         XCTAssertNil(MeetingPhase.idle.menuLine(elapsed: elapsed))
-        XCTAssertEqual(MeetingPhase.gettingReady.menuLine(elapsed: elapsed), "getting ready…")
-        XCTAssertEqual(MeetingPhase.recording.menuLine(elapsed: elapsed), "recording · 12:34")
+        XCTAssertEqual(MeetingPhase.gettingReady.menuLine(elapsed: elapsed), "Getting ready…")
+        XCTAssertEqual(MeetingPhase.recording.menuLine(elapsed: elapsed), "Recording · 12:34")
         XCTAssertEqual(
             MeetingPhase.problem(.cannotHearYourMic("MacBook Pro Microphone")).menuLine(elapsed: elapsed),
             "can't hear your mic — macbook pro microphone")
         XCTAssertEqual(
             MeetingPhase.writingOut(recovering: nil).menuLine(elapsed: elapsed),
-            "writing it out…")
+            "Writing it out…")
         XCTAssertEqual(
             MeetingPhase.writingOut(recovering: "zoom").menuLine(elapsed: elapsed),
-            "writing out an unsaved zoom recording…")
+            "Writing out an unsaved zoom recording…")
     }
 
     /// A problem's line names it, in the words the lamp used when it began.

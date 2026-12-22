@@ -10,12 +10,12 @@ extension MeetingPhase {
     func menuLine(elapsed: Duration) -> String? {
         switch self {
         case .idle: nil
-        case .gettingReady: "getting ready…"
-        case .recording: "recording · \(elapsed.runningClock)"
+        case .gettingReady: "Getting ready…"
+        case .recording: "Recording · \(elapsed.runningClock)"
         // in the words the lamp said when it began, until it clears.
         case .problem(let problem): MeetingEvent.problemBegan(problem).hudText
-        case .writingOut(nil): "writing it out…"
-        case .writingOut(let app?): "writing out an unsaved \(app) recording…"
+        case .writingOut(nil): "Writing it out…"
+        case .writingOut(let app?): "Writing out an unsaved \(app) recording…"
         }
     }
 

@@ -83,13 +83,13 @@ final class UtteranceMachine {
             // words for whoever wrote the state machine — the menu is read by
             // someone who wants to know whether they can talk yet.
             case .idle:
-                "ready"
+                "Ready"
             case .prewarming:
-                "loading the speech model…"
+                "Loading the speech model…"
             case .recording:
-                "listening"
+                "Listening"
             case .transcribing:
-                "writing it out…"
+                "Writing it out…"
             }
         }
 

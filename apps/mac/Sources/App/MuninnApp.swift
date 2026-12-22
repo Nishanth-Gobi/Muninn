@@ -91,19 +91,36 @@ struct MuninnApp: App {
         return "Muninn"
     }
 
-    /// `record a meeting`, and under it `record with ▸` when another meeting
-    /// model is on this mac: the models other than the default, for this one
-    /// meeting. the submenu is the same menu's second line, so it comes and
-    /// goes with it and never shows while a meeting records.
+    /// `record meeting`, then `record meeting for task ▸` once there are
+    /// tasks. holding ⌥ turns `record meeting` into `record with ▸` when
+    /// another meeting model is on this mac: the models other than the
+    /// default, for this one meeting. they come and go with the record row,
+    /// so none shows while a meeting records.
     @ViewBuilder
     private var recordAMeeting: some View {
-        Button("record a meeting") {
-            coordinator.startMeeting()
+        let others = coordinator.recordWithChoices
+        if others.isEmpty {
+            Button("Record Meeting") {
+                coordinator.startMeeting()
+            }
+        } else {
+            Button("Record Meeting") {
+                coordinator.startMeeting()
+            }
+            .modifierKeyAlternate(.option) {
+                Menu("Record Meeting With") {
+                    ForEach(others, id: \.model) { choice in
+                        Button(choice.title) {
+                            coordinator.startMeeting(model: choice.model)
+                        }
+                    }
+                }
+            }
         }
 
         let tasks = coordinator.meetingTasks.prefix(Self.tasksInTheMenu)
         if !tasks.isEmpty {
-            Menu("record for") {
+            Menu("Record Meeting for Task") {
                 ForEach(tasks) { task in
                     Button(task.name) {
                         coordinator.startMeeting(task: task)
@@ -111,17 +128,23 @@ struct MuninnApp: App {
                 }
             }
         }
+    }
 
-        let others = coordinator.recordWithChoices
-        if !others.isEmpty {
-            Menu("record with") {
-                ForEach(others, id: \.model) { choice in
-                    Button(choice.title) {
-                        coordinator.startMeeting(model: choice.model)
-                    }
-                }
-            }
+    /// the first line of the menu. a meeting's own line takes over while
+    /// there is one, and a call nobody records has its own, so this is
+    /// dictation's: its state, or how to start when it is ready.
+    private var statusLine: String? {
+        if coordinator.meetings.phase.menuLine(elapsed: coordinator.meetings.elapsed) != nil
+            || coordinator.unrecordedCall != nil {
+            return nil
         }
+        if coordinator.needsAttention {
+            return "Setup isn’t finished"
+        }
+        if coordinator.state == .idle {
+            return "Ready — hold \(coordinator.settings.dictationHotkey.displayName) to dictate"
+        }
+        return coordinator.state.displayName
     }
 
     /// the newest few: a call is about what you are working on now, and a
@@ -136,7 +159,7 @@ struct MuninnApp: App {
         let picked = coordinator.meetings.task
         let tasks = coordinator.meetingTasks.prefix(Self.tasksInTheMenu)
         if picked != nil || !tasks.isEmpty {
-            Menu(picked.map { "for \($0.name)" } ?? "file under") {
+            Menu(picked.map { "Task: \($0.name)" } ?? "File Under Task") {
                 ForEach(tasks) { task in
                     Button(task.name) {
                         coordinator.meetings.file(under: task)
@@ -145,7 +168,7 @@ struct MuninnApp: App {
                 }
                 if picked != nil {
                     Divider()
-                    Button("no task") {
+                    Button("No Task") {
                         coordinator.meetings.file(under: nil)
                     }
                 }
@@ -159,18 +182,18 @@ struct MuninnApp: App {
             // itself stays untouched — the logo is the logo (ADR 0013) — so the
             // marker goes in the menu instead.
             if Capabilities.current.announcesItself {
-                Text("dev build — \(AppIdentity.bundleID)")
+                Text("Dev build — \(AppIdentity.bundleID)")
                     .foregroundStyle(.secondary)
                     .disabled(true)
                 Divider()
             }
 
-            // Only when it is *not* ready. A line reading "ready" forever is
-            // furniture; a line that appears when the model is still loading
-            // is the one thing the badge cannot tell you, because prewarming
-            // and idle draw the same icon.
-            if coordinator.state != .idle {
-                Text(coordinator.state.displayName)
+            // the menu opens on where things stand: a meeting's line or a
+            // call's when there is one, otherwise dictation's state, and when
+            // that is ready, how to start. prewarming and idle draw the same
+            // badge, so this line is the one place that tells them apart.
+            if let line = statusLine {
+                Text(line)
                     .foregroundStyle(.secondary)
                     .disabled(true)
             }
@@ -195,7 +218,7 @@ struct MuninnApp: App {
             // for the model. dictation's row goes, because dictation is
             // refused until you stop.
             if coordinator.meetings.isRecording {
-                Button("stop recording") {
+                Button("Stop Recording") {
                     coordinator.stopMeeting()
                 }
                 .keyboardShortcut(".", modifiers: [.command, .shift])
@@ -204,8 +227,8 @@ struct MuninnApp: App {
 
                 Button(
                     coordinator.isLiveTranscriptShown
-                        ? "hide live transcript"
-                        : "live transcript"
+                        ? "Hide Live Transcript"
+                        : "Show Live Transcript"
                 ) {
                     coordinator.toggleLiveTranscript()
                 }
@@ -215,7 +238,7 @@ struct MuninnApp: App {
                 // with it for as long as the call lasts, the way it leads
                 // with a recording while one runs.
                 if let call = coordinator.unrecordedCall {
-                    Text("call in \(call) · not recording")
+                    Text("Call in \(call) · not recording")
                         .foregroundStyle(.secondary)
                         .disabled(true)
 
@@ -226,7 +249,7 @@ struct MuninnApp: App {
                 // for ten minutes it is the thing you came back for; after
                 // that the menu is the hand it was.
                 if coordinator.showsLastMeetingRow {
-                    Button("show last meeting in finder") {
+                    Button("Show Last Meeting in Finder") {
                         coordinator.revealLastMeeting()
                     }
 
@@ -234,7 +257,7 @@ struct MuninnApp: App {
                     // and now is when you know which it was.
                     let tasks = coordinator.meetingTasks.prefix(Self.tasksInTheMenu)
                     if coordinator.lastMeeting?.task == nil, !tasks.isEmpty {
-                        Menu("file last meeting under") {
+                        Menu("File Last Meeting Under") {
                             ForEach(tasks) { task in
                                 Button(task.name) {
                                     coordinator.fileLastMeeting(under: task)
@@ -248,19 +271,19 @@ struct MuninnApp: App {
                 // watched it mishear a name. Everything else the app can do
                 // is configuration or curiosity, and lives in settings
                 // (ADR 0030).
-                Button("fix a word…") {
+                Button("Correct a Word…") {
                     coordinator.openWordFixer()
                 }
                 .disabled(coordinator.lastHeard == nil)
                 // the only disabled case left is an empty archive, and a
                 // dead row with no sentence explains nothing.
-                .help("after your first dictation — this teaches muninn the word it got wrong.")
+                .help("After your first dictation, this teaches Muninn a word it got wrong.")
 
                 // the second time-sensitive row, and it disappears on its
                 // own: the samples of the sentence the model threw on are
                 // still in memory for two minutes.
                 if coordinator.canRetryLastFailure {
-                    Button("try that again") {
+                    Button("Try That Again") {
                         coordinator.retryLastFailure()
                     }
                 }
@@ -269,7 +292,7 @@ struct MuninnApp: App {
                 // just learned from your fixes, taken back in one click for
                 // two minutes. after that it is a row in the dictionary tab.
                 if let learned = coordinator.undoableLearning {
-                    Button("undo learned: \(learned.right)") {
+                    Button("Undo Learning “\(learned.right)”") {
                         coordinator.undoLearning()
                     }
                 }
@@ -285,7 +308,7 @@ struct MuninnApp: App {
                 // one row, and only while it is needed: the tap would not
                 // open, and the window that can fix it was closed.
                 if coordinator.meetingsNeedAttention {
-                    Button("fix system audio…") {
+                    Button("Fix System Audio…") {
                         coordinator.runOnboardingAgain(
                             scope: .meetingsOnly, openAt: .permissions)
                     }
@@ -295,7 +318,7 @@ struct MuninnApp: App {
             Divider()
 
             SettingsLink {
-                Text("settings…")
+                Text("Settings…")
             }
             .keyboardShortcut(",")
 
@@ -303,23 +326,23 @@ struct MuninnApp: App {
             // SPEC §5 makes settings the router; this is the shortcut for the
             // case where the user has no reason to go looking.
             if coordinator.needsAttention {
-                Button("finish setup") {
+                Button("Finish Setup…") {
                     coordinator.runOnboardingAgain()
                 }
             }
 
             if Capabilities.current.canResetInPlace {
-                Button("reset & relaunch (dev)") {
+                Button("Reset & Relaunch (Dev)") {
                     coordinator.resetInPlaceForDevelopment()
                 }
             }
 
             #if DEBUG
             if Capabilities.current.hasLampLab {
-                Button("lamp lab (dev)") {
+                Button("Lamp Lab (Dev)") {
                     coordinator.openLampLab()
                 }
-                Button("rehearse the lamp (dev)") {
+                Button("Rehearse the Lamp (Dev)") {
                     coordinator.rehearseHUDForDevelopment()
                 }
             }
@@ -329,17 +352,21 @@ struct MuninnApp: App {
 
             // back from settings (reversing part of ADR 0030, recorded in
             // 0034): the mac-standard home for a menu bar app's identity.
-            Button("about Muninn") {
+            // ⌥ turns it into copy diagnostics: what a friend sends instead
+            // of a story, the last fifty presses and how each ended, never a
+            // word of what was said. a tool for a bad day, so it is out of
+            // sight on the others, the way about this mac hides system
+            // information.
+            Button("About Muninn") {
                 coordinator.openAbout()
             }
-
-            // what a friend sends instead of a story: the last fifty
-            // presses and how each ended, never a word of what was said.
-            Button("copy diagnostics") {
-                coordinator.copyDiagnostics()
+            .modifierKeyAlternate(.option) {
+                Button("Copy Diagnostics") {
+                    coordinator.copyDiagnostics()
+                }
             }
 
-            Button("quit Muninn") {
+            Button("Quit Muninn") {
                 NSApp.terminate(nil)
             }
             .keyboardShortcut("q")
