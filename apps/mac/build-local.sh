@@ -7,17 +7,22 @@
 # files rather than an asset catalog, so they are looked up as files, and the
 # #Preview blocks, whose macro ships with Xcode, are left out.
 #
-#   ./build-local.sh            -> .build-local/Andrew Dictate.app
+#   ./build-local.sh            -> .build-local/<the app>.app
 set -euo pipefail
 cd "$(dirname "$0")"
 
+pin() { grep -A12 "^  $1:" project.yml | sed -n 's/.*exactVersion: //p' | head -1; }
+# the release build's settings, as xcode reads them from project.yml.
+setting() { sed -n "s/^        $1: //p" project.yml | head -1; }
+
+NAME="$(setting PRODUCT_NAME)"
+MODULE="$(setting PRODUCT_MODULE_NAME)"
+BUNDLE_ID="$(setting PRODUCT_BUNDLE_IDENTIFIER)"
+ICON="art/$MODULE.icns"
 OUT="$PWD/.build-local"
 PKG="$OUT/package"
-APP="$OUT/Andrew Dictate.app"
-BUNDLE_ID="gg.jass.dictate"
+APP="$OUT/$NAME.app"
 SIGNING="${ANDREW_SIGNING_DIR:-$HOME/.andrew-dictate-signing}"
-
-pin() { grep -A12 "^  $1:" project.yml | sed -n 's/.*exactVersion: //p' | head -1; }
 
 echo "▸ copying sources"
 mkdir -p "$PKG"
@@ -38,7 +43,7 @@ cat > "$PKG/Package.swift" <<SWIFT
 import PackageDescription
 
 let package = Package(
-    name: "AndrewDictate",
+    name: "$MODULE",
     platforms: [.macOS("26.0")],
     dependencies: [
         .package(url: "https://github.com/FluidInference/FluidAudio", exact: "$(pin FluidAudio)"),
@@ -46,7 +51,7 @@ let package = Package(
     ],
     targets: [
         .executableTarget(
-            name: "AndrewDictate",
+            name: "$MODULE",
             dependencies: ["FluidAudio", "WhisperKit"],
             path: "Sources",
             swiftSettings: [
@@ -60,17 +65,17 @@ let package = Package(
 SWIFT
 
 echo "▸ building Release (the first one takes several minutes)"
-swift build --package-path "$PKG" -c release --product AndrewDictate --quiet
+swift build --package-path "$PKG" -c release --product "$MODULE" --quiet
 BIN="$(swift build --package-path "$PKG" -c release --show-bin-path)"
 
 echo "▸ putting the app together"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN/AndrewDictate" "$APP/Contents/MacOS/Andrew Dictate"
+cp "$BIN/$MODULE" "$APP/Contents/MacOS/$NAME"
 RES="$APP/Contents/Resources"
 cp Sources/Resources/Sounds/*.wav Sources/Resources/Licenses/needle-LICENSE.txt "$RES/"
 cp -R Sources/Resources/Fonts Sources/Resources/Voice "$RES/"
-cp art/AndrewDictate.icns "$RES/AppIcon.icns"
+cp "$ICON" "$RES/AppIcon.icns"
 SET=Sources/Assets.xcassets
 cp "$SET/Badge.imageset/badge_512.png" "$RES/Badge.png"
 cp "$SET/Badge.imageset/badge_1024.png" "$RES/Badge@2x.png"
@@ -79,8 +84,8 @@ cp "$SET/MenuBarBadge.imageset/menubar_36.png" "$RES/MenuBarBadge@2x.png"
 
 PLIST="$APP/Contents/Info.plist"
 sed -e 's/$(DEVELOPMENT_LANGUAGE)/en/' \
-    -e 's/$(PRODUCT_NAME)/Andrew Dictate/' \
-    -e 's/$(EXECUTABLE_NAME)/Andrew Dictate/' \
+    -e "s/\$(PRODUCT_NAME)/$NAME/" \
+    -e "s/\$(EXECUTABLE_NAME)/$NAME/" \
     -e "s/\$(PRODUCT_BUNDLE_IDENTIFIER)/$BUNDLE_ID/" Sources/Info.plist > "$PLIST"
 /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string AppIcon" "$PLIST"
 plutil -lint -s "$PLIST"
@@ -95,7 +100,7 @@ if [ -f "$SIGNING/signing.keychain-db" ]; then
     < <(security list-keychains -d user | sed -E 's/^[[:space:]]*"(.*)"$/\1/')
   trap 'security list-keychains -d user -s "${SEARCHED[@]}"' EXIT
   security list-keychains -d user -s "${SEARCHED[@]}" "$SIGNING/signing.keychain-db"
-  codesign --force --deep -s "Andrew Dictate Signing" "$APP"
+  codesign --force --deep -s "$NAME Signing" "$APP"
   security list-keychains -d user -s "${SEARCHED[@]}"
   trap - EXIT
 else
