@@ -177,6 +177,7 @@ struct AboutView: View {
     private static let creditsSource = """
         built on [FluidAudio](https://github.com/FluidInference/FluidAudio), \
         [parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2), \
+        [parakeet ultra](https://huggingface.co/moondream/parakeet-ultra), \
         [WhisperKit](https://github.com/argmaxinc/WhisperKit), \
         [whisper](https://github.com/openai/whisper), \
         [whistle](https://huggingface.co/Cactus-Compute/whistle) \
