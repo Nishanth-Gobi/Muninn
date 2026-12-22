@@ -66,7 +66,7 @@ struct LampLabView: View {
             }
         }
 
-        var phase: GoldRippleLine.Phase? {
+        var phase: BoneRippleLine.Phase? {
             switch self {
             case .ember: .ember
             case .burn: .burn
@@ -77,7 +77,7 @@ struct LampLabView: View {
         }
 
         var palette: LampPalette {
-            self == .problem ? .attention : .gold
+            self == .problem ? .attention : .bone
         }
     }
 
@@ -96,7 +96,7 @@ struct LampLabView: View {
 
     @State private var stage: Stage = .burn
     @State private var isLocked = false
-    @State private var goldPill = false
+    @State private var bonePill = false
     @State private var startedAt = Date()
     @State private var loudness: Float = 0
     @State private var sequenceTask: Task<Void, Never>?
@@ -159,7 +159,7 @@ struct LampLabView: View {
             Toggle("locked", isOn: $isLocked)
                 .toggleStyle(.checkbox)
 
-            Toggle("gold pill", isOn: $goldPill)
+            Toggle("bone pill", isOn: $bonePill)
                 .toggleStyle(.checkbox)
 
             Spacer()
@@ -199,7 +199,7 @@ struct LampLabView: View {
                             loudness: loudness,
                             startedAt: startedAt,
                             isLocked: isLocked,
-                            goldPill: goldPill
+                            bonePill: bonePill
                         )
                     }
                 }
@@ -294,7 +294,7 @@ private struct LampLabCell: View {
     let loudness: Float
     let startedAt: Date
     let isLocked: Bool
-    let goldPill: Bool
+    let bonePill: Bool
 
     @Namespace private var glassNamespace
 
@@ -345,8 +345,8 @@ private struct LampLabCell: View {
                         message: LampLabView.sampleText,
                         lineCount: textLayout.lineCount,
                         size: textLayout.size,
-                        glassTint: goldPill
-                            ? BrandUI.gold.opacity(0.16)
+                        glassTint: bonePill
+                            ? BrandUI.bone.opacity(0.16)
                             : HUDTextPill.darkTint
                     )
                     .glassEffectID(
@@ -411,7 +411,7 @@ private struct LampLabCell: View {
     private static let pageLines = [
         "The lamp sits at the bottom of the screen, where a",
         "document usually ends and the last lines of a message",
-        "are still being written. A gold line on white is not a",
+        "are still being written. A bone line on white is not a",
         "lamp any more, it is an underline that belongs to no",
         "word. Whatever grounds it has to cost nothing on black.",
     ]

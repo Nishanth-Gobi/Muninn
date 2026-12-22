@@ -1,6 +1,8 @@
 ## 0.14.0
 
-the first muninn: andrew dictate's dictation and meetings, renamed, with meetings filed by task.
+the first muninn: the same dictation and meetings, under a new name and a raven, with meetings filed by task.
+
+- ink and bone: a raven for the icon and the menu bar, and bone in place of gold everywhere the app lights up.
 
 - a meeting can be recorded for a task, or filed under one later. its transcript goes to the task's `context/meetings/`, and history groups meetings by task.
 - `Tools/task-context/update-context`, picked as the hook, keeps the task's `context/context.md` up to date with each meeting's decisions, asks and to-dos.

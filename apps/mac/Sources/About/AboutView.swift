@@ -118,7 +118,7 @@ struct AboutView: View {
                 .font(.system(size: 10.5))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(BrandUI.textSecondary)
-                .tint(BrandUI.gold.opacity(0.85))
+                .tint(BrandUI.bone.opacity(0.85))
                 .help(Self.licenceTooltip)
 
             // a name in a hand font is a signature — the one place the hand
@@ -126,7 +126,7 @@ struct AboutView: View {
             Text(signatureMarkdown)
                 .font(BrandUI.handFont(size: 15))
                 .foregroundStyle(BrandUI.textSecondary)
-                .tint(BrandUI.gold)
+                .tint(BrandUI.bone)
                 .padding(.top, 5)
         }
         .padding(.top, 30)
@@ -144,11 +144,11 @@ struct AboutView: View {
         ZStack {
             if showsRecord {
                 Text(lifetimeWordsText)
-                    .foregroundStyle(BrandUI.goldPale)
+                    .foregroundStyle(BrandUI.bonePale)
                     .transition(.opacity)
             } else {
                 Text("escape the keyboard.")
-                    .foregroundStyle(BrandUI.gold)
+                    .foregroundStyle(BrandUI.bone)
                     .transition(.opacity)
             }
         }

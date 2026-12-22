@@ -22,7 +22,7 @@ enum HUDMeetingLight: Equatable, Sendable {
     /// the room and it does not breathe, because it is on for two hours.
     case steady
     /// something is wrong with the meeting: the steady light in the
-    /// attention colour. never gold, because gold means working.
+    /// attention colour. never bone, because bone means working.
     case problem
     /// the meeting stopped a moment ago: the lamp's own cool-out, the panel
     /// up until it has played, then nothing.

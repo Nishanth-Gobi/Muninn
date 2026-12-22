@@ -133,7 +133,7 @@ private struct ArchiveRow: View {
         return line
     }
 
-    /// the matched run in gold: a hit you still have to hunt for on the line
+    /// the matched run in bone: a hit you still have to hunt for on the line
     /// is not much of a hit. matched the way the filter matches — case- and
     /// diacritic-insensitive — or the highlight would miss what the list found.
     private func highlighted(_ text: String) -> AttributedString {
@@ -148,7 +148,7 @@ private struct ArchiveRow: View {
         ) {
             if let lower = AttributedString.Index(found.lowerBound, within: out),
                let upper = AttributedString.Index(found.upperBound, within: out) {
-                out[lower..<upper].mergeAttributes(Self.ink(BrandUI.gold))
+                out[lower..<upper].mergeAttributes(Self.ink(BrandUI.bone))
             }
             from = found.upperBound
         }

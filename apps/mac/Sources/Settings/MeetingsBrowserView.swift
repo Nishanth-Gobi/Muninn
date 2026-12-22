@@ -129,7 +129,7 @@ private struct TaskHeader: View {
                     Text(group.task?.name ?? "no task")
                         .font(BrandUI.bodyFont.weight(.medium))
                         .foregroundStyle(
-                            group.task == nil ? BrandUI.textSecondary : BrandUI.gold)
+                            group.task == nil ? BrandUI.textSecondary : BrandUI.bone)
                         .lineLimit(1)
                         .truncationMode(.middle)
 

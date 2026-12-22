@@ -2,7 +2,7 @@ import AppKit
 
 /// every mark the menu bar badge can wear, each one's geometry in one enum
 /// below. the meeting marks were picked from mockups: the tile's own edge
-/// in gold for a meeting, a red triangle for a problem. a different pick is
+/// in bone for a meeting, a red triangle for a problem. a different pick is
 /// a different line in `mark(for:)`, or different numbers in one enum.
 ///
 /// all of it is drawn over the badge, in the badge's 18 pt square, y up.
@@ -12,7 +12,7 @@ enum BadgeMarks {
     static let size = NSSize(width: 18, height: 18)
 
     enum Mark: Equatable, Sendable {
-        /// a take: the gold dot, bottom right.
+        /// a take: the bone dot, bottom right.
         case liveDot
         /// a setup gap: the red dot, top right.
         case setupDot
@@ -57,8 +57,8 @@ enum BadgeMarks {
     // MARK: - geometry, one enum per mark
 
     /// the dot a take and a setup gap have always worn: 6 pt, ringed in
-    /// the brand black, half a point in from the right edge. gold and
-    /// bottom right for a take, red and top right for setup: gold means
+    /// the brand black, half a point in from the right edge. bone and
+    /// bottom right for a take, red and top right for setup: bone means
     /// the mic is live, so "needs you" differs from "listening" in both
     /// hue and corner. the ring is stroked on the dot's edge, so the canvas
     /// clips its outer half where the dot touches the top or bottom; that
@@ -77,7 +77,7 @@ enum BadgeMarks {
         static let cornerCentre: CGFloat = 4.25
     }
 
-    /// the gold edge. it lies over the tile's own outer edge, not outside
+    /// the bone edge. it lies over the tile's own outer edge, not outside
     /// it, so the badge keeps its size and the face keeps its room. where
     /// it starts and how wide it is are rounded to whole device pixels:
     /// 1 pt wide on a 1x screen, 1.5 pt on a 2x one, never a smeared 1.3.
@@ -96,7 +96,7 @@ enum BadgeMarks {
     }
 
     /// a red triangle in the bottom-right corner, its red inside that
-    /// quarter of the badge, with a black outline to part it from the gold
+    /// quarter of the badge, with a black outline to part it from the bone
     /// mic underneath.
     enum Warning {
         static let apex = NSPoint(x: 13, y: 9)
@@ -109,7 +109,7 @@ enum BadgeMarks {
 
     // MARK: - drawing
 
-    private static let gold = BrandUI.nsColor(BrandUI.goldRGB)
+    private static let bone = BrandUI.nsColor(BrandUI.boneRGB)
     private static let black = BrandUI.nsColor(BrandUI.blackRGB)
     private static let red = BrandUI.nsColor(BrandUI.attentionRGB)
 
@@ -123,7 +123,7 @@ enum BadgeMarks {
                     width: Dot.diameter,
                     height: Dot.diameter
                 ),
-                color: gold
+                color: bone
             )
         case .setupDot:
             drawDot(
@@ -140,7 +140,7 @@ enum BadgeMarks {
         case .partRim:
             drawPartRim(in: rect)
         case .rim:
-            gold.setStroke()
+            bone.setStroke()
             rimPath(in: rect).stroke()
         case .warning:
             drawWarning(in: rect)
@@ -157,7 +157,7 @@ enum BadgeMarks {
     }
 
     private static func drawPartRim(in rect: NSRect) {
-        gold.withAlphaComponent(Rim.trackOpacity).setStroke()
+        bone.withAlphaComponent(Rim.trackOpacity).setStroke()
         rimPath(in: rect).stroke()
 
         let (part, length) = rimPathAndLength(in: rect)
@@ -166,7 +166,7 @@ enum BadgeMarks {
             count: 2,
             phase: 0
         )
-        gold.setStroke()
+        bone.setStroke()
         part.stroke()
     }
 
@@ -188,7 +188,7 @@ enum BadgeMarks {
 
         NSGraphicsContext.saveGraphicsState()
         corners.addClip()
-        gold.setStroke()
+        bone.setStroke()
         rimPath(in: rect).stroke()
         NSGraphicsContext.restoreGraphicsState()
     }

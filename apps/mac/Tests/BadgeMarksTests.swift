@@ -2,7 +2,7 @@ import AppKit
 import XCTest
 
 /// what a person checks by eye, asked of the rendered pixels at 1x and 2x:
-/// where the gold and the red land, and where they don't. no whole-image
+/// where the bone and the red land, and where they don't. no whole-image
 /// snapshots, so a nudge to a mark's geometry fails only if it moves a
 /// mark somewhere it should not be.
 final class BadgeMarksTests: XCTestCase {
@@ -30,44 +30,44 @@ final class BadgeMarksTests: XCTestCase {
         }
     }
 
-    func testRecordingIsGoldAllTheWayRound() {
+    func testRecordingIsBoneAllTheWayRound() {
         for scale in scales {
             let rendered = render(.recordingMeeting, scale: scale)
 
             for edge in Edge.allCases {
                 XCTAssertTrue(
-                    rendered.has(gold, in: edge.middle),
+                    rendered.has(bone, in: edge.middle),
                     "\(edge) at \(scale)x"
                 )
             }
         }
     }
 
-    func testGettingReadyIsGoldOnlyPartOfTheWayRound() {
+    func testGettingReadyIsBoneOnlyPartOfTheWayRound() {
         for scale in scales {
             let rendered = render(.gettingReady, scale: scale)
-            let goldEdges = Edge.allCases.filter {
-                rendered.has(gold, in: $0.middle)
+            let boneEdges = Edge.allCases.filter {
+                rendered.has(bone, in: $0.middle)
             }
 
-            XCTAssertFalse(goldEdges.isEmpty, "\(scale)x")
-            XCTAssertLessThan(goldEdges.count, 4, "\(scale)x")
+            XCTAssertFalse(boneEdges.isEmpty, "\(scale)x")
+            XCTAssertLessThan(boneEdges.count, 4, "\(scale)x")
         }
     }
 
-    func testACallIsGoldAtTheCornersAndNotBetween() {
+    func testACallIsBoneAtTheCornersAndNotBetween() {
         for scale in scales {
             let rendered = render(.callNotRecorded, scale: scale)
 
             for corner in corners {
                 XCTAssertTrue(
-                    rendered.has(gold, in: corner),
+                    rendered.has(bone, in: corner),
                     "corner \(corner) at \(scale)x"
                 )
             }
             for edge in Edge.allCases {
                 XCTAssertFalse(
-                    rendered.has(gold, in: edge.middle),
+                    rendered.has(bone, in: edge.middle),
                     "\(edge) at \(scale)x"
                 )
             }
@@ -95,7 +95,7 @@ final class BadgeMarksTests: XCTestCase {
 
     // MARK: - what is looked for, and where
 
-    private let gold = BrandUI.goldRGB
+    private let bone = BrandUI.boneRGB
     private let red = BrandUI.attentionRGB
     private let black = BrandUI.blackRGB
 

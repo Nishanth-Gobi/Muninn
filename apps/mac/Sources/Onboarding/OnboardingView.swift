@@ -420,7 +420,7 @@ struct OnboardingView: View {
             if flow.step == .hello, onboarding.scope == .everything {
                 Text("escape the keyboard.")
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(BrandUI.gold)
+                    .foregroundStyle(BrandUI.bone)
             }
 
             Text(
@@ -531,12 +531,12 @@ struct OnboardingView: View {
 
     private func checkbox(isOn: Bool) -> some View {
         RoundedRectangle(cornerRadius: 5, style: .continuous)
-            .fill(isOn ? BrandUI.gold : Color.clear)
+            .fill(isOn ? BrandUI.bone : Color.clear)
             .overlay {
                 RoundedRectangle(cornerRadius: 5, style: .continuous)
                     .stroke(
                         isOn
-                            ? BrandUI.gold
+                            ? BrandUI.bone
                             : BrandUI.textPrimary.opacity(0.28),
                         lineWidth: 1
                     )
@@ -658,7 +658,7 @@ struct OnboardingView: View {
                 )
             )
             .font(.caption)
-            .foregroundStyle(BrandUI.gold)
+            .foregroundStyle(BrandUI.bone)
         case .failed:
             VStack(spacing: 7) {
                 Text("that download didn't finish.")
@@ -711,7 +711,7 @@ struct OnboardingView: View {
             // picked in settings first.
             Text(meetingModelReadyCaption)
                 .font(.caption)
-                .foregroundStyle(BrandUI.gold)
+                .foregroundStyle(BrandUI.bone)
         case .actionRequired:
             VStack(spacing: 7) {
                 Text("that download didn't finish.")
@@ -752,7 +752,7 @@ struct OnboardingView: View {
                     )
                     .font(.caption)
                     .foregroundStyle(
-                        keyTest.fired ? BrandUI.gold : BrandUI.textSecondary
+                        keyTest.fired ? BrandUI.bone : BrandUI.textSecondary
                     )
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -831,13 +831,13 @@ struct OnboardingView: View {
                     Text("· talk · let go")
                 }
                 .font(BrandUI.bodyFont)
-                .foregroundStyle(BrandUI.gold)
+                .foregroundStyle(BrandUI.bone)
             } else {
                 // meetings-only reaches this card too, and must never be told
                 // to hold a key it has no use for.
                 Text("pick “record a meeting” from that badge.")
                     .font(BrandUI.bodyFont)
-                    .foregroundStyle(BrandUI.gold)
+                    .foregroundStyle(BrandUI.bone)
             }
 
             HStack(spacing: 8) {
@@ -845,7 +845,7 @@ struct OnboardingView: View {
                     .resizable()
                     .frame(width: 18, height: 18)
                     .accessibilityHidden(true)
-                Text("this badge is muninn, up in your menu bar.")
+                Text("this raven is muninn, up in your menu bar.")
                     .foregroundStyle(BrandUI.textSecondary)
             }
             .font(.caption)
@@ -1003,7 +1003,7 @@ struct OnboardingView: View {
             Text(text)
         }
         .font(.caption.weight(.medium))
-        .foregroundStyle(BrandUI.gold)
+        .foregroundStyle(BrandUI.bone)
     }
 
     /// Says what is true right now, in a word. The previous version showed
@@ -1085,7 +1085,7 @@ struct OnboardingView: View {
                             Circle()
                                 .fill(
                                     step == flow.step
-                                        ? BrandUI.gold
+                                        ? BrandUI.bone
                                         : BrandUI.textPrimary
                                             .opacity(reachable ? 0.22 : 0.1)
                                 )

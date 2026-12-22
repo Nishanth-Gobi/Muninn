@@ -70,7 +70,7 @@ struct RemovalView: View {
                     .foregroundStyle(
                         outcome.hasPrefix("couldn")
                             ? BrandUI.attention
-                            : BrandUI.gold
+                            : BrandUI.bone
                     )
             }
 

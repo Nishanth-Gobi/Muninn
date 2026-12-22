@@ -1,13 +1,13 @@
 import AppKit
 import SwiftUI
 
-/// the one palette. every gold in this app — the lamp, the menu bar badge,
+/// the one palette. every bone in this app — the lamp, the menu bar badge,
 /// the settings chrome — comes from here, as raw channels so both SwiftUI and
 /// AppKit can be handed the same numbers instead of their own copy of them.
 enum BrandUI {
-    static let goldPaleRGB: [Double] = [249, 233, 168]
-    static let goldRGB: [Double] = [229, 190, 98]
-    static let goldDeepRGB: [Double] = [158, 117, 39]
+    static let bonePaleRGB: [Double] = [242, 234, 214]
+    static let boneRGB: [Double] = [216, 202, 171]
+    static let boneDeepRGB: [Double] = [156, 141, 110]
     /// the brand black. the menu bar badge ringed itself in 0B0B0D while the
     /// site painted 0C0C0E; they were always meant to be the same black.
     static let blackRGB: [Double] = [12, 12, 14]
@@ -15,7 +15,7 @@ enum BrandUI {
     static let windowBgRGB: [Double] = [22, 22, 25]
     static let cardBgRGB: [Double] = [31, 31, 36]
     static let textPrimaryRGB: [Double] = [242, 237, 224]
-    /// missing permission, failed anything. never gold: gold means working.
+    /// missing permission, failed anything. never bone: bone means working.
     static let attentionRGB: [Double] = [224, 85, 60]
 
     static func color(_ rgb: [Double], opacity: Double = 1) -> Color {
@@ -45,12 +45,12 @@ enum BrandUI {
     /// number so BrandPaletteTests can hold the floor.
     static let textSecondaryOpacity = 0.70
     static let textSecondary = textPrimary.opacity(textSecondaryOpacity)
-    static let goldPale = color(goldPaleRGB)
-    static let gold = color(goldRGB)
-    static let goldDeep = color(goldDeepRGB)
+    static let bonePale = color(bonePaleRGB)
+    static let bone = color(boneRGB)
+    static let boneDeep = color(boneDeepRGB)
     static let attention = color(attentionRGB)
 
-    static let hairline = gold.opacity(0.14)
+    static let hairline = bone.opacity(0.14)
 
     /// spiked at 0.72 / 0.55 / 0.40 / 0.25 / 0.10 over a busy desktop.
     /// 0.72 was a curtain; 0.10 went light grey and lost the black.
@@ -120,7 +120,7 @@ struct BrandSectionHeader: View {
         Text(title)
             .font(BrandUI.sectionLabelFont)
             .tracking(0.9)
-            .foregroundStyle(BrandUI.gold.opacity(0.75))
+            .foregroundStyle(BrandUI.bone.opacity(0.75))
     }
 }
 
@@ -137,21 +137,21 @@ struct KeyChip: View {
         Text(key)
             .font(BrandUI.valueFont)
             .foregroundStyle(
-                isActive ? BrandUI.windowBg : BrandUI.goldPale
+                isActive ? BrandUI.windowBg : BrandUI.bonePale
             )
             .padding(4)
             .background {
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
                     .fill(
                         isActive
-                            ? BrandUI.gold
+                            ? BrandUI.bone
                             : BrandUI.windowBg.opacity(0.72)
                     )
             }
             .overlay {
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
                     .stroke(
-                        isActive ? BrandUI.goldPale : BrandUI.hairline,
+                        isActive ? BrandUI.bonePale : BrandUI.hairline,
                         lineWidth: 1
                     )
             }
@@ -216,16 +216,16 @@ extension View {
     }
 
     func brandTinted() -> some View {
-        tint(BrandUI.gold)
+        tint(BrandUI.bone)
     }
 
     func brandToggleStyle() -> some View {
         toggleStyle(.switch)
-            .tint(BrandUI.gold)
+            .tint(BrandUI.bone)
     }
 
     func brandMenuStyle() -> some View {
         pickerStyle(.menu)
-            .tint(BrandUI.gold)
+            .tint(BrandUI.bone)
     }
 }

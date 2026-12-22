@@ -51,7 +51,7 @@ struct ModelChooserView: View {
                 Button("retry", action: onRetry)
                     .buttonStyle(.plain)
                     .font(.caption)
-                    .foregroundStyle(BrandUI.gold)
+                    .foregroundStyle(BrandUI.bone)
                     .padding(.top, 2)
             }
         }

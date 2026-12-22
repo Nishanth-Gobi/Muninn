@@ -50,7 +50,7 @@ struct WordFixerView: View {
                         .foregroundStyle(BrandUI.textSecondary)
                     Text("“\(phrase)”")
                         .font(BrandUI.machineFont(size: 13))
-                        .foregroundStyle(BrandUI.goldPale)
+                        .foregroundStyle(BrandUI.bonePale)
                     Text("→")
                         .foregroundStyle(BrandUI.textSecondary)
                     TextField("what you meant", text: $viewModel.replacement)
@@ -81,7 +81,7 @@ struct WordFixerView: View {
                     Button(action: copyFixedLine) {
                         Text(lineCopied ? "copied" : "copy the fixed line")
                             .font(.system(size: 11))
-                            .foregroundStyle(BrandUI.gold)
+                            .foregroundStyle(BrandUI.bone)
                     }
                     .buttonStyle(.plain)
                 }
@@ -128,17 +128,17 @@ private struct WordChip: View {
         Button(action: action) {
             Text(text)
                 .font(BrandUI.machineFont(size: 14))
-                .foregroundStyle(isSaved ? BrandUI.gold : BrandUI.textPrimary)
+                .foregroundStyle(isSaved ? BrandUI.bone : BrandUI.textPrimary)
                 .padding(.horizontal, 5)
                 .padding(.vertical, 3)
                 .background(
                     RoundedRectangle(cornerRadius: 4)
-                        .fill(isSelected ? BrandUI.gold.opacity(0.2) : .clear)
+                        .fill(isSelected ? BrandUI.bone.opacity(0.2) : .clear)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 4)
                         .stroke(
-                            isSaved || isSelected ? BrandUI.gold : .clear,
+                            isSaved || isSelected ? BrandUI.bone : .clear,
                             lineWidth: 1
                         )
                 )

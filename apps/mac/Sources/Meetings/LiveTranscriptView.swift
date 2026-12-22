@@ -133,12 +133,12 @@ struct LiveTranscriptView: View {
         }
     }
 
-    /// gold is the app's "this is the other side" mark, the same gold the lamp
+    /// bone is the app's "this is the other side" mark, the same bone the lamp
     /// and the badge use; your own voice stays quiet.
     private func ink(_ speaker: LiveLine.Speaker) -> Color {
         switch speaker {
         case .you: BrandUI.textSecondary
-        case .them: BrandUI.gold
+        case .them: BrandUI.bone
         }
     }
 }

@@ -100,7 +100,7 @@ struct PipelineView: View {
     private var arrow: some View {
         Image(systemName: "arrow.right")
             .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(BrandUI.gold.opacity(0.55))
+            .foregroundStyle(BrandUI.bone.opacity(0.55))
             .frame(width: 22)
             .padding(.top, 2)
             .accessibilityHidden(true)
@@ -114,7 +114,7 @@ struct PipelineView: View {
         VStack(alignment: .leading, spacing: 7) {
             Text(title)
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(lit ? BrandUI.gold : BrandUI.textSecondary)
+                .foregroundStyle(lit ? BrandUI.bone : BrandUI.textSecondary)
             content()
         }
         .font(.system(size: 11))
@@ -149,7 +149,7 @@ struct PipelineView: View {
         return out
     }
 
-    /// gold = this stage added it, struck red = this stage took it out.
+    /// bone = this stage added it, struck red = this stage took it out.
     private func diffText(_ before: String, _ after: String) -> AttributedString {
         var out = AttributedString()
         for (index, token) in WordDiff.diff(before, after).enumerated() {
@@ -158,10 +158,10 @@ struct PipelineView: View {
             case .same:
                 piece.mergeAttributes(Self.ink(BrandUI.textPrimary))
             case .added:
-                var container = Self.ink(BrandUI.goldPale)
+                var container = Self.ink(BrandUI.bonePale)
                 container[
                     AttributeScopes.SwiftUIAttributes.BackgroundColorAttribute.self
-                ] = BrandUI.gold.opacity(0.18)
+                ] = BrandUI.bone.opacity(0.18)
                 piece.mergeAttributes(container)
             case .removed:
                 var container = Self.ink(BrandUI.attention.opacity(0.85))

@@ -67,7 +67,7 @@ targets:
         SWIFT_INCLUDE_PATHS: $(SRCROOT)/Vendor/Needle/include
         LIBRARY_SEARCH_PATHS: $(SRCROOT)/Vendor/Needle
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        # the brand gold as the app accent: native controls, pane icons,
+        # the brand bone as the app accent: native controls, pane icons,
         # toggles and pickers take it system-wide instead of per-view tints.
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
       configs:

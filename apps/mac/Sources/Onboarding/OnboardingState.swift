@@ -166,7 +166,7 @@ struct OnboardingState: Equatable, Sendable {
 
     /// The models live in FluidAudio's shared folder, not this app's, so one
     /// user watches ~460 mb arrive and the next finds it already there. The
-    /// row ends gold either way; the sentence is the only thing that knows
+    /// row ends bone either way; the sentence is the only thing that knows
     /// which of the two just happened.
     static func modelReadyCaption(wasOnDisk: Bool) -> String {
         wasOnDisk

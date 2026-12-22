@@ -255,7 +255,7 @@ struct SettingsView: View {
                 coordinator.runOnboardingAgain()
             }
             .buttonStyle(.plain)
-            .foregroundStyle(BrandUI.gold)
+            .foregroundStyle(BrandUI.bone)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -424,13 +424,13 @@ struct SettingsView: View {
             if let modelStoreMessage {
                 Text(modelStoreMessage)
                     .font(.caption)
-                    .foregroundStyle(BrandUI.gold)
+                    .foregroundStyle(BrandUI.bone)
             }
 
             if let message = coordinator.engineSwitchMessage {
                 Text(message)
                     .font(.caption)
-                    .foregroundStyle(BrandUI.gold)
+                    .foregroundStyle(BrandUI.bone)
             }
         }
     }
@@ -831,7 +831,7 @@ struct SettingsView: View {
                         Button("open log", action: openHooksLog)
                             .buttonStyle(.plain)
                             .font(.caption)
-                            .foregroundStyle(BrandUI.gold)
+                            .foregroundStyle(BrandUI.bone)
                     }
                 }
             }
@@ -1020,7 +1020,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(.plain)
                     .font(.caption)
-                    .foregroundStyle(BrandUI.gold)
+                    .foregroundStyle(BrandUI.bone)
                 }
             }
         }
@@ -1204,7 +1204,7 @@ private struct DictionaryEditor: View {
                         .foregroundStyle(
                             store.lastFailure == nil
                                 ? BrandUI.textSecondary
-                                : BrandUI.gold
+                                : BrandUI.bone
                         )
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 18)
@@ -1221,7 +1221,7 @@ private struct DictionaryEditor: View {
                     Image(systemName: "plus")
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(BrandUI.gold)
+                .foregroundStyle(BrandUI.bone)
                 .help("add row")
                 .accessibilityLabel("add dictionary entry")
 
@@ -1254,7 +1254,7 @@ private struct DictionaryEditor: View {
             if let message {
                 Text(message)
                     .font(.caption)
-                    .foregroundStyle(BrandUI.gold)
+                    .foregroundStyle(BrandUI.bone)
             }
 
             // a dictionary that failed to load, import or save used to
@@ -1262,7 +1262,7 @@ private struct DictionaryEditor: View {
             if let failure = store.lastFailure {
                 Text(failure)
                     .font(.caption)
-                    .foregroundStyle(BrandUI.gold)
+                    .foregroundStyle(BrandUI.bone)
             }
         }
         .alert(
@@ -1321,7 +1321,7 @@ private struct DictionaryEditor: View {
         HStack(spacing: 8) {
             Text("heard “\(candidate.heard)”")
                 .font(BrandUI.machineFont(size: 12))
-                .foregroundStyle(BrandUI.goldPale)
+                .foregroundStyle(BrandUI.bonePale)
 
             Text("· \(candidate.count) times")
                 .font(.caption)
@@ -1340,7 +1340,7 @@ private struct DictionaryEditor: View {
 
             Button("save") { teach(candidate) }
                 .buttonStyle(.plain)
-                .foregroundStyle(BrandUI.gold)
+                .foregroundStyle(BrandUI.bone)
                 .disabled(
                     draft(for: candidate)
                         .trimmingCharacters(in: .whitespacesAndNewlines)
