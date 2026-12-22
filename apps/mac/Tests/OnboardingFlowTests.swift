@@ -278,7 +278,7 @@ final class OnboardingFlowTests: XCTestCase {
         )
         XCTAssertEqual(
             OnboardingStep.hello.actionTitle(for: meetingsOnly),
-            "set up meeting recording (~2.9 gb)"
+            "set up meeting recording (~600 mb)"
         )
         XCTAssertEqual(
             OnboardingStep.permissions.title(for: meetingsOnly),
@@ -360,19 +360,19 @@ final class OnboardingFlowTests: XCTestCase {
             OnboardingStep.hello.actionTitle(
                 for: OnboardingJobs(dictation: true, meetings: true)
             ),
-            "set up muninn (~3.3 gb)"
+            "set up muninn (~600 mb)"
         )
         XCTAssertEqual(
             OnboardingStep.hello.actionTitle(
                 for: OnboardingJobs(dictation: true, meetings: false)
             ),
-            "set up muninn (~460 mb)"
+            "set up muninn (~600 mb)"
         )
         XCTAssertEqual(
             OnboardingStep.hello.actionTitle(
                 for: OnboardingJobs(dictation: false, meetings: true)
             ),
-            "set up muninn (~2.9 gb)"
+            "set up muninn (~600 mb)"
         )
         XCTAssertEqual(
             OnboardingStep.hello.actionTitle(

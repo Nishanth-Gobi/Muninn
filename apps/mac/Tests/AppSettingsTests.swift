@@ -12,7 +12,7 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertFalse(settings.preRollEnabled)
         XCTAssertTrue(settings.soundFeedbackEnabled)
         XCTAssertEqual(settings.dictationHotkey, .dictation)
-        XCTAssertEqual(settings.dictationModel, .parakeetV2)
+        XCTAssertEqual(settings.dictationModel, .parakeetUltra)
         XCTAssertEqual(settings.totalWordsDictated, 0)
     }
 
@@ -152,7 +152,7 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(dictatedWordCount(in: "...?!"), 1)
     }
 
-    func testMeetingsDefaultToWhisperLargeOutsideDocumentsWithNoHook() {
+    func testMeetingsDefaultToParakeetUltraOutsideDocumentsWithNoHook() {
         let (userDefaults, suiteName) = makeUserDefaults()
         defer { userDefaults.removePersistentDomain(forName: suiteName) }
 
@@ -161,7 +161,7 @@ final class AppSettingsTests: XCTestCase {
             unpickedMeetingsFolder: AppSettings.defaultMeetingsFolder
         )
 
-        XCTAssertEqual(settings.meetingModel, .whisperLargeV3)
+        XCTAssertEqual(settings.meetingModel, .parakeetUltra)
         XCTAssertEqual(
             settings.meetingsFolder,
             FileManager.default.homeDirectoryForCurrentUser
@@ -429,16 +429,16 @@ final class AppSettingsTests: XCTestCase {
         defer { userDefaults.removePersistentDomain(forName: suiteName) }
 
         let settings = AppSettings(userDefaults: userDefaults)
-        XCTAssertEqual(settings.meetingModel, .whisperLargeV3)
+        XCTAssertEqual(settings.meetingModel, .parakeetUltra)
         settings.meetingModel = .parakeetV3
 
         XCTAssertEqual(AppSettings(userDefaults: userDefaults).meetingModel, .parakeetV3)
         let manifest = try JSONEncoder().encode(SpeechModel.parakeetV3)
         XCTAssertEqual(try JSONDecoder().decode(SpeechModel.self, from: manifest), .parakeetV3)
-        XCTAssertEqual(SpeechModel.meetingDefault, .whisperLargeV3)
+        XCTAssertEqual(SpeechModel.meetingDefault, .parakeetUltra)
     }
 
-    func testUnknownMeetingModelFallsBackToWhisperLarge() {
+    func testUnknownMeetingModelFallsBackToTheDefault() {
         let (userDefaults, suiteName) = makeUserDefaults()
         defer { userDefaults.removePersistentDomain(forName: suiteName) }
         userDefaults.set(
@@ -448,7 +448,7 @@ final class AppSettingsTests: XCTestCase {
 
         XCTAssertEqual(
             AppSettings(userDefaults: userDefaults).meetingModel,
-            .whisperLargeV3
+            .parakeetUltra
         )
     }
 

@@ -48,11 +48,12 @@ enum OnboardingScope: Equatable, Sendable {
 /// dictation model, meetings want system audio and the meeting model.
 struct OnboardingJobs: Equatable, Sendable {
     /// SPEC §5 prices the two jobs on the button. The numbers are the
-    /// downloads the click actually starts — parakeet for dictation, whisper
-    /// large-v3 for meetings — rounded the way a person would say them.
-    static let dictationDownload = "~460 mb"
-    static let meetingsDownload = "~2.9 gb"
-    static let bothDownloads = "~3.3 gb"
+    /// downloads the click actually starts — parakeet ultra, which both jobs
+    /// share, so both cost what one does — rounded the way a person would
+    /// say them.
+    static let dictationDownload = "~600 mb"
+    static let meetingsDownload = "~600 mb"
+    static let bothDownloads = "~600 mb"
 
     var scope: OnboardingScope = .everything
     var dictation = true
@@ -110,8 +111,9 @@ struct OnboardingState: Equatable, Sendable {
     /// offered, not assumed: the row was decided when it cost ~650 mb, and
     /// whisper large-v3 turned that into 2.9 gb — six times what dictation
     /// costs, quoted on the only button of the first screen to someone who
-    /// came to hold a key and talk. The row keeps its price where it is; one
-    /// click restores the old behaviour byte for byte.
+    /// came to hold a key and talk. Parakeet ultra makes it free again, and
+    /// it stays offered rather than assumed: meetings want a permission
+    /// dictation never does.
     init(scope: OnboardingScope = .everything) {
         self.scope = scope
         dictationSelected = scope != .meetingsOnly

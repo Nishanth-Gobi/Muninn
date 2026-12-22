@@ -2,6 +2,7 @@
 
 the first muninn: the same dictation and meetings, under a new name and a raven, with meetings filed by task.
 
+- parakeet ultra is the speech model for dictation and meetings: more accurate in english than parakeet v2, and one ~600 mb download where meetings needed whisper's 2.9 gb.
 - ink and bone: a raven for the icon and the menu bar, and bone in place of gold everywhere the app lights up.
 
 - a meeting can be recorded for a task, or filed under one later. its transcript goes to the task's `context/meetings/`, and history groups meetings by task.

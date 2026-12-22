@@ -337,7 +337,7 @@ final class MeetingRecoveryTests: XCTestCase {
         XCTAssertTrue(file.recovered)
         XCTAssertTrue(
             try String(contentsOf: file.fileURL, encoding: .utf8)
-                .contains("engine: whisperLargeV3\n"))
+                .contains("engine: parakeetUltra\n"))
         XCTAssertEqual(spool.unreadableCount(), 0)
     }
 

@@ -7,15 +7,18 @@ import Foundation
 /// and no hurry. Any model can do either job; the card says what it costs
 /// in the job it is shown for, rather than leaving it to be discovered.
 ///
-/// The spike settled the meeting default: large-v3 turbo was fine-tuned on
-/// transcription only and silently ignores the translate task, so the one
-/// model that can turn a Hindi colleague into English is the full large-v3.
-/// Turbo stays as the "as spoken" choice for someone who reads the language.
+/// This fork listens in English, so parakeet ultra is the default for both
+/// jobs: the most accurate of them in English, one ~600 mb download for
+/// both, and fast enough to read a meeting as it goes. The original's
+/// meeting default was whisper large-v3, the one model that can turn a
+/// Hindi colleague into English (large-v3 turbo was fine-tuned on
+/// transcription only and silently ignores the translate task); it stays a
+/// card for that. Turbo stays as the "as spoken" choice for someone who
+/// reads the language.
 ///
-/// Parakeet v2 and v3 are the dictation models, by far the fastest. v3 knows
-/// English and the European languages, v2 English alone; anything else,
-/// Hindi included, comes out as confident nonsense, so neither is ever the
-/// meeting default.
+/// Parakeet is by far the fastest. Ultra and v3 know English and the
+/// European languages, v2 English alone; anything else, Hindi included,
+/// comes out as confident nonsense.
 ///
 /// Parakeet ultra is moondream's post-training of v3, released 2026-09:
 /// the same size, languages and speed, and more accurate in all of them —
@@ -27,11 +30,11 @@ import Foundation
 /// Stored by raw value in settings and in every spool's manifest: a case is
 /// never renamed.
 enum SpeechModel: String, CaseIterable, Codable, Identifiable, Sendable {
+    case parakeetUltra
     case whisperLargeV3
     case whisperLargeV3Turbo
     case parakeetV3
     case parakeetV2
-    case parakeetUltra
     case whistle
 
     /// The two places a model is picked for.
@@ -47,15 +50,15 @@ enum SpeechModel: String, CaseIterable, Codable, Identifiable, Sendable {
         case whistle
     }
 
-    static let meetingDefault: SpeechModel = .whisperLargeV3
-    static let dictationDefault: SpeechModel = .parakeetV2
+    static let meetingDefault: SpeechModel = .parakeetUltra
+    static let dictationDefault: SpeechModel = .parakeetUltra
 
     /// The cards a job shows, in the order it shows them: the job's own
-    /// choice first. Meetings keep the order they always had, which is
+    /// choice first. Meetings list them in declaration order, which is
     /// also the order `record with ▸` lists them in.
     static func cards(for job: Job) -> [SpeechModel] {
         switch job {
-        case .dictation: [.parakeetV2, .parakeetV3, .parakeetUltra, .whisperLargeV3Turbo, .whisperLargeV3, .whistle]
+        case .dictation: [.parakeetUltra, .parakeetV2, .parakeetV3, .whisperLargeV3Turbo, .whisperLargeV3, .whistle]
         case .meetings: allCases
         }
     }

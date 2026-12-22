@@ -275,8 +275,8 @@ final class MeetingSpoolTests: XCTestCase {
         XCTAssertEqual(back.map(\.handle), [handle])
         XCTAssertEqual(back.map(\.manifest), [
             .init(
-                app: "meeting", started: madeAt, engine: "whisperLargeV3",
-                model: .whisperLargeV3),
+                app: "meeting", started: madeAt, engine: "parakeetUltra",
+                model: .parakeetUltra),
         ])
         XCTAssertEqual(spool.orphans().map(\.manifest), back.map(\.manifest))
         XCTAssertEqual(permissions(of: handle.manifestURL), 0o600)
