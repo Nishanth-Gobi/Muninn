@@ -142,44 +142,44 @@ enum MeetingEvent: Equatable, Sendable {
     /// The words on the lamp. `nil` means the HUD stays quiet.
     var hudText: String? {
         switch self {
-        case .gettingReady: "getting ready…"
-        case .started: "recording a meeting"
+        case .gettingReady: "Getting ready…"
+        case .started: "Recording a meeting"
         // it names the fix and hands you to the one surface allowed to ask
         // for it, rather than naming a switch you then have to go and find.
         // the tap is the whole mac, so the mac is what it cannot hear.
-        case .cannotHear: "can't hear the mac — opening setup"
-        case .micNotAllowed: "the mic isn't allowed — opening setup"
-        case .micFailed(let mic?): "can't start your mic — \(mic.lowercased())"
-        case .micFailed(nil): "no mic to record you with"
-        case .gapBegan: "lost \(Self.themWord) — rebuilding"
-        case .gapEnded: "hearing them again"
+        case .cannotHear: "Can't hear the Mac — opening setup"
+        case .micNotAllowed: "The mic isn't allowed — opening setup"
+        case .micFailed(let mic?): "Can't start your mic — \(mic)"
+        case .micFailed(nil): "No mic to record you with"
+        case .gapBegan: "Lost \(Self.themWord) — rebuilding"
+        case .gapEnded: "Hearing them again"
         case .problemBegan(let problem): Self.began(problem)
         case .problemCleared(let problem): Self.cleared(problem)
-        case .micMuted: "your mic is muted"
+        case .micMuted: "Your mic is muted"
         // you did it, and you know.
         case .micUnmuted: nil
         case .nudge: nil
-        case .recovering(let app): "found an unsaved \(app) recording — writing it out…"
-        case .writingItOut: "writing it out…"
-        case .readingAgain: "the transcript looked thin — reading the audio again…"
+        case .recovering(let app): "Found an unsaved \(MeetingApps.displayName(app)) recording — writing it out…"
+        case .writingItOut: "Writing it out…"
+        case .readingAgain: "The transcript looked thin — reading the audio again…"
         case .saved(let summary): Self.savedText(summary)
-        case .notFiled(let task): "saved with your meetings — couldn't put it in \(task)"
-        case .nothingToKeep: "nothing was heard, nothing kept"
-        case .hookFailed(let label): "hook failed (\(label))"
-        case .engineFailed(let reason): "meeting model failed — \(reason)"
-        case .spoolFailed(let reason): "can't write the meeting's audio to disk — \(reason)"
-        case .saveFailed(let reason): "couldn't save the transcript — \(reason). kept for next launch"
-        case .transcribingAgain(let model): "transcribing again with \(model.shortName)…"
+        case .notFiled(let task): "Saved with your meetings — couldn't put it in \(task)"
+        case .nothingToKeep: "Nothing was heard, nothing kept"
+        case .hookFailed(let label): "Hook failed (\(label))"
+        case .engineFailed(let reason): "Meeting model failed — \(reason)"
+        case .spoolFailed(let reason): "Can't write the meeting's audio to disk — \(reason)"
+        case .saveFailed(let reason): "Couldn't save the transcript — \(reason). Kept for next launch"
+        case .transcribingAgain(let model): "Transcribing again with \(model.shortName)…"
         case .transcribedAgain(let summary, let model): Self.againText(summary, model)
         case .couldNotTranscribeAgain(let reason):
-            "couldn't transcribe again — \(reason). the transcript is as it was"
+            "Couldn't transcribe again — \(reason). The transcript is as it was"
         }
     }
 
     /// `saved`, said for a file that was replaced: the model that wrote it
     /// now, and the same two ways it can fall short of whole.
     private static func againText(_ summary: MeetingSummary, _ model: SpeechModel) -> String {
-        let said = "transcribed again · \(model.shortName)"
+        let said = "Transcribed again · \(model.shortName)"
         if summary.gapCount > 0 {
             return "\(said) · \(summary.gapCount) \(summary.gapCount == 1 ? "gap" : "gaps")"
         }
@@ -202,18 +202,18 @@ enum MeetingEvent: Equatable, Sendable {
     /// history row already uses.
     private static func savedText(_ summary: MeetingSummary) -> String {
         if summary.recovered {
-            return "recovered \(summary.app) — saved · \(summary.duration.spoken)"
+            return "Recovered \(MeetingApps.displayName(summary.app)) — saved · \(summary.duration.spoken)"
         }
         // not whole with no gap in it is a transcript the coverage check
         // found thin, and that one keeps its audio.
         if summary.gapCount == 0, !summary.complete {
-            return "saved · incomplete, audio kept"
+            return "Saved · incomplete, audio kept"
         }
         if summary.gapCount == 0 {
-            return "saved · \(summary.duration.spoken)"
+            return "Saved · \(summary.duration.spoken)"
         }
         let word = summary.gapCount == 1 ? "gap" : "gaps"
-        return "saved · \(summary.gapCount) \(word)"
+        return "Saved · \(summary.gapCount) \(word)"
     }
 
     /// What is lost, and what is not: it is mid-call, and whether your side
@@ -221,22 +221,22 @@ enum MeetingEvent: Equatable, Sendable {
     /// anything.
     private static func began(_ problem: MeetingSession.Problem) -> String {
         switch problem {
-        case .cannotHearTheCall: "can't hear the call — still recording your side"
-        case .cannotHearAnything: "can't hear the call or your mic — still trying"
+        case .cannotHearTheCall: "Can't hear the call — still recording your side"
+        case .cannotHearAnything: "Can't hear the call or your mic — still trying"
         // the mac's name for it, which is what the sound settings list.
-        case .cannotHearYourMic(let mic?): "can't hear your mic — \(mic.lowercased())"
-        case .cannotHearYourMic(nil): "can't hear your mic"
-        case .cannotSaveTheAudio: "can't save the audio — still transcribing"
-        case .diskNearlyFull: "disk nearly full"
+        case .cannotHearYourMic(let mic?): "Can't hear your mic — \(mic)"
+        case .cannotHearYourMic(nil): "Can't hear your mic"
+        case .cannotSaveTheAudio: "Can't save the audio — still transcribing"
+        case .diskNearlyFull: "Disk nearly full"
         }
     }
 
     private static func cleared(_ problem: MeetingSession.Problem) -> String {
         switch problem {
-        case .cannotHearTheCall, .cannotHearAnything: "hearing the call again"
-        case .cannotHearYourMic: "hearing your mic again"
-        case .cannotSaveTheAudio: "saving the audio again"
-        case .diskNearlyFull: "the disk has room again"
+        case .cannotHearTheCall, .cannotHearAnything: "Hearing the call again"
+        case .cannotHearYourMic: "Hearing your mic again"
+        case .cannotSaveTheAudio: "Saving the audio again"
+        case .diskNearlyFull: "The disk has room again"
         }
     }
 

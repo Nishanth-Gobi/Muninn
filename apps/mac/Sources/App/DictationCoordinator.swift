@@ -609,7 +609,7 @@ final class DictationCoordinator: ObservableObject {
                 (.prewarming, nil, 1.2),
                 (.recording, nil, 4.0),
                 (.transcribing, nil, 0.5),
-                (nil, "nothing was heard, nothing kept", 1.8),
+                (nil, "Nothing was heard, nothing kept", 1.8),
             ]
             // a voice: bursts with gaps, roughly a sentence's rhythm
             let voice = Task { @MainActor [weak self] in
@@ -863,7 +863,7 @@ final class DictationCoordinator: ObservableObject {
         }
         guard installedMeetingModels.contains(settings.meetingModel) else {
             flashNotice(
-                "still downloading the meeting model",
+                "Still downloading the meeting model",
                 duration: 2,
                 aboutAMeeting: true
             )
@@ -1188,7 +1188,7 @@ final class DictationCoordinator: ObservableObject {
                 // beginning, or the key just stops answering.
                 if wasAsked {
                     self.flashNotice(
-                        "speech model didn't download — finish setup",
+                        "Speech model didn't download — finish setup",
                         duration: 4
                     )
                 }
@@ -1406,7 +1406,7 @@ final class DictationCoordinator: ObservableObject {
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
                 self?.flashNotice(
-                    "already running — it's in the menu bar",
+                    "Already running — it's in the menu bar",
                     duration: 2
                 )
             }
@@ -1472,7 +1472,7 @@ final class DictationCoordinator: ObservableObject {
            !snapshot.accessibilityGranted,
            presentation == .badgeOnly {
             announcePermissionGap(
-                "accessibility is off — the dictation key is dead",
+                "Accessibility is off — the dictation key is dead",
                 duration: 2.6
             )
         }
@@ -1767,7 +1767,7 @@ final class DictationCoordinator: ObservableObject {
         // the recording, so a dead hotkey is not a mystery — but a silent
         // one would still be spec §4's forbidden shape.
         if meetings.dictationResponse == .refuseAndSayWhy {
-            flashNotice("recording a meeting — stop it to dictate", duration: 2)
+            flashNotice("Recording a meeting — stop it to dictate", duration: 2)
             machine.refusePress(.meetingRunning)
             return
         }
@@ -1819,7 +1819,7 @@ final class DictationCoordinator: ObservableObject {
                     settings.dictationWanted = true
                     flashNotice(
                         """
-                        getting the speech model — \
+                        Getting the speech model — \
                         \(settings.dictationModel.approximateSize), once
                         """,
                         duration: 2
@@ -1831,7 +1831,7 @@ final class DictationCoordinator: ObservableObject {
                 // model download is usually a blip. try again, out loud —
                 // the alternative is a lamp that breathes forever.
                 retryEnginePrewarm()
-                flashNotice("speech model failed — retrying")
+                flashNotice("Speech model failed — retrying")
                 return .refused(.modelNotReady)
             case .wait:
                 break
@@ -1855,7 +1855,7 @@ final class DictationCoordinator: ObservableObject {
         // reached us at all, accessibility is alive. the mic may not be.
         guard SystemPermissions.snapshot().microphoneGranted else {
             refreshPermissions(moment: .midSession)
-            announcePermissionGap("microphone access is off")
+            announcePermissionGap("Microphone access is off")
             return .refused(.microphonePermissionOff)
         }
         // no audio here: the capture is opened on its own queue when the
@@ -2248,7 +2248,7 @@ extension DictationCoordinator {
                 // the menu listed it when it was drawn, and it has gone since.
                 // setup fetches the default, so this is only said.
                 flashNotice(
-                    "\(model.shortName) is not on this mac",
+                    "\(model.shortName) is not on this Mac",
                     aboutAMeeting: true
                 )
             } else {
@@ -2258,7 +2258,7 @@ extension DictationCoordinator {
             return
         }
         if state == .recording {
-            flashNotice("finish dictating first", aboutAMeeting: true)
+            flashNotice("Finish dictating first", aboutAMeeting: true)
             return
         }
         // recording one is setting meetings up, whichever job downloaded
@@ -2298,10 +2298,10 @@ extension DictationCoordinator {
         guard let lastMeeting else { return }
         do {
             try file(lastMeeting.fileURL, under: task)
-            flashNotice("filed under \(task.name)", aboutAMeeting: true)
+            flashNotice("Filed under \(task.name)", aboutAMeeting: true)
         } catch {
             flashNotice(
-                "couldn't file it — \(error.localizedDescription)",
+                "Couldn't file it — \(error.localizedDescription)",
                 aboutAMeeting: true
             )
         }

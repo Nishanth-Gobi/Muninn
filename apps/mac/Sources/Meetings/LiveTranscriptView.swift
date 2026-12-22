@@ -37,7 +37,7 @@ struct LiveTranscriptView: View {
     }
 
     private var header: some View {
-        Text("recording · \(clock)")
+        Text("Recording · \(clock)")
             .font(BrandUI.machineFont(size: 11))
             .foregroundStyle(BrandUI.textSecondary)
             .lineLimit(1)
@@ -57,7 +57,7 @@ struct LiveTranscriptView: View {
     @ViewBuilder
     private var transcript: some View {
         if model.lines.isEmpty {
-            Text("listening…")
+            Text("Listening…")
                 .font(BrandUI.bodyFont)
                 .foregroundStyle(BrandUI.textSecondary)
                 .frame(
@@ -128,8 +128,8 @@ struct LiveTranscriptView: View {
 
     private func label(_ speaker: LiveLine.Speaker) -> String {
         switch speaker {
-        case .you: "you"
-        case .them: "them"
+        case .you: "You"
+        case .them: "Them"
         }
     }
 

@@ -95,7 +95,7 @@ final class WordFixerViewModel: ObservableObject {
         guard store.add(entry) else {
             // SPEC §4: a save that did not happen must not look like one that
             // did. The store already has the sentence; surface it.
-            failure = store.lastFailure ?? "couldn’t save that one."
+            failure = store.lastFailure ?? "Couldn’t save that one."
             return
         }
 

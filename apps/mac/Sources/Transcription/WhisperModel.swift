@@ -18,9 +18,9 @@ actor WhisperModel: StretchEngine {
 
         var errorDescription: String? {
             switch self {
-            case .notLoaded: "whisper was asked to decode before it had loaded"
-            case .notWhisper(let model): "\(model.shortName) is not a whisper model"
-            case .noTokenizer(let model): "\(model.shortName)'s tokenizer is not on this mac"
+            case .notLoaded: "Whisper was asked to decode before it had loaded"
+            case .notWhisper(let model): "\(model.shortName) is not a Whisper model"
+            case .noTokenizer(let model): "\(model.shortName)'s tokenizer is not on this Mac"
             }
         }
     }

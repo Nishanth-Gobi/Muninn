@@ -13,7 +13,7 @@ final class LearnedAnnouncementsTests: XCTestCase {
 
         XCTAssertEqual(
             announcements.due(canSay: true, stillThere: { _ in true }),
-            "learned: CypherD"
+            "Learned: CypherD"
         )
     }
 
@@ -27,7 +27,7 @@ final class LearnedAnnouncementsTests: XCTestCase {
         XCTAssertNil(announcements.due(canSay: false, stillThere: { _ in true }))
         XCTAssertEqual(
             announcements.due(canSay: true, stillThere: { _ in true }),
-            "learned: CypherD"
+            "Learned: CypherD"
         )
     }
 
@@ -52,7 +52,7 @@ final class LearnedAnnouncementsTests: XCTestCase {
 
         XCTAssertEqual(
             announcements.due(canSay: true, stillThere: { _ in true }),
-            "learned: CypherD"
+            "Learned: CypherD"
         )
     }
 
@@ -67,7 +67,7 @@ final class LearnedAnnouncementsTests: XCTestCase {
         XCTAssertNil(announcements.due(canSay: false, stillThere: { _ in true }))
         XCTAssertEqual(
             announcements.due(canSay: true, stillThere: { _ in true }),
-            "learned: CypherD, jass.gg"
+            "Learned: CypherD, jass.gg"
         )
     }
 
@@ -81,7 +81,7 @@ final class LearnedAnnouncementsTests: XCTestCase {
 
         XCTAssertEqual(
             announcements.due(canSay: true, stillThere: { $0.id != cypherD.id }),
-            "learned: jass.gg"
+            "Learned: jass.gg"
         )
         XCTAssertNil(announcements.due(canSay: true, stillThere: { _ in true }))
     }

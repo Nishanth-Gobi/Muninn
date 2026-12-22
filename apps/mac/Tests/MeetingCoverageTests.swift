@@ -91,7 +91,7 @@ final class MeetingCoverageTests: XCTestCase {
         XCTAssertEqual(events.filter { $0 == .readingAgain }.count, 1)
         XCTAssertEqual(
             MeetingEvent.readingAgain.hudText,
-            "the transcript looked thin — reading the audio again…")
+            "The transcript looked thin — reading the audio again…")
         XCTAssertEqual(events.filter { if case .saved = $0 { true } else { false } }.count, 1)
     }
 
@@ -128,7 +128,7 @@ final class MeetingCoverageTests: XCTestCase {
         try await meeting(seconds: 2)
 
         let saved = events.compactMap { if case .saved = $0 { $0 } else { nil } }
-        XCTAssertEqual(saved.map(\.hudText), ["saved · incomplete, audio kept"])
+        XCTAssertEqual(saved.map(\.hudText), ["Saved · incomplete, audio kept"])
     }
 
     /// The audio of a meeting that stayed thin is all there is to check the

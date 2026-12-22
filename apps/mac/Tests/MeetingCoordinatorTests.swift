@@ -73,7 +73,7 @@ final class MeetingCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(c.state, .recording)
         XCTAssertEqual(events, [.started])
-        XCTAssertEqual(events.first?.hudText, "recording a meeting")
+        XCTAssertEqual(events.first?.hudText, "Recording a meeting")
         XCTAssertEqual(c.dictationResponse, .refuseAndSayWhy)
     }
 
@@ -92,7 +92,7 @@ final class MeetingCoordinatorTests: XCTestCase {
         XCTAssertEqual(events, [.cannotHear])
         // the pill ignores the mouse, so it points at setup rather than at a
         // switch the user would then have to go and find.
-        XCTAssertEqual(events.first?.hudText, "can't hear the mac — opening setup")
+        XCTAssertEqual(events.first?.hudText, "Can't hear the Mac — opening setup")
         XCTAssertEqual(c.dictationResponse, .allow)
         XCTAssertEqual(MeetingSpool(root: dir.appendingPathComponent("spool")).orphans().count, 0)
     }
@@ -325,8 +325,8 @@ final class MeetingCoordinatorTests: XCTestCase {
         XCTAssertEqual(events.first, .recovering(app: "teams"))
         XCTAssertEqual(
             events.first?.hudText,
-            "found an unsaved teams recording — writing it out…")
-        XCTAssertEqual(events.last?.hudText, "recovered teams — saved · <1m")
+            "Found an unsaved Teams recording — writing it out…")
+        XCTAssertEqual(events.last?.hudText, "Recovered Teams — saved · <1m")
         XCTAssertNil(c.recovering)
     }
 
@@ -434,7 +434,7 @@ final class MeetingCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(
             MeetingNudgeNotifier.savedBody(whole),
-            "zoom · 1h 42m · 2026-09-05-1402-zoom.md")
+            "Zoom · 1h 42m · 2026-09-05-1402-zoom.md")
 
         let holed = MeetingSummary(
             fileURL: url, app: "zoom", started: whole.started,
@@ -443,7 +443,7 @@ final class MeetingCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(
             MeetingNudgeNotifier.savedBody(holed),
-            "zoom · 1h 42m · 2 gaps · 2026-09-05-1402-zoom.md")
+            "Zoom · 1h 42m · 2 gaps · 2026-09-05-1402-zoom.md")
 
         let rescued = MeetingSummary(
             fileURL: url, app: "zoom", started: whole.started,
@@ -452,7 +452,7 @@ final class MeetingCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(
             MeetingNudgeNotifier.savedBody(rescued),
-            "zoom · 1h 42m · recovered · 2026-09-05-1402-zoom.md")
+            "Zoom · 1h 42m · recovered · 2026-09-05-1402-zoom.md")
     }
 
     // MARK: - which task a meeting is about
@@ -494,7 +494,7 @@ final class MeetingCoordinatorTests: XCTestCase {
         XCTAssertEqual(events.last, .notFiled(under: "task_1_first"))
         XCTAssertEqual(
             events.last?.hudText,
-            "saved with your meetings — couldn't put it in task_1_first")
+            "Saved with your meetings — couldn't put it in task_1_first")
     }
 
     func testATaskCanBeTakenOffAgain() async throws {

@@ -15,7 +15,7 @@ final class AboutWindowController: NSWindowController {
         let rootView = AboutView(bundle: bundle, settings: settings)
         let hostingController = NSHostingController(rootView: rootView)
         let window = NSWindow(contentViewController: hostingController)
-        window.title = "about"
+        window.title = "About"
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
@@ -80,7 +80,7 @@ struct AboutView: View {
                     .frame(width: 96, height: 96)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("muninn")
+            .accessibilityLabel("Muninn")
 
             Text("Muninn")
                 .font(.system(size: 17, weight: .semibold))
@@ -95,17 +95,17 @@ struct AboutView: View {
             } label: {
                 Text(
                     versionCopied
-                        ? "copied"
-                        : "version \(version) · build \(build)"
+                        ? "Copied"
+                        : "Version \(version) · build \(build)"
                 )
                 .font(BrandUI.machineFont(size: 11))
                 .foregroundStyle(BrandUI.textSecondary)
             }
             .buttonStyle(.plain)
-            .help("click to copy")
+            .help("Click to copy")
             .padding(.top, 8)
 
-            Text("a fork, updated by hand.")
+            Text("A fork, updated by hand.")
                 .font(.system(size: 11))
                 .foregroundStyle(BrandUI.textSecondary)
                 .padding(.top, 7)
@@ -147,7 +147,7 @@ struct AboutView: View {
                     .foregroundStyle(BrandUI.bonePale)
                     .transition(.opacity)
             } else {
-                Text("escape the keyboard.")
+                Text("Escape the keyboard.")
                     .foregroundStyle(BrandUI.bone)
                     .transition(.opacity)
             }
@@ -161,42 +161,42 @@ struct AboutView: View {
         let count = settings.totalWordsDictated.formatted(
             .number.grouping(.automatic)
         )
-        return "muninn has kept \(count) of your words."
+        return "Muninn has kept \(count) of your words."
     }
 
     // single literals, not `+` chains: a chain of eight string literals
     // sent the release compiler into "unable to type-check in reasonable
     // time" and failed a tag build.
     private static let licenceTooltip = """
-        FluidAudio: Apache-2.0 · parakeet weights: CC-BY-4.0 · \
-        WhisperKit: MIT · whisper weights: MIT · \
-        needle engine and whistle weights: Apache-2.0 · silero vad: MIT · \
-        this app: MIT
+        FluidAudio: Apache-2.0 · Parakeet weights: CC-BY-4.0 · \
+        WhisperKit: MIT · Whisper weights: MIT · \
+        Needle engine and Whistle weights: Apache-2.0 · Silero VAD: MIT · \
+        This app: MIT
         """
 
     private static let creditsSource = """
-        built on [FluidAudio](https://github.com/FluidInference/FluidAudio), \
-        [parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2), \
-        [parakeet ultra](https://huggingface.co/moondream/parakeet-ultra), \
+        Built on [FluidAudio](https://github.com/FluidInference/FluidAudio), \
+        [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2), \
+        [Parakeet Ultra](https://huggingface.co/moondream/parakeet-ultra), \
         [WhisperKit](https://github.com/argmaxinc/WhisperKit), \
-        [whisper](https://github.com/openai/whisper), \
-        [whistle](https://huggingface.co/Cactus-Compute/whistle) \
-        and [silero](https://github.com/snakers4/silero-vad)
+        [Whisper](https://github.com/openai/whisper), \
+        [Whistle](https://huggingface.co/Cactus-Compute/whistle) \
+        and [Silero](https://github.com/snakers4/silero-vad)
         """
 
     private var creditsMarkdown: AttributedString {
         (try? AttributedString(markdown: Self.creditsSource))
             ?? AttributedString(
-                "built on FluidAudio, parakeet, WhisperKit, whisper and silero"
+                "Built on FluidAudio, Parakeet, WhisperKit, Whisper and Silero"
             )
     }
 
     private var signatureMarkdown: AttributedString {
         let markdown =
-            "[made by nishanth](https://nishanthgobi.com) · "
-            + "[source](https://github.com/Nishanth-Gobi/muninn)"
+            "[Made by Nishanth](https://nishanthgobi.com) · "
+            + "[Source](https://github.com/Nishanth-Gobi/muninn)"
         return (try? AttributedString(markdown: markdown))
-            ?? AttributedString("made by nishanth")
+            ?? AttributedString("Made by Nishanth")
     }
 
     private func copyVersion() {

@@ -18,9 +18,9 @@ enum CaptureInterruptionNotice {
     static func message(for reason: CaptureInterruption) -> String {
         switch reason {
         case .deviceChanged:
-            "the mic changed — pasted what i had."
+            "The mic changed — pasted what I had."
         case .systemPaused:
-            "copied — what you said before the lock · ⌘V to paste"
+            "Copied — what you said before the lock · ⌘V to paste"
         }
     }
 }

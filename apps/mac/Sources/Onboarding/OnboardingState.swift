@@ -51,9 +51,9 @@ struct OnboardingJobs: Equatable, Sendable {
     /// downloads the click actually starts — parakeet ultra, which both jobs
     /// share, so both cost what one does — rounded the way a person would
     /// say them.
-    static let dictationDownload = "~600 mb"
-    static let meetingsDownload = "~600 mb"
-    static let bothDownloads = "~600 mb"
+    static let dictationDownload = "~600 MB"
+    static let meetingsDownload = "~600 MB"
+    static let bothDownloads = "~600 MB"
 
     var scope: OnboardingScope = .everything
     var dictation = true
@@ -172,8 +172,8 @@ struct OnboardingState: Equatable, Sendable {
     /// which of the two just happened.
     static func modelReadyCaption(wasOnDisk: Bool) -> String {
         wasOnDisk
-            ? "already on this mac. nothing to download."
-            : "downloaded. it stays on this mac."
+            ? "Already on this Mac. Nothing to download."
+            : "Downloaded. It stays on this Mac."
     }
 
     /// The ticks are a question asked once. After consent the downloads have

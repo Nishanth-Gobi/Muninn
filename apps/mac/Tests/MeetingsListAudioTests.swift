@@ -35,7 +35,7 @@ final class MeetingsListAudioTests: XCTestCase {
         try await keepAudio(for: zoom, until: fridayAfternoon)
         let model = list([zoom])
 
-        XCTAssertEqual(model.audioNote(for: zoom), "audio until fri 14:02")
+        XCTAssertEqual(model.audioNote(for: zoom), "Audio until Fri 14:02")
     }
 
     /// a week out, a weekday would be this week's: the date says which.
@@ -44,7 +44,7 @@ final class MeetingsListAudioTests: XCTestCase {
         try await keepAudio(for: zoom, until: aWeekOn)
         let model = list([zoom])
 
-        XCTAssertEqual(model.audioNote(for: zoom), "audio until 10 oct 14:02")
+        XCTAssertEqual(model.audioNote(for: zoom), "Audio until 10 Oct 14:02")
     }
 
     func testAThinMeetingsAudioIsSimplyKept() async throws {
@@ -52,7 +52,7 @@ final class MeetingsListAudioTests: XCTestCase {
         try await keepAudio(for: zoom, until: nil)
         let model = list([zoom])
 
-        XCTAssertEqual(model.audioNote(for: zoom), "audio kept")
+        XCTAssertEqual(model.audioNote(for: zoom), "Audio kept")
     }
 
     func testARowWithNoAudioSaysNothingAboutIt() {

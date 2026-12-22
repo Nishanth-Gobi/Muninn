@@ -226,16 +226,16 @@ private struct KeyTest: Equatable {
 
     func caption(for binding: HotkeyBinding) -> String {
         if fired {
-            return "got it. that key works on this keyboard."
+            return "Got it. That key works on this keyboard."
         }
         guard patienceSpent else {
-            return "press and hold it."
+            return "Press and hold it."
         }
         // the fn sentence is only true about fn: someone who rebound in
         // settings and reran setup would be told a lie.
         return binding == .fn
-            ? "nothing yet — fn only exists on apple keyboards. try another:"
-            : "nothing yet. try another key:"
+            ? "Nothing yet — fn only exists on Apple keyboards. Try another:"
+            : "Nothing yet. Try another key:"
     }
 }
 
@@ -418,7 +418,7 @@ struct OnboardingView: View {
             .font(.system(size: 22, weight: .semibold))
 
             if flow.step == .hello, onboarding.scope == .everything {
-                Text("escape the keyboard.")
+                Text("Escape the keyboard.")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(BrandUI.bone)
             }
@@ -476,7 +476,7 @@ struct OnboardingView: View {
         if onboarding.scope == .everything {
             VStack(spacing: 0) {
                 jobRow(
-                    "dictation",
+                    "Dictation",
                     size: OnboardingJobs.dictationDownload,
                     isOn: onboarding.dictationSelected
                 ) {
@@ -488,7 +488,7 @@ struct OnboardingView: View {
                 Divider().overlay(BrandUI.hairline).padding(.vertical, 10)
 
                 jobRow(
-                    "meeting recording",
+                    "Meeting recording",
                     size: OnboardingJobs.meetingsDownload,
                     isOn: onboarding.meetingsSelected
                 ) {
@@ -563,7 +563,7 @@ struct OnboardingView: View {
                 HStack(spacing: 8) {
                     checkbox(isOn: launchAtLogin)
 
-                    Text("start muninn when you sign in")
+                    Text("Start Muninn when you sign in")
                         .foregroundStyle(
                             launchAtLogin
                                 ? BrandUI.textPrimary
@@ -577,7 +577,7 @@ struct OnboardingView: View {
             .buttonStyle(.plain)
             .accessibilityAddTraits(launchAtLogin ? [.isSelected] : [])
 
-            Text("otherwise it isn't running after a restart.")
+            Text("Otherwise it isn't running after a restart.")
                 .font(.caption)
                 .foregroundStyle(BrandUI.textSecondary)
                 .padding(.leading, 24)
@@ -603,7 +603,7 @@ struct OnboardingView: View {
             if onboarding.dictationSelected {
                 VStack(spacing: 6) {
                     if bothJobs {
-                        BrandSectionHeader("dictation")
+                        BrandSectionHeader("Dictation")
                     }
                     dictationModelProgress
                 }
@@ -612,7 +612,7 @@ struct OnboardingView: View {
             if onboarding.meetingsSelected {
                 VStack(spacing: 6) {
                     if bothJobs {
-                        BrandSectionHeader("meetings")
+                        BrandSectionHeader("Meetings")
                     }
                     meetingModelProgress
                 }
@@ -631,7 +631,7 @@ struct OnboardingView: View {
             // no size: a quoted 460 mb that never gets fetched is the same
             // lie as the caption below, one beat earlier.
             if coordinator.engineModelWasOnDisk {
-                Text("warming up…")
+                Text("Warming up…")
                     .font(.caption)
                     .foregroundStyle(BrandUI.textSecondary)
             } else {
@@ -639,13 +639,13 @@ struct OnboardingView: View {
                     ProgressView(value: bounded(progress))
                         .progressViewStyle(.linear)
                         .frame(width: 240)
-                    Text("about \(coordinator.settings.dictationModel.approximateSize.dropFirst()). carry on — this keeps going.")
+                    Text("About \(coordinator.settings.dictationModel.approximateSize.dropFirst()). Carry on — this keeps going.")
                         .font(.caption)
                         .foregroundStyle(BrandUI.textSecondary)
                 }
             }
         case .warmingUp:
-            Text("warming up…")
+            Text("Warming up…")
                 .font(.caption)
                 .foregroundStyle(BrandUI.textSecondary)
         case .ready:
@@ -661,14 +661,14 @@ struct OnboardingView: View {
             .foregroundStyle(BrandUI.bone)
         case .failed:
             VStack(spacing: 7) {
-                Text("that download didn't finish.")
+                Text("That download didn't finish.")
                     .font(.caption)
                     .foregroundStyle(BrandUI.attention)
-                Button("try again") { coordinator.retryEnginePrewarm() }
+                Button("Try Again") { coordinator.retryEnginePrewarm() }
                     .font(.caption)
             }
         case .notStarted:
-            Text("starting…")
+            Text("Starting…")
                 .font(.caption)
                 .foregroundStyle(BrandUI.textSecondary)
         }
@@ -676,11 +676,11 @@ struct OnboardingView: View {
 
     private var meetingModelReadyCaption: String {
         switch coordinator.settings.meetingModel {
-        case .whisperLargeV3: "got it. it hears every language and writes english."
-        case .whisperLargeV3Turbo: "got it. it hears every language and writes it as spoken."
-        case .parakeetV3, .parakeetUltra: "got it. it hears english and european languages, as spoken."
-        case .parakeetV2: "got it. it hears english, as spoken."
-        case .whistle: "got it. it hears english and six european languages, as spoken."
+        case .whisperLargeV3: "Got it. It hears every language and writes English."
+        case .whisperLargeV3Turbo: "Got it. It hears every language and writes it as spoken."
+        case .parakeetV3, .parakeetUltra: "Got it. It hears English and European languages, as spoken."
+        case .parakeetV2: "Got it. It hears English, as spoken."
+        case .whistle: "Got it. It hears English and six European languages, as spoken."
         }
     }
 
@@ -691,7 +691,7 @@ struct OnboardingView: View {
     private var meetingModelProgress: some View {
         switch meetingSetup.modelStatus {
         case .pending:
-            Text("starts when you click.")
+            Text("Starts when you click.")
                 .font(.caption)
                 .foregroundStyle(BrandUI.textSecondary)
         case .inProgress:
@@ -699,7 +699,7 @@ struct OnboardingView: View {
                 ProgressView(value: bounded(meetingSetup.modelProgress))
                     .progressViewStyle(.linear)
                     .frame(width: 240)
-                Text("about \(coordinator.settings.meetingModel.approximateSize.dropFirst()). carry on — this keeps going.")
+                Text("About \(coordinator.settings.meetingModel.approximateSize.dropFirst()). Carry on — this keeps going.")
                     .font(.caption)
                     .foregroundStyle(BrandUI.textSecondary)
             }
@@ -714,10 +714,10 @@ struct OnboardingView: View {
                 .foregroundStyle(BrandUI.bone)
         case .actionRequired:
             VStack(spacing: 7) {
-                Text("that download didn't finish.")
+                Text("That download didn't finish.")
                     .font(.caption)
                     .foregroundStyle(BrandUI.attention)
-                Button("try again") { meetingSetup.retryModel() }
+                Button("Try Again") { meetingSetup.retryModel() }
                     .font(.caption)
             }
         }
@@ -735,7 +735,7 @@ struct OnboardingView: View {
     private var keyTestBlock: some View {
         if onboarding.consented, onboarding.dictationSelected {
             VStack(spacing: 6) {
-                BrandSectionHeader("your key")
+                BrandSectionHeader("Your Key")
 
                 HStack(alignment: .top, spacing: 9) {
                     if keyTest.pickerShown {
@@ -800,7 +800,7 @@ struct OnboardingView: View {
         .menuStyle(.button)
         .buttonStyle(.plain)
         .fixedSize()
-        .accessibilityLabel("dictation key")
+        .accessibilityLabel("Dictation key")
     }
 
     private func rebindForKeyTest(to binding: HotkeyBinding) {
@@ -826,7 +826,7 @@ struct OnboardingView: View {
         VStack(spacing: 14) {
             if onboarding.dictationSelected {
                 HStack(spacing: 7) {
-                    Text("hold")
+                    Text("Hold")
                     KeyChip(settings.dictationHotkey.displayName)
                     Text("· talk · let go")
                 }
@@ -835,7 +835,7 @@ struct OnboardingView: View {
             } else {
                 // meetings-only reaches this card too, and must never be told
                 // to hold a key it has no use for.
-                Text("pick “record a meeting” from that badge.")
+                Text("Pick “Record a Meeting” from that badge.")
                     .font(BrandUI.bodyFont)
                     .foregroundStyle(BrandUI.bone)
             }
@@ -845,7 +845,7 @@ struct OnboardingView: View {
                     .resizable()
                     .frame(width: 18, height: 18)
                     .accessibilityHidden(true)
-                Text("this raven is muninn, up in your menu bar.")
+                Text("This raven is Muninn, up in your menu bar.")
                     .foregroundStyle(BrandUI.textSecondary)
             }
             .font(.caption)
@@ -859,9 +859,9 @@ struct OnboardingView: View {
     private var permissionRows: some View {
         VStack(spacing: 0) {
             permissionRow(
-                "microphone",
+                "Microphone",
                 status: onboarding.microphoneStatus,
-                note: "switch the microphone on for muninn.",
+                note: "Switch the microphone on for Muninn.",
                 allow: {
                     permissions.requestMicrophoneAccess {
                         await coordinator.requestMicrophoneAccess()
@@ -874,9 +874,9 @@ struct OnboardingView: View {
                 rowDivider
 
                 permissionRow(
-                    "accessibility",
+                    "Accessibility",
                     status: onboarding.accessibilityStatus,
-                    note: "find muninn in the list and switch it on.",
+                    note: "Find Muninn in the list and switch it on.",
                     allow: permissions.requestAccessibilityPrompt,
                     openSettings: permissions.openAccessibilitySettings
                 )
@@ -910,7 +910,7 @@ struct OnboardingView: View {
     /// unless it fails.
     private var systemAudioRow: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text("system audio")
+            Text("System audio")
                 .foregroundStyle(BrandUI.textPrimary)
 
             Spacer(minLength: 8)
@@ -918,18 +918,18 @@ struct OnboardingView: View {
             VStack(alignment: .trailing, spacing: 6) {
                 switch meetingSetup.systemAudioStatus {
                 case .pending:
-                    rowNote("proved when you click, by playing a sound")
+                    rowNote("Proved when you click, by playing a sound")
                 case .inProgress:
-                    rowNote("playing a sound to prove it can hear…")
+                    rowNote("Playing a sound to prove it can hear…")
                 case .ready:
-                    rowVerdict("heard it")
+                    rowVerdict("Heard it")
                 case .actionRequired:
                     rowNote(
-                        "couldn't hear — allow system audio recording in "
-                            + "privacy settings",
+                        "Couldn't hear — allow system audio recording in "
+                            + "Privacy & Security",
                         colour: BrandUI.attention
                     )
-                    Button("open privacy settings") {
+                    Button("Open Privacy Settings") {
                         meetingSetup.openSystemAudioSettings()
                     }
                     .font(.caption)
@@ -941,7 +941,7 @@ struct OnboardingView: View {
 
     private var meetingModelRow: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text("meeting model")
+            Text("Meeting model")
                 .foregroundStyle(BrandUI.textPrimary)
 
             Spacer(minLength: 8)
@@ -949,20 +949,20 @@ struct OnboardingView: View {
             VStack(alignment: .trailing, spacing: 6) {
                 switch meetingSetup.modelStatus {
                 case .pending:
-                    rowNote("downloads when you click")
+                    rowNote("Downloads when you click")
                 case .inProgress:
                     ProgressView(value: bounded(meetingSetup.modelProgress))
                         .progressViewStyle(.linear)
                         .frame(width: 110)
                     rowNote(OnboardingJobs.meetingsDownload)
                 case .ready:
-                    rowVerdict("downloaded")
+                    rowVerdict("Downloaded")
                 case .actionRequired:
                     rowNote(
-                        "that download didn't finish.",
+                        "That download didn't finish.",
                         colour: BrandUI.attention
                     )
-                    Button("try again") { meetingSetup.retryModel() }
+                    Button("Try Again") { meetingSetup.retryModel() }
                         .font(.caption)
                 }
             }
@@ -972,13 +972,13 @@ struct OnboardingView: View {
 
     private var transcriptsFolderRow: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text("transcripts folder")
+            Text("Transcripts folder")
                 .foregroundStyle(BrandUI.textPrimary)
 
             Spacer(minLength: 8)
 
             rowNote(
-                "couldn't make the meetings folder — choose another in settings",
+                "Couldn't make the meetings folder — choose another in Settings",
                 colour: BrandUI.attention
             )
             .frame(maxWidth: 200, alignment: .trailing)
@@ -1029,9 +1029,9 @@ struct OnboardingView: View {
             VStack(alignment: .trailing, spacing: 6) {
                 switch status {
                 case .ready:
-                    rowVerdict("granted")
+                    rowVerdict("Granted")
                 case .actionRequired:
-                    Button("open settings", action: openSettings)
+                    Button("Open Settings", action: openSettings)
                         .font(.caption)
                     if let note {
                         // default colour: a permission you have not given
@@ -1040,9 +1040,9 @@ struct OnboardingView: View {
                         rowNote(note)
                     }
                 case .inProgress:
-                    rowNote("asking…")
+                    rowNote("Asking…")
                 case .pending:
-                    Button("allow", action: allow)
+                    Button("Allow", action: allow)
                         .font(.caption)
                 }
             }
@@ -1107,7 +1107,7 @@ struct OnboardingView: View {
                     HStack(spacing: 4) {
                         Image(systemName: "chevron.left")
                             .font(.system(size: 10, weight: .semibold))
-                        Text("back")
+                        Text("Back")
                     }
                 }
                 .buttonStyle(.plain)

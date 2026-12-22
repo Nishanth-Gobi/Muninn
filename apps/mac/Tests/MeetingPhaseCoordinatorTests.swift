@@ -189,7 +189,7 @@ final class MeetingPhaseCoordinatorTests: XCTestCase {
         await source.awaitStart()
         try await Task.sleep(for: .milliseconds(500))
         XCTAssertEqual(events, [.gettingReady])
-        XCTAssertEqual(MeetingEvent.gettingReady.hudText, "getting ready…")
+        XCTAssertEqual(MeetingEvent.gettingReady.hudText, "Getting ready…")
 
         source.send(loud(at: .zero))
         await waitFor { c.state == .recording }

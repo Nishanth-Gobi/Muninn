@@ -124,8 +124,8 @@ enum ModelFiles {
 
         var errorDescription: String? {
             switch self {
-            case .status(let code): "whistle's download answered \(code)"
-            case .notTheFile: "the whistle download wasn't the file it should be"
+            case .status(let code): "Whistle's download answered \(code)"
+            case .notTheFile: "The Whistle download wasn't the file it should be"
             }
         }
     }

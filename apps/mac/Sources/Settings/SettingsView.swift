@@ -13,11 +13,11 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .dictation: "dictation"
-        case .dictionary: "dictionary"
-        case .history: "history"
-        case .meetings: "meetings"
-        case .general: "general"
+        case .dictation: "Dictation"
+        case .dictionary: "Dictionary"
+        case .history: "History"
+        case .meetings: "Meetings"
+        case .general: "General"
         }
     }
 }
@@ -26,8 +26,8 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 /// words — and ADR 0022 keeps them apart on purpose. one switch, not two
 /// panes: it is the same question asked of two piles.
 private enum HistorySegment: String, CaseIterable, Identifiable {
-    case dictations
-    case meetings
+    case dictations = "Dictations"
+    case meetings = "Meetings"
 
     var id: String { rawValue }
 }
@@ -95,35 +95,35 @@ struct SettingsView: View {
     var body: some View {
         TabView(selection: $selectedTab) {
             Tab(
-                "dictation",
+                "Dictation",
                 systemImage: "waveform",
                 value: SettingsTab.dictation
             ) {
                 dictationTab
             }
             Tab(
-                "meetings",
+                "Meetings",
                 systemImage: "person.2.wave.2",
                 value: SettingsTab.meetings
             ) {
                 meetingsTab
             }
             Tab(
-                "dictionary",
+                "Dictionary",
                 systemImage: "character.book.closed",
                 value: SettingsTab.dictionary
             ) {
                 dictionaryTab
             }
             Tab(
-                "history",
+                "History",
                 systemImage: "clock.arrow.circlepath",
                 value: SettingsTab.history
             ) {
                 historyTab
             }
             Tab(
-                "general",
+                "General",
                 systemImage: "gearshape",
                 value: SettingsTab.general
             ) {
@@ -195,23 +195,23 @@ struct SettingsView: View {
             Alert(
                 title: Text(removalTitle(version)),
                 message: Text(removalMessage(version)),
-                primaryButton: .destructive(Text("remove download")) {
+                primaryButton: .destructive(Text("Remove Download")) {
                     removeDownload(version)
                 },
-                secondaryButton: .cancel(Text("cancel"))
+                secondaryButton: .cancel(Text("Cancel"))
             )
         }
         // the archive is the one thing here that does not come back: the file
         // is unlinked, not trashed, so the wipe asks first.
         .alert(
-            "delete everything you’ve dictated?",
+            "Delete everything you’ve dictated?",
             isPresented: $pendingArchiveWipe
         ) {
-            Button("delete all", role: .destructive) {
+            Button("Delete All", role: .destructive) {
                 archive.deleteEverything()
                 browser.reload()
             }
-            Button("cancel", role: .cancel) {}
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text(
                 ArchiveSettingsModel.wipeWarning(
@@ -251,7 +251,7 @@ struct SettingsView: View {
                 .accessibilityElement(children: .combine)
             }
 
-            Button("finish setup") {
+            Button("Finish Setup") {
                 coordinator.runOnboardingAgain()
             }
             .buttonStyle(.plain)
@@ -306,7 +306,7 @@ struct SettingsView: View {
             // hold, double-tap lock and esc all ship; until this line, the
             // only way to find them was to do one by accident.
             SettingsRowLabel(
-                "key",
+                "Key",
                 explanation: HotkeyBinding.gestureExplanation
             )
 
@@ -339,7 +339,7 @@ struct SettingsView: View {
             .menuStyle(.button)
             .buttonStyle(.plain)
             .fixedSize()
-            .accessibilityLabel("dictation key")
+            .accessibilityLabel("Dictation key")
             .accessibilityHint(HotkeyBinding.gestureExplanation)
         }
         // the same press setup listens to. hold the key with this pane open
@@ -363,12 +363,12 @@ struct SettingsView: View {
     private var engineEditor: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                Text("speech model")
+                Text("Speech model")
                     .font(BrandUI.bodyFont.weight(.medium))
 
                 Spacer(minLength: 12)
 
-                Text("what turns your voice into words. on this mac, always.")
+                Text("What turns your voice into words. On this Mac, always.")
                     .font(.caption)
                     .foregroundStyle(BrandUI.textSecondary)
             }
@@ -385,13 +385,13 @@ struct SettingsView: View {
 
             // storage is one quiet line, not a button per row.
             HStack(spacing: 12) {
-                Text("one download serves dictation and meetings.")
+                Text("One download serves dictation and meetings.")
                     .font(.caption)
                     .foregroundStyle(BrandUI.textSecondary)
 
                 Spacer(minLength: 8)
 
-                Button("show in finder") {
+                Button("Show in Finder") {
                     NSWorkspace.shared.activateFileViewerSelecting(
                         [AppIdentity.sharedModelDirectory]
                     )
@@ -401,7 +401,7 @@ struct SettingsView: View {
                 .foregroundStyle(BrandUI.textSecondary)
 
                 if installedModels.contains(where: \.isDownloaded) {
-                    Menu("remove a download…") {
+                    Menu("Remove a Download…") {
                         ForEach(
                             installedModels.filter(\.isDownloaded)
                         ) { model in
@@ -442,7 +442,7 @@ struct SettingsView: View {
             // the pane used to open with an unlabelled grid, so the two
             // rules it already keeps — whole words, any capitalisation —
             // were things you found out by being confused.
-            Text("when muninn hears the word on the left, it writes the one on the right. whole words only, capitals don’t matter — this still applies with cleanup off.")
+            Text("When Muninn hears the word on the left, it writes the one on the right. Whole words only, capitals don’t matter — this still applies with cleanup off.")
                 .font(.system(size: 11))
                 .foregroundStyle(BrandUI.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -474,7 +474,7 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .frame(width: 240)
-                .accessibilityLabel("what history shows")
+                .accessibilityLabel("What history shows")
 
                 Spacer(minLength: 8)
 
@@ -485,7 +485,7 @@ struct SettingsView: View {
 
             // there is no menu bar to hang a Find item on, so ⌘F is a button
             // with nothing to look at.
-            Button("find in history") { searchFocused = true }
+            Button("Find in History") { searchFocused = true }
                 .keyboardShortcut("f", modifiers: .command)
                 .frame(width: 0, height: 0)
                 .opacity(0)
@@ -521,9 +521,9 @@ struct SettingsView: View {
         case .dictations:
             // "what you said" is dictation language on purpose — the other
             // pile holds other people's words.
-            searchField("search what you said", text: $browser.query)
+            searchField("Search what you said", text: $browser.query)
         case .meetings:
-            searchField("search the meetings", text: $meetings.query)
+            searchField("Search the meetings", text: $meetings.query)
         }
     }
 
@@ -545,7 +545,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
                 Toggle(
-                    "keep new dictations",
+                    "Keep new dictations",
                     isOn: $settings.keepDictations
                 )
                 .brandToggleStyle()
@@ -560,12 +560,12 @@ struct SettingsView: View {
                         .font(.caption)
                         .foregroundStyle(BrandUI.textSecondary)
                 } else {
-                    Button("show in finder") {
+                    Button("Show in Finder") {
                         showInFinder(browser.archiveURL)
                     }
                 }
 
-                Button("delete all") {
+                Button("Delete All") {
                     pendingArchiveWipe = true
                 }
                 // an archive the app could not read is not one it may erase.
@@ -602,7 +602,7 @@ struct SettingsView: View {
 
             Spacer(minLength: 8)
 
-            Button("show folder in finder") {
+            Button("Show Folder in Finder") {
                 showInFinder(
                     settings.meetingsFolder
                         .appendingPathComponent("meetings", isDirectory: true)
@@ -657,12 +657,12 @@ struct SettingsView: View {
     private var meetingModelEditor: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                Text("meeting model")
+                Text("Meeting model")
                     .font(BrandUI.bodyFont.weight(.medium))
 
                 Spacer(minLength: 12)
 
-                Text("what listens in meetings. on this mac, always.")
+                Text("What listens in meetings. On this Mac, always.")
                     .font(.caption)
                     .foregroundStyle(BrandUI.textSecondary)
             }
@@ -678,7 +678,7 @@ struct SettingsView: View {
     private var meetingsFolderRow: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("save meetings in")
+                Text("Save meetings in")
                     .font(BrandUI.bodyFont.weight(.medium))
 
                 Text(tildePath(settings.meetingsFolder))
@@ -692,7 +692,7 @@ struct SettingsView: View {
                 // syncs uploads other people's words, and nothing here can
                 // stop it. saying so beats letting it happen quietly.
                 if AppSettings.syncsToICloud(settings.meetingsFolder) {
-                    Text("this folder syncs to icloud — meetings will leave the mac.")
+                    Text("This folder syncs to iCloud — meetings will leave the Mac.")
                         .font(.caption)
                         .foregroundStyle(BrandUI.textSecondary)
                 }
@@ -700,9 +700,9 @@ struct SettingsView: View {
 
             Spacer(minLength: 8)
 
-            Button("change…", action: chooseMeetingsFolder)
+            Button("Change…", action: chooseMeetingsFolder)
 
-            Button("show in finder") {
+            Button("Show in Finder") {
                 showInFinder(settings.meetingsFolder)
             }
             .buttonStyle(.plain)
@@ -715,17 +715,17 @@ struct SettingsView: View {
     private var tasksFolderRow: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("your tasks are in")
+                Text("Your tasks are in")
                     .font(BrandUI.bodyFont.weight(.medium))
 
-                Text(settings.tasksFolder.map(tildePath) ?? "no folder picked")
+                Text(settings.tasksFolder.map(tildePath) ?? "No folder picked")
                     .font(BrandUI.machineFont(size: 12))
                     .foregroundStyle(BrandUI.textSecondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .textSelection(.enabled)
 
-                Text("each folder in it is a task. a meeting filed under one is saved in its context/meetings folder.")
+                Text("Each folder in it is a task. A meeting filed under one is saved in its context/meetings folder.")
                     .font(.caption)
                     .foregroundStyle(BrandUI.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -733,10 +733,10 @@ struct SettingsView: View {
 
             Spacer(minLength: 8)
 
-            Button("choose…", action: chooseTasksFolder)
+            Button("Choose…", action: chooseTasksFolder)
 
             if settings.tasksFolder != nil {
-                Button("clear") {
+                Button("Clear") {
                     settings.tasksFolder = nil
                 }
                 .buttonStyle(.plain)
@@ -752,7 +752,7 @@ struct SettingsView: View {
     private var meetingAudioRow: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("keep meeting audio")
+                Text("Keep meeting audio")
                     .font(BrandUI.bodyFont.weight(.medium))
 
                 Text(settings.keepMeetingAudio.caption)
@@ -763,7 +763,7 @@ struct SettingsView: View {
 
             Spacer(minLength: 8)
 
-            Picker("keep meeting audio", selection: $settings.keepMeetingAudio) {
+            Picker("Keep meeting audio", selection: $settings.keepMeetingAudio) {
                 ForEach(KeepMeetingAudio.allCases) { choice in
                     Text(choice.label).tag(choice)
                 }
@@ -778,10 +778,10 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("after a meeting is saved, run")
+                    Text("After a meeting is saved, run")
                         .font(BrandUI.bodyFont.weight(.medium))
 
-                    Text(settings.meetingHook.map(tildePath) ?? "nothing")
+                    Text(settings.meetingHook.map(tildePath) ?? "Nothing")
                         .font(BrandUI.machineFont(size: 12))
                         .foregroundStyle(BrandUI.textSecondary)
                         .lineLimit(1)
@@ -791,10 +791,10 @@ struct SettingsView: View {
 
                 Spacer(minLength: 8)
 
-                Button("choose…", action: chooseMeetingHook)
+                Button("Choose…", action: chooseMeetingHook)
 
                 if settings.meetingHook != nil {
-                    Button("clear") {
+                    Button("Clear") {
                         settings.meetingHook = nil
                         settings.meetingHookLastRunAt = nil
                         settings.meetingHookLastRunLabel = nil
@@ -810,7 +810,7 @@ struct SettingsView: View {
             if let ranAt = settings.meetingHookLastRunAt {
                 HStack(spacing: 6) {
                     Text(
-                        "last run: "
+                        "Last run: "
                             + ranAt.formatted(
                                 .relative(presentation: .named)
                             )
@@ -828,7 +828,7 @@ struct SettingsView: View {
                             .foregroundStyle(BrandUI.textSecondary)
                             .accessibilityHidden(true)
 
-                        Button("open log", action: openHooksLog)
+                        Button("Open Log", action: openHooksLog)
                             .buttonStyle(.plain)
                             .font(.caption)
                             .foregroundStyle(BrandUI.bone)
@@ -837,8 +837,8 @@ struct SettingsView: View {
             }
 
             Text(
-                "gets the transcript path as $1 and the same details as "
-                    + "json on stdin."
+                "Gets the transcript path as $1 and the same details as "
+                    + "JSON on stdin."
             )
             .font(.caption)
             .foregroundStyle(BrandUI.textSecondary)
@@ -854,8 +854,8 @@ struct SettingsView: View {
 
     private func chooseMeetingsFolder() {
         let panel = NSOpenPanel()
-        panel.title = "save meetings in"
-        panel.prompt = "choose"
+        panel.title = "Save Meetings In"
+        panel.prompt = "Choose"
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
@@ -870,8 +870,8 @@ struct SettingsView: View {
 
     private func chooseTasksFolder() {
         let panel = NSOpenPanel()
-        panel.title = "your tasks are in"
-        panel.prompt = "choose"
+        panel.title = "Your Tasks Are In"
+        panel.prompt = "Choose"
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
@@ -888,8 +888,8 @@ struct SettingsView: View {
     /// about someone else's toolchain.
     private func chooseMeetingHook() {
         let panel = NSOpenPanel()
-        panel.title = "after a meeting is saved, run"
-        panel.prompt = "choose"
+        panel.title = "After a Meeting Is Saved, Run"
+        panel.prompt = "Choose"
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
@@ -938,8 +938,8 @@ struct SettingsView: View {
     private var generalTab: some View {
         VStack(alignment: .leading, spacing: 13) {
             SettingsToggleRow(
-                "launch at login",
-                explanation: "starts Muninn when you sign in.",
+                "Launch at login",
+                explanation: "Starts Muninn when you sign in.",
                 isOn: Binding(
                     get: { loginItem.isEnabled },
                     set: { loginItem.setEnabled($0) }
@@ -963,16 +963,16 @@ struct SettingsView: View {
 
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("leaving?")
+                        Text("Leaving?")
                             .font(BrandUI.bodyFont.weight(.medium))
-                        Text("removes what's on this mac, piece by piece.")
+                        Text("Removes what's on this Mac, piece by piece.")
                             .font(BrandUI.bodyFont)
                             .foregroundStyle(BrandUI.textSecondary)
                     }
 
                     Spacer(minLength: 8)
 
-                    Button("remove Muninn…") {
+                    Button("Remove Muninn…") {
                         showsRemoval = true
                     }
                 }
@@ -988,21 +988,21 @@ struct SettingsView: View {
     /// has a face, and the copy button ships the full report underneath it.
     private var numbersDashboard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            BrandSectionHeader("the numbers")
+            BrandSectionHeader("The Numbers")
 
             HStack(alignment: .top, spacing: 36) {
                 statTile(
-                    "words typed",
+                    "Words typed",
                     settings.totalWordsDictated.formatted(
                         .number.grouping(.automatic)
                     )
                 )
                 statTile(
-                    "typical paste",
+                    "Typical paste",
                     milliseconds(timings?.keyUpToCompletion?.p50)
                 )
                 statTile(
-                    "worst 1-in-20",
+                    "Worst 1-in-20",
                     milliseconds(timings?.keyUpToCompletion?.p95)
                 )
             }
@@ -1015,7 +1015,7 @@ struct SettingsView: View {
                 Spacer(minLength: 8)
 
                 if Capabilities.current.canCopyTimings {
-                    Button("copy the full report") {
+                    Button("Copy the Full Report") {
                         coordinator.copyTimings()
                     }
                     .buttonStyle(.plain)
@@ -1041,13 +1041,13 @@ struct SettingsView: View {
 
     private var sampleLine: String {
         guard let timings, timings.sampleSize > 0 else {
-            return "no delivered pastes measured yet — dictate something."
+            return "No delivered pastes measured yet — dictate something."
         }
         if timings.sampleSize == 1 {
-            return "measured over 1 delivered paste on this mac."
+            return "Measured over 1 delivered paste on this Mac."
         }
         return """
-            measured over \(timings.sampleSize) delivered pastes on this mac.
+            Measured over \(timings.sampleSize) delivered pastes on this Mac.
             """
     }
 
@@ -1064,8 +1064,8 @@ struct SettingsView: View {
 
     private func removalTitle(_ version: SpeechModel) -> String {
         version == coordinator.activeDictationModel
-            ? "remove the model you dictate with?"
-            : "remove the \(version.shortName) download?"
+            ? "Remove the model you dictate with?"
+            : "Remove the \(version.shortName) download?"
     }
 
     /// what removing it costs, for whichever job uses it, and who else
@@ -1074,20 +1074,20 @@ struct SettingsView: View {
         var lines: [String] = []
         if version == coordinator.activeDictationModel {
             lines.append(
-                "dictation stops working until it downloads again. it "
+                "Dictation stops working until it downloads again. It "
                     + "downloads the next time you dictate, or when you "
                     + "pick it here."
             )
         }
         if version == settings.meetingModel {
-            lines.append("meetings need it too. it downloads again before the next one.")
+            lines.append("Meetings need it too. It downloads again before the next one.")
         }
         if lines.isEmpty {
-            lines.append("it downloads again if you pick it.")
+            lines.append("It downloads again if you pick it.")
         }
         if version.family == .parakeet {
             lines.append(
-                "other apps that use FluidAudio models, like Hex, share "
+                "Other apps that use FluidAudio models, like Hex, share "
                     + "this download and may fetch it again too."
             )
         }
@@ -1149,20 +1149,20 @@ private struct DictionaryEditor: View {
             }
 
             Table(store.entries, selection: $selection) {
-                TableColumn("wrong") { entry in
+                TableColumn("Wrong") { entry in
                     DictionaryCellEditor(
                         value: entry.wrong,
-                        prompt: "wrong"
+                        prompt: "Wrong"
                     ) {
                         store.updateWrong(id: entry.id, wrong: $0)
                     }
                 }
 
-                TableColumn("right") { entry in
+                TableColumn("Right") { entry in
                     HStack(spacing: 6) {
                         DictionaryCellEditor(
                             value: entry.right,
-                            prompt: "right"
+                            prompt: "Right"
                         ) {
                             store.updateRight(id: entry.id, right: $0)
                         }
@@ -1170,10 +1170,10 @@ private struct DictionaryEditor: View {
                         // says where it came from. an edit makes it plainly
                         // yours and the mark goes.
                         if entry.learned {
-                            Text("learned")
+                            Text("Learned")
                                 .font(.caption)
                                 .foregroundStyle(BrandUI.textSecondary)
-                                .help("muninn added this after you fixed the same word twice. remove it and it won’t come back.")
+                                .help("Muninn added this after you fixed the same word twice. Remove it and it won’t come back.")
                             // one click, and the same never-again as the
                             // menu's undo: the store remembers the pair.
                             Button {
@@ -1185,8 +1185,8 @@ private struct DictionaryEditor: View {
                             }
                             .buttonStyle(.plain)
                             .foregroundStyle(BrandUI.textSecondary)
-                            .help("remove it. muninn won’t learn it again.")
-                            .accessibilityLabel("undo learned: \(entry.right)")
+                            .help("Remove it. Muninn won’t learn it again.")
+                            .accessibilityLabel("Undo learned: \(entry.right)")
                         }
                     }
                 }
@@ -1199,7 +1199,7 @@ private struct DictionaryEditor: View {
                 if store.entries.isEmpty {
                     // an unreadable file is not an empty dictionary, and
                     // must never be invited to look like one.
-                    Text(store.lastFailure ?? "teach muninn a word.")
+                    Text(store.lastFailure ?? "Teach Muninn a word.")
                         .font(.caption)
                         .foregroundStyle(
                             store.lastFailure == nil
@@ -1222,8 +1222,8 @@ private struct DictionaryEditor: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(BrandUI.bone)
-                .help("add row")
-                .accessibilityLabel("add dictionary entry")
+                .help("Add row")
+                .accessibilityLabel("Add dictionary entry")
 
                 Button {
                     for id in selection {
@@ -1236,15 +1236,15 @@ private struct DictionaryEditor: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(BrandUI.textSecondary)
                 .disabled(selection.isEmpty)
-                .accessibilityLabel("remove selected dictionary entries")
-                .help("delete selected row")
+                .accessibilityLabel("Remove selected dictionary entries")
+                .help("Delete selected row")
 
                 Spacer()
 
-                Button("import", action: importDictionary)
+                Button("Import", action: importDictionary)
                     .buttonStyle(.plain)
                     .foregroundStyle(BrandUI.textSecondary)
-                Button("export", action: exportDictionary)
+                Button("Export", action: exportDictionary)
                     .buttonStyle(.plain)
                     .foregroundStyle(BrandUI.textSecondary)
             }
@@ -1266,7 +1266,7 @@ private struct DictionaryEditor: View {
             }
         }
         .alert(
-            "add these to your dictionary, or replace it?",
+            "Add these to your dictionary, or replace it?",
             isPresented: Binding(
                 get: { pendingImport != nil },
                 set: { presented in
@@ -1278,17 +1278,17 @@ private struct DictionaryEditor: View {
             presenting: pendingImport
         ) { pending in
             // ⏎ adds. the safe answer is the one your hands already have.
-            Button("add to mine") { addImport(pending) }
+            Button("Add to Mine") { addImport(pending) }
                 .keyboardShortcut(.defaultAction)
-            Button("replace", role: .destructive) {
+            Button("Replace", role: .destructive) {
                 replaceWithImport(pending)
             }
-            Button("cancel", role: .cancel) {}
+            Button("Cancel", role: .cancel) {}
         } message: { pending in
             Text(
                 """
-                the file has \(words(pending.entries.count)). you’ve taught \
-                muninn \(words(pending.existingCount)).
+                The file has \(words(pending.entries.count)). You’ve taught \
+                Muninn \(words(pending.existingCount)).
                 """
             )
         }
@@ -1301,9 +1301,9 @@ private struct DictionaryEditor: View {
     /// (right) from "kunur" (wrong), and nothing here is added for you.
     private var suggestionSection: some View {
         VStack(alignment: .leading, spacing: 6) {
-            BrandSectionHeader("did it get these right?")
+            BrandSectionHeader("Did It Get These Right?")
 
-            Text("words you said more than once that muninn doesn’t know. teach it the ones it got wrong.")
+            Text("Words you said more than once that Muninn doesn’t know. Teach it the ones it got wrong.")
                 .font(.caption)
                 .foregroundStyle(BrandUI.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1319,7 +1319,7 @@ private struct DictionaryEditor: View {
         _ candidate: RecurringMishearings.Candidate
     ) -> some View {
         HStack(spacing: 8) {
-            Text("heard “\(candidate.heard)”")
+            Text("Heard “\(candidate.heard)”")
                 .font(BrandUI.machineFont(size: 12))
                 .foregroundStyle(BrandUI.bonePale)
 
@@ -1328,7 +1328,7 @@ private struct DictionaryEditor: View {
                 .foregroundStyle(BrandUI.textSecondary)
 
             TextField(
-                "what you meant",
+                "What you meant",
                 text: Binding(
                     get: { draft(for: candidate) },
                     set: { drafts[candidate.heard] = $0 }
@@ -1338,7 +1338,7 @@ private struct DictionaryEditor: View {
             .frame(width: 150)
             .onSubmit { teach(candidate) }
 
-            Button("save") { teach(candidate) }
+            Button("Save") { teach(candidate) }
                 .buttonStyle(.plain)
                 .foregroundStyle(BrandUI.bone)
                 .disabled(
@@ -1347,7 +1347,7 @@ private struct DictionaryEditor: View {
                         .isEmpty
                 )
 
-            Button("not a mistake") { dismiss(candidate) }
+            Button("Not a Mistake") { dismiss(candidate) }
                 .buttonStyle(.plain)
                 .foregroundStyle(BrandUI.textSecondary)
 
@@ -1392,8 +1392,8 @@ private struct DictionaryEditor: View {
 
     private func importDictionary() {
         let panel = NSOpenPanel()
-        panel.title = "import dictionary"
-        panel.prompt = "import"
+        panel.title = "Import Dictionary"
+        panel.prompt = "Import"
         panel.allowedContentTypes = [.json]
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
@@ -1410,7 +1410,7 @@ private struct DictionaryEditor: View {
             // the store publishes the specific reason itself; this is only
             // the fallback for a failure it somehow didn’t record.
             message = store.lastFailure == nil
-                ? "couldn’t import dictionary"
+                ? "Couldn’t import dictionary"
                 : nil
             return
         }
@@ -1421,7 +1421,7 @@ private struct DictionaryEditor: View {
                 return
             }
             selection.removeAll()
-            message = "added \(words(imported.count))."
+            message = "Added \(words(imported.count))."
             return
         }
 
@@ -1438,7 +1438,7 @@ private struct DictionaryEditor: View {
             return
         }
         selection.removeAll()
-        message = "added \(words(result.added))."
+        message = "Added \(words(result.added))."
     }
 
     private func replaceWithImport(_ pending: PendingImport) {
@@ -1447,7 +1447,7 @@ private struct DictionaryEditor: View {
             return
         }
         selection.removeAll()
-        message = "replaced \(words(lost)) with \(pending.entries.count)."
+        message = "Replaced \(words(lost)) with \(pending.entries.count)."
     }
 
     /// "added 1 word.", not "added 1 words." — the deadpan voice stops being
@@ -1458,8 +1458,8 @@ private struct DictionaryEditor: View {
 
     private func exportDictionary() {
         let panel = NSSavePanel()
-        panel.title = "export dictionary"
-        panel.prompt = "export"
+        panel.title = "Export Dictionary"
+        panel.prompt = "Export"
         panel.allowedContentTypes = [.json]
         panel.nameFieldStringValue = "dictionary.json"
 
@@ -1470,7 +1470,7 @@ private struct DictionaryEditor: View {
 
         guard store.exportJSON(to: destinationURL) else {
             message = store.lastFailure == nil
-                ? "couldn’t export dictionary"
+                ? "Couldn’t export dictionary"
                 : nil
             return
         }

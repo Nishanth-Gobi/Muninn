@@ -51,7 +51,7 @@ struct HotkeyBinding: Codable, Hashable, Identifiable, Sendable {
     /// adopts it later cannot say it two ways. the words are the hud's own
     /// — the pill says "locked — tap to end", so this says locks and end.
     static let gestureExplanation =
-        "hold it and talk. double-tap locks it on hands-free, tap once to end. esc cancels."
+        "Hold it and talk. Double-tap locks it on hands-free, tap once to end. Esc cancels."
 }
 
 extension UserDefaults {

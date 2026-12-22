@@ -112,14 +112,14 @@ final class RemovalViewModelTests: XCTestCase {
         let failed = model.removeSelected()
 
         XCTAssertTrue(failed.isEmpty)
-        XCTAssertEqual(model.outcome, "removed. quitting.")
+        XCTAssertEqual(model.outcome, "Removed. Quitting.")
         XCTAssertFalse(model.hasAnythingToRemove)
     }
 
     func testAnAbsentItemReportsThatRatherThanZeroBytes() {
         let entry = model().entries.first { $0.item == .dictations }!
 
-        XCTAssertEqual(model().sizeText(for: entry), "nothing kept")
+        XCTAssertEqual(model().sizeText(for: entry), "Nothing kept")
     }
 
     /// ADR 0035: a removal that did not happen says so, and says why. the
@@ -136,7 +136,7 @@ final class RemovalViewModelTests: XCTestCase {
 
         XCTAssertEqual(failed, [.permissions])
         XCTAssertEqual(
-            model.outcome?.hasPrefix("couldn\u{2019}t remove:"), true,
+            model.outcome?.hasPrefix("Couldn\u{2019}t remove:"), true,
             model.outcome ?? "no outcome at all"
         )
         XCTAssertEqual(

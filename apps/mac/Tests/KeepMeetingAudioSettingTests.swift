@@ -46,7 +46,7 @@ final class KeepMeetingAudioSettingTests: XCTestCase {
     func testTheChoicesAreSaidPlainly() {
         XCTAssertEqual(
             KeepMeetingAudio.allCases.map(\.label),
-            ["delete at once", "one day", "seven days"])
+            ["Delete at Once", "One Day", "Seven Days"])
     }
 
     /// the row's caption says what the choice does: `delete at once` keeps
@@ -55,11 +55,11 @@ final class KeepMeetingAudioSettingTests: XCTestCase {
     func testTheCaptionFitsTheChoice() {
         XCTAssertEqual(
             KeepMeetingAudio.deleteAtOnce.caption,
-            "deleted the moment the transcript is written. a transcript that comes out thin keeps its audio on this mac, never in the transcripts folder, until you delete it.")
+            "Deleted the moment the transcript is written. A transcript that comes out thin keeps its audio on this Mac, never in the transcripts folder, until you delete it.")
         for kept in [KeepMeetingAudio.oneDay, .sevenDays] {
             XCTAssertEqual(
                 kept.caption,
-                "it stays on this mac, never in the transcripts folder, and is deleted by itself after that. a transcript that comes out thin keeps its audio until you delete it.")
+                "It stays on this Mac, never in the transcripts folder, and is deleted by itself after that. A transcript that comes out thin keeps its audio until you delete it.")
         }
     }
 }

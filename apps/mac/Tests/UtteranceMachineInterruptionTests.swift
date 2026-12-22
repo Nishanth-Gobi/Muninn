@@ -335,7 +335,7 @@ final class UtteranceMachineInterruptionTests: XCTestCase {
 
         XCTAssertEqual(outcomes, [.recordingLost])
         XCTAssertTrue(events.contains(.microphoneDropped))
-        XCTAssertEqual(pills, [Pill("recording was lost", 1.6)])
+        XCTAssertEqual(pills, [Pill("Recording was lost", 1.6)])
         XCTAssertEqual(m.state, .idle)
     }
 
@@ -353,7 +353,7 @@ final class UtteranceMachineInterruptionTests: XCTestCase {
         XCTAssertEqual(outcomes, [.recordingLost])
         XCTAssertEqual(pills, [])
         m.systemResumed()
-        XCTAssertEqual(pills, [Pill("recording was lost", 1.6)])
+        XCTAssertEqual(pills, [Pill("Recording was lost", 1.6)])
     }
 
     /// keys only reach the app from a session someone is sitting at. a
@@ -373,13 +373,13 @@ final class UtteranceMachineInterruptionTests: XCTestCase {
         await pass(.seconds(1))
         m.keyUp()
         await settle { self.pills.count == 2 }
-        XCTAssertEqual(pills.last, Pill("heard nothing", 2.4))
+        XCTAssertEqual(pills.last, Pill("Heard nothing", 2.4))
     }
 
     // MARK: - helpers
 
     private static let copiedBeforeTheLock = Pill(
-        "copied — what you said before the lock · ⌘V to paste",
+        "Copied — what you said before the lock · ⌘V to paste",
         4
     )
 

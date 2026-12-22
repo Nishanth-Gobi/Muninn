@@ -91,7 +91,7 @@ final class UtteranceMachineTimeoutTests: XCTestCase {
 
         await pass(.milliseconds(100))
         await settle { !self.pills.isEmpty }
-        XCTAssertEqual(pills, [Pill("couldn't transcribe — tap to try again", 4)])
+        XCTAssertEqual(pills, [Pill("Couldn't transcribe — tap to try again", 4)])
         XCTAssertEqual(m.state, .idle)
         XCTAssertEqual(states.last, .init(.idle, fast: true))
         XCTAssertEqual(retryOffers, [true])
@@ -120,7 +120,7 @@ final class UtteranceMachineTimeoutTests: XCTestCase {
         await settle { !self.pills.isEmpty }
         await pass(TranscriptionDeadline.floor)
 
-        XCTAssertEqual(pills, [Pill("couldn't transcribe — tap to try again", 4)])
+        XCTAssertEqual(pills, [Pill("Couldn't transcribe — tap to try again", 4)])
         XCTAssertEqual(presses.map(\.timedOut), [false])
         XCTAssertEqual(engineEvents, [])
     }
@@ -152,7 +152,7 @@ final class UtteranceMachineTimeoutTests: XCTestCase {
         XCTAssertEqual(m.state, .transcribing)
         await pass(.milliseconds(100))
         await settle { !self.pills.isEmpty }
-        XCTAssertEqual(pills, [Pill("couldn't transcribe — tap to try again", 4)])
+        XCTAssertEqual(pills, [Pill("Couldn't transcribe — tap to try again", 4)])
         XCTAssertEqual(outcomes, [.couldNotTranscribe])
     }
 
@@ -215,7 +215,7 @@ final class UtteranceMachineTimeoutTests: XCTestCase {
         await pass(.milliseconds(100))
         await settle { self.pills.count == 2 }
 
-        XCTAssertEqual(pills.last, Pill("speech model isn't responding — restarting it", 4))
+        XCTAssertEqual(pills.last, Pill("Speech model isn't responding — restarting it", 4))
         XCTAssertEqual(states.last, .init(.idle, fast: true))
         XCTAssertEqual(engineEvents, [.engineSuspect, .engineUnresponsive])
         XCTAssertEqual(outcomes, [.couldNotTranscribe, .couldNotTranscribe])
@@ -235,7 +235,7 @@ final class UtteranceMachineTimeoutTests: XCTestCase {
         await timeOut(m)
 
         XCTAssertEqual(mic.starts, 2)
-        XCTAssertEqual(pills.last, Pill("speech model isn't responding — restarting it", 4))
+        XCTAssertEqual(pills.last, Pill("Speech model isn't responding — restarting it", 4))
         XCTAssertEqual(engineEvents, [.engineSuspect, .engineUnresponsive])
     }
 
@@ -257,7 +257,7 @@ final class UtteranceMachineTimeoutTests: XCTestCase {
         await timeOut(m)
 
         XCTAssertEqual(engineEvents, [.engineSuspect, .engineSuspect])
-        XCTAssertEqual(pills.last, Pill("couldn't transcribe — tap to try again", 4))
+        XCTAssertEqual(pills.last, Pill("Couldn't transcribe — tap to try again", 4))
     }
 
     /// once a restart is asked for, the engine after it starts with a
@@ -335,7 +335,7 @@ final class UtteranceMachineTimeoutTests: XCTestCase {
 
         await pass(.milliseconds(100))
         await settle { !self.pills.isEmpty }
-        XCTAssertEqual(pills, [Pill("couldn't transcribe — tap to try again", 4)])
+        XCTAssertEqual(pills, [Pill("Couldn't transcribe — tap to try again", 4)])
         XCTAssertEqual(outcomes, [.couldNotTranscribe])
     }
 
@@ -375,7 +375,7 @@ final class UtteranceMachineTimeoutTests: XCTestCase {
         XCTAssertEqual(made.count, 2)
         XCTAssertTrue(made[0].discarded)
         XCTAssertEqual(made.map(\.starts), [1, 1])
-        XCTAssertEqual(pills, [Pill("recording was lost", 1.6)])
+        XCTAssertEqual(pills, [Pill("Recording was lost", 1.6)])
         XCTAssertEqual(inserter.inserted, ["Second try."])
         XCTAssertEqual(outcomes, [.recordingLost, .delivered])
     }
@@ -396,7 +396,7 @@ final class UtteranceMachineTimeoutTests: XCTestCase {
 
         XCTAssertEqual(made.count, 2)
         XCTAssertTrue(made[0].discarded)
-        XCTAssertEqual(pills, [Pill("recording was lost", 1.6)])
+        XCTAssertEqual(pills, [Pill("Recording was lost", 1.6)])
         XCTAssertEqual(outcomes, [.recordingLost, .delivered])
     }
 
@@ -416,7 +416,7 @@ final class UtteranceMachineTimeoutTests: XCTestCase {
 
         XCTAssertEqual(made.count, 2)
         XCTAssertTrue(made[0].discarded)
-        XCTAssertEqual(pills, [Pill("couldn't start recording", 1.6)])
+        XCTAssertEqual(pills, [Pill("Couldn't start recording", 1.6)])
         XCTAssertEqual(outcomes, [.couldNotStartRecording, .delivered])
     }
 

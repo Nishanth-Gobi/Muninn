@@ -12,20 +12,20 @@ enum PipelineStage: String, CaseIterable, Identifiable, Sendable {
     var title: String {
         switch self {
         case .transcription:
-            "speech model"
+            "Speech Model"
         case .deterministic:
-            "cleanup"
+            "Cleanup"
         }
     }
 
     var summary: String {
         switch self {
         case .transcription:
-            "parakeet turns what you said into words. on-device."
+            "Parakeet turns what you said into words. On-device."
         case .deterministic:
             """
-            eight rules: your dictionary, punctuation you spoke, emails, \
-            numbers. it never rewrites your words.
+            Eight rules: your dictionary, punctuation you spoke, emails, \
+            numbers. It never rewrites your words.
             """
         }
     }
@@ -90,7 +90,7 @@ enum PipelineSample {
     /// the markers, read out of the transform itself: the line settings
     /// prints can only ever name the phrases the cleaner listens for.
     static let spokenMarkerLine =
-        "say them and they appear: "
+        "Say them and they appear: "
             + SpokenPunctuation.spokenMarkers.joined(separator: " · ")
             + "."
 }

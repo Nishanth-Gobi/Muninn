@@ -12,16 +12,16 @@ struct RemovalView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("remove what's on this mac")
+            Text("Remove What's on This Mac")
                 .font(BrandUI.titleFont)
                 .foregroundStyle(BrandUI.textPrimary)
 
             if viewModel.hasAnythingToRemove {
-                Text("everything is ticked. untick anything you want to keep.")
+                Text("Everything is ticked. Untick anything you want to keep.")
                     .font(BrandUI.bodyFont)
                     .foregroundStyle(BrandUI.textSecondary)
             } else {
-                Text("there's nothing left to remove.")
+                Text("There's nothing left to remove.")
                     .font(BrandUI.bodyFont)
                     .foregroundStyle(BrandUI.textSecondary)
             }
@@ -41,7 +41,7 @@ struct RemovalView: View {
             Divider().overlay(BrandUI.hairline)
 
             Toggle(
-                "also move Muninn to the trash",
+                "Also move Muninn to the Trash",
                 isOn: $viewModel.alsoTrashTheApp
             )
             .font(BrandUI.bodyFont)
@@ -52,7 +52,7 @@ struct RemovalView: View {
                 Text("macOS keeps the microphone and accessibility permissions.")
                     .font(.caption)
                     .foregroundStyle(BrandUI.textSecondary)
-                Button("open privacy & security…") {
+                Button("Open Privacy & Security…") {
                     NSWorkspace.shared.open(
                         URL(
                             string: "x-apple.systempreferences:"
@@ -68,7 +68,7 @@ struct RemovalView: View {
                 Text(outcome)
                     .font(BrandUI.bodyFont)
                     .foregroundStyle(
-                        outcome.hasPrefix("couldn")
+                        outcome.hasPrefix("Couldn")
                             ? BrandUI.attention
                             : BrandUI.bone
                     )
@@ -93,7 +93,7 @@ struct RemovalView: View {
             HStack {
                 Text(
                     viewModel.selectedBytes > 0
-                        ? "frees \(viewModel.selectedSizeText)"
+                        ? "Frees \(viewModel.selectedSizeText)"
                         : " "
                 )
                 .font(.caption)
@@ -101,11 +101,11 @@ struct RemovalView: View {
 
                 Spacer()
 
-                Button("cancel") { dismiss() }
+                Button("Cancel") { dismiss() }
                     .keyboardShortcut(.cancelAction)
                     .disabled(isWorking)
 
-                Button("remove") { remove() }
+                Button("Remove") { remove() }
                     .buttonStyle(.glassProminent)
                     .disabled(viewModel.selection.isEmpty || isWorking)
             }

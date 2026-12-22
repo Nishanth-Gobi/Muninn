@@ -31,25 +31,25 @@ enum MeetingQuestion: Equatable, Sendable {
 
     var text: String {
         switch self {
-        case let .record(app): "call in \(app) — record it?"
-        case .stopAfterCall: "call ended — stop recording?"
-        case .stillRecording: "still recording?"
+        case let .record(app): "Call in \(MeetingApps.displayName(app)) — record it?"
+        case .stopAfterCall: "Call ended — stop recording?"
+        case .stillRecording: "Still recording?"
         }
     }
 
     /// The menu item's own word, so the button and the menu are one action.
     var button: String {
         switch self {
-        case .record: "record"
-        case .stopAfterCall, .stillRecording: "stop"
+        case .record: "Record"
+        case .stopAfterCall, .stillRecording: "Stop"
         }
     }
 
     /// What VoiceOver calls the button: the whole action, not one word.
     var buttonLabel: String {
         switch self {
-        case let .record(app): "record the call in \(app)"
-        case .stopAfterCall, .stillRecording: "stop recording"
+        case let .record(app): "Record the call in \(MeetingApps.displayName(app))"
+        case .stopAfterCall, .stillRecording: "Stop recording"
         }
     }
 

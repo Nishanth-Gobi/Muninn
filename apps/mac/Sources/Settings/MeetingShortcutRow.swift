@@ -17,8 +17,8 @@ struct MeetingShortcutRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top, spacing: 16) {
                 SettingsRowLabel(
-                    "meeting shortcut",
-                    explanation: "starts a meeting, and stops the one that records. needs ⌃ or ⌘."
+                    "Meeting shortcut",
+                    explanation: "Starts a meeting, and stops the one that records. Needs ⌃ or ⌘."
                 )
 
                 Spacer(minLength: 8)
@@ -27,12 +27,12 @@ struct MeetingShortcutRow: View {
                     KeyChip(chipText, isActive: isListening)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("meeting shortcut")
+                .accessibilityLabel("Meeting shortcut")
                 .accessibilityValue(chipText)
-                .accessibilityHint("press to choose a new one")
+                .accessibilityHint("Press to choose a new one")
 
                 if settings.meetingShortcut != nil {
-                    Button("clear", action: clear)
+                    Button("Clear", action: clear)
                         .buttonStyle(.plain)
                         .font(.caption)
                         .foregroundStyle(BrandUI.textSecondary)
@@ -58,9 +58,9 @@ struct MeetingShortcutRow: View {
 
     private var chipText: String {
         if isListening {
-            return "press a shortcut…"
+            return "Press a shortcut…"
         }
-        return settings.meetingShortcut?.displayName ?? "not set"
+        return settings.meetingShortcut?.displayName ?? "Not set"
     }
 
     /// a refusal, or the system not giving what was chosen: the row says it

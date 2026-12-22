@@ -173,7 +173,7 @@ final class UtteranceMachineTests: XCTestCase {
         await hold(m, for: .seconds(1))
         await settle { !self.pills.isEmpty }
 
-        XCTAssertEqual(pills, [Pill("copied — secure field · ⌘V to paste", 4)])
+        XCTAssertEqual(pills, [Pill("Copied — secure field · ⌘V to paste", 4)])
         XCTAssertEqual(completions, [.leftOnPasteboardSecure])
         XCTAssertEqual(outcomes, [.leftOnPasteboard(.secureField)])
         XCTAssertEqual(archived, [])
@@ -192,7 +192,7 @@ final class UtteranceMachineTests: XCTestCase {
         await hold(m, for: .seconds(1))
         await settle { !self.pills.isEmpty }
 
-        XCTAssertEqual(pills, [Pill("copied — focus changed · ⌘V to paste", 4)])
+        XCTAssertEqual(pills, [Pill("Copied — focus changed · ⌘V to paste", 4)])
         XCTAssertEqual(completions, [.leftOnPasteboard])
         XCTAssertEqual(outcomes, [.leftOnPasteboard(.focusChanged)])
         XCTAssertEqual(archived, [.init(heard: "ship it", inserted: "Ship it.")])
@@ -210,7 +210,7 @@ final class UtteranceMachineTests: XCTestCase {
         await hold(m, for: .seconds(1))
         await settle { !self.pills.isEmpty }
 
-        XCTAssertEqual(pills, [Pill("the clipboard is busy — nothing was copied", 4)])
+        XCTAssertEqual(pills, [Pill("The clipboard is busy — nothing was copied", 4)])
         XCTAssertFalse(events.contains(.dictated("Ship it.")))
         XCTAssertEqual(outcomes, [.leftOnPasteboard(.pasteboardUnavailable)])
     }
@@ -226,7 +226,7 @@ final class UtteranceMachineTests: XCTestCase {
         await hold(m, for: .seconds(1))
         await settle { !self.pills.isEmpty }
 
-        XCTAssertEqual(pills, [Pill("heard nothing", 2.4)])
+        XCTAssertEqual(pills, [Pill("Heard nothing", 2.4)])
         XCTAssertEqual(states.last, .init(.idle, fast: true))
         XCTAssertEqual(inserter.inserted, [])
         XCTAssertEqual(completions, [])
@@ -381,7 +381,7 @@ final class UtteranceMachineTests: XCTestCase {
         await hold(m, for: .seconds(1))
         await settle { !self.pills.isEmpty }
 
-        XCTAssertEqual(pills, [Pill("couldn't transcribe — tap to try again", 4)])
+        XCTAssertEqual(pills, [Pill("Couldn't transcribe — tap to try again", 4)])
         XCTAssertEqual(states.last, .init(.idle, fast: true))
         XCTAssertEqual(retryOffers, [true])
         XCTAssertEqual(completions, [])
@@ -525,7 +525,7 @@ final class UtteranceMachineTests: XCTestCase {
         m.keyDown()
         await settle { !self.pills.isEmpty }
 
-        XCTAssertEqual(pills, [Pill("still finishing the last one", 1.4)])
+        XCTAssertEqual(pills, [Pill("Still finishing the last one", 1.4)])
         XCTAssertEqual(m.state, .transcribing)
         XCTAssertEqual(mic.starts, 1)
         XCTAssertEqual(outcomes, [.refused(.stillFinishing)])
@@ -637,7 +637,7 @@ final class UtteranceMachineTests: XCTestCase {
         XCTAssertEqual(m.state, .recording)
         XCTAssertEqual(lockFlags, [true])
         await settle { !self.pills.isEmpty }
-        XCTAssertEqual(pills, [Pill("locked — tap to end", 1.6)])
+        XCTAssertEqual(pills, [Pill("Locked — tap to end", 1.6)])
 
         await pass(.seconds(10))
         m.keyUp()
@@ -684,7 +684,7 @@ final class UtteranceMachineTests: XCTestCase {
         m.capApproaching()
         await settle { !self.pills.isEmpty }
 
-        XCTAssertEqual(pills, [Pill("thirty seconds left", 2)])
+        XCTAssertEqual(pills, [Pill("Thirty seconds left", 2)])
         XCTAssertEqual(m.state, .recording)
     }
 
@@ -705,7 +705,7 @@ final class UtteranceMachineTests: XCTestCase {
         XCTAssertEqual(completions, [.delivered])
         XCTAssertEqual(
             pills.last,
-            Pill("five minutes — that's the cap. pasted what i had.", 2.4)
+            Pill("Five minutes — that's the cap. Pasted what I had.", 2.4)
         )
         XCTAssertEqual(m.state, .idle)
         XCTAssertEqual(states.last, .init(.idle, fast: false))
@@ -844,7 +844,7 @@ final class UtteranceMachineTests: XCTestCase {
 
         await pass(.milliseconds(100))
         await settle { !self.pills.isEmpty }
-        XCTAssertEqual(pills, [Pill("microphone isn't responding", 2)])
+        XCTAssertEqual(pills, [Pill("Microphone isn't responding", 2)])
         XCTAssertTrue(events.contains(.microphoneDropped))
         XCTAssertEqual(m.state, .idle)
         XCTAssertEqual(states.last, .init(.idle, fast: true))
@@ -906,7 +906,7 @@ final class UtteranceMachineTests: XCTestCase {
         await pass(.milliseconds(1_500))
         await settle { !self.pills.isEmpty }
 
-        XCTAssertEqual(pills, [Pill("recording was lost", 1.6)])
+        XCTAssertEqual(pills, [Pill("Recording was lost", 1.6)])
         XCTAssertTrue(events.contains(.microphoneDropped))
         XCTAssertEqual(m.state, .idle)
         XCTAssertEqual(states.last, .init(.idle, fast: true))
@@ -929,7 +929,7 @@ final class UtteranceMachineTests: XCTestCase {
         m.keyDown()
         await settle { !self.pills.isEmpty }
 
-        XCTAssertEqual(pills, [Pill("still finishing the last one", 1.4)])
+        XCTAssertEqual(pills, [Pill("Still finishing the last one", 1.4)])
         XCTAssertEqual(outcomes, [.refused(.stillFinishing)])
         XCTAssertEqual(mic.starts, 1)
 
@@ -1016,7 +1016,7 @@ final class UtteranceMachineTests: XCTestCase {
         XCTAssertEqual(engine.heard, [mic.samples])
         XCTAssertEqual(
             pills.last,
-            Pill("the mic changed — pasted what i had.", 2.4)
+            Pill("The mic changed — pasted what I had.", 2.4)
         )
         XCTAssertEqual(m.state, .idle)
         XCTAssertEqual(outcomes, [.delivered])
@@ -1041,7 +1041,7 @@ final class UtteranceMachineTests: XCTestCase {
         m.captureInterrupted(.deviceChanged)
         await settle { !self.pills.isEmpty }
 
-        XCTAssertEqual(pills, [Pill("heard nothing", 2.4)])
+        XCTAssertEqual(pills, [Pill("Heard nothing", 2.4)])
         XCTAssertEqual(states.last, .init(.idle, fast: true))
         XCTAssertEqual(engine.heard, [])
         XCTAssertFalse(events.contains(.retryOffered(true)))
@@ -1063,7 +1063,7 @@ final class UtteranceMachineTests: XCTestCase {
         await settle { !self.pills.isEmpty }
 
         XCTAssertEqual(mic.stops, 1)
-        XCTAssertEqual(pills, [Pill("heard nothing", 2.4)])
+        XCTAssertEqual(pills, [Pill("Heard nothing", 2.4)])
         XCTAssertEqual(outcomes, [.heardNothing])
     }
 
@@ -1132,7 +1132,7 @@ final class UtteranceMachineTests: XCTestCase {
         m.keyDown()
         await settle { !self.pills.isEmpty }
 
-        XCTAssertEqual(pills, [Pill("couldn't start recording", 1.6)])
+        XCTAssertEqual(pills, [Pill("Couldn't start recording", 1.6)])
         XCTAssertTrue(events.contains(.microphoneDropped))
         XCTAssertEqual(mic.cancels, 1)
         XCTAssertEqual(m.state, .idle)
@@ -1152,7 +1152,7 @@ final class UtteranceMachineTests: XCTestCase {
         m.keyDown()
         await settle { !self.pills.isEmpty }
 
-        XCTAssertEqual(pills, [Pill("no microphone available", 1.6)])
+        XCTAssertEqual(pills, [Pill("No microphone available", 1.6)])
         XCTAssertTrue(events.contains(.microphoneDropped))
         XCTAssertEqual(m.state, .idle)
         XCTAssertEqual(outcomes, [.refused(.noMicrophone)])
@@ -1167,7 +1167,7 @@ final class UtteranceMachineTests: XCTestCase {
         await hold(m, for: .seconds(1))
         await settle { !self.pills.isEmpty }
 
-        XCTAssertEqual(pills, [Pill("recording was lost", 1.6)])
+        XCTAssertEqual(pills, [Pill("Recording was lost", 1.6)])
         // a mic that would not stop is not trusted with the next take.
         XCTAssertTrue(events.contains(.microphoneDropped))
         XCTAssertEqual(states.last, .init(.idle, fast: true))

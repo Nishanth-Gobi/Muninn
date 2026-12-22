@@ -18,9 +18,9 @@ enum KeepMeetingAudio: String, CaseIterable, Identifiable, Sendable {
     /// The words the settings row offers.
     var label: String {
         switch self {
-        case .deleteAtOnce: "delete at once"
-        case .oneDay: "one day"
-        case .sevenDays: "seven days"
+        case .deleteAtOnce: "Delete at Once"
+        case .oneDay: "One Day"
+        case .sevenDays: "Seven Days"
         }
     }
 
@@ -29,9 +29,9 @@ enum KeepMeetingAudio: String, CaseIterable, Identifiable, Sendable {
     var caption: String {
         switch self {
         case .deleteAtOnce:
-            "deleted the moment the transcript is written. a transcript that comes out thin keeps its audio on this mac, never in the transcripts folder, until you delete it."
+            "Deleted the moment the transcript is written. A transcript that comes out thin keeps its audio on this Mac, never in the transcripts folder, until you delete it."
         case .oneDay, .sevenDays:
-            "it stays on this mac, never in the transcripts folder, and is deleted by itself after that. a transcript that comes out thin keeps its audio until you delete it."
+            "It stays on this Mac, never in the transcripts folder, and is deleted by itself after that. A transcript that comes out thin keeps its audio until you delete it."
         }
     }
 

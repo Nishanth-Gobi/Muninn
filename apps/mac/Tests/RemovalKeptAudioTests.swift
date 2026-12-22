@@ -41,7 +41,7 @@ final class RemovalKeptAudioTests: XCTestCase {
         let entry = try XCTUnwrap(remover().plan().entries.first { $0.item == .meetingLeftovers })
         XCTAssertTrue(entry.exists)
         XCTAssertGreaterThan(entry.bytes, 4_000)
-        XCTAssertEqual(entry.item.title, "meeting audio and the hook log")
+        XCTAssertEqual(entry.item.title, "Meeting audio and the hook log")
 
         XCTAssertEqual(remover().remove([.meetingLeftovers]), [])
         XCTAssertFalse(FileManager.default.fileExists(atPath: kept.path))

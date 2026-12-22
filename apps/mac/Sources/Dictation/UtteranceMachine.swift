@@ -286,7 +286,7 @@ final class UtteranceMachine {
         // way to the page, and the key says why it is deaf.
         if state == .recording {
             if micTurn?.isEnding == true {
-                flashNotice("still finishing the last one", duration: 1.4)
+                flashNotice("Still finishing the last one", duration: 1.4)
                 refuse(.stillFinishing)
             }
             return
@@ -317,7 +317,7 @@ final class UtteranceMachine {
                 // the sentence is still on its way to the page. discarding
                 // it silently left no text, no pill and no history row —
                 // spec §4's forbidden shape, wearing nothing at all.
-                flashNotice("still finishing the last one", duration: 1.4)
+                flashNotice("Still finishing the last one", duration: 1.4)
                 refuse(.stillFinishing)
                 return
             case .dropAndRestart:
@@ -524,9 +524,9 @@ final class UtteranceMachine {
     private static func noSound(from mic: MicDescription?) -> String {
         guard let name = mic?.name.trimmingCharacters(in: .whitespaces),
               !name.isEmpty else {
-            return "no sound from the microphone"
+            return "No sound from the microphone"
         }
-        return "no sound from \(name)"
+        return "No sound from \(name)"
     }
 
     /// the mic's first audio: it is hearing you. the key only said you
@@ -614,7 +614,7 @@ final class UtteranceMachine {
         // not cancelled: a mic that never answered is asked nothing more.
         self.micTurn = nil
         endPressEarly(.micNotResponding, droppingMicrophone: true)
-        flashNotice("microphone isn't responding", duration: 2)
+        flashNotice("Microphone isn't responding", duration: 2)
     }
 
     /// a press thrown away while its mic was opening, and that mic then
@@ -653,11 +653,11 @@ final class UtteranceMachine {
             // no mic at all is not one that refused. the next press looks
             // again: the headset may be back on by then.
             endPressEarly(.refused(.noMicrophone), droppingMicrophone: true)
-            flashNotice("no microphone available")
+            flashNotice("No microphone available")
             return
         }
         endPressEarly(.couldNotStartRecording, droppingMicrophone: true)
-        flashNotice("couldn't start recording")
+        flashNotice("Couldn't start recording")
     }
 
     func doubleTapped() {
@@ -676,7 +676,7 @@ final class UtteranceMachine {
             return
         }
         setRecordingLocked(true)
-        flashNotice("locked — tap to end")
+        flashNotice("Locked — tap to end")
     }
 
     /// the release of a held key, or the tap that ends a locked recording.
@@ -769,7 +769,7 @@ final class UtteranceMachine {
             // the mic changed before it heard anything: the same answer as
             // any silence, without asking the engine about nothing.
             endPressEarly(.heardNothing)
-            flashFeedback("heard nothing")
+            flashFeedback("Heard nothing")
             return
         }
         // a brush gets a sliver from any mic, so only a held key's take
@@ -849,7 +849,7 @@ final class UtteranceMachine {
     /// mic: one that would not stop is not trusted with the next take.
     private func loseRecording() {
         endPressEarly(.recordingLost, droppingMicrophone: true)
-        flashNotice("recording was lost")
+        flashNotice("Recording was lost")
     }
 
     /// the hotkey's own cancel: a brush too short to be a hold, or a lock
@@ -994,7 +994,7 @@ final class UtteranceMachine {
             return
         }
 
-        flashNotice("thirty seconds left", duration: 2)
+        flashNotice("Thirty seconds left", duration: 2)
     }
 
     /// the recorder sealed the mic at the ceiling, so the take is over
@@ -1258,8 +1258,8 @@ final class UtteranceMachine {
         armRetry(samples)
         reportPipelineFailure(
             restart
-                ? "speech model isn't responding — restarting it"
-                : "couldn't transcribe — tap to try again",
+                ? "Speech model isn't responding — restarting it"
+                : "Couldn't transcribe — tap to try again",
             outcome: .couldNotTranscribe,
             generation: generation,
             duration: 4
@@ -1356,7 +1356,7 @@ final class UtteranceMachine {
                 }
                 // silence must not wear the success afterglow.
                 reportPipelineFailure(
-                    "heard nothing",
+                    "Heard nothing",
                     outcome: .heardNothing,
                     generation: generation
                 )
@@ -1406,7 +1406,7 @@ final class UtteranceMachine {
                 if capForcedEnd {
                     setState(.idle)
                     flashFeedback(
-                        "five minutes — that's the cap. pasted what i had.",
+                        "Five minutes — that's the cap. Pasted what I had.",
                         duration: 2.4
                     )
                 } else if press?.micChanged == true {
@@ -1450,7 +1450,7 @@ final class UtteranceMachine {
             // again" is not a recourse for a paragraph, so keep them.
             armRetry(samples)
             reportPipelineFailure(
-                "couldn't transcribe — tap to try again",
+                "Couldn't transcribe — tap to try again",
                 outcome: .couldNotTranscribe,
                 generation: generation,
                 duration: 4
@@ -1493,17 +1493,17 @@ final class UtteranceMachine {
     ) -> String {
         switch reason {
         case .secureField:
-            "copied — secure field · ⌘V to paste"
+            "Copied — secure field · ⌘V to paste"
         case .focusChanged:
-            "copied — focus changed · ⌘V to paste"
+            "Copied — focus changed · ⌘V to paste"
         case .accessibilityUnavailable,
              .shortcutUnavailable,
              .cancelled:
-            "copied — couldn't paste it · ⌘V to paste"
+            "Copied — couldn't paste it · ⌘V to paste"
         case .pasteboardUnavailable:
             // the only one with no recovery to offer: the clipboard write
             // itself failed, so there is nothing sitting there to paste.
-            "the clipboard is busy — nothing was copied"
+            "The clipboard is busy — nothing was copied"
         case .locked:
             CaptureInterruptionNotice.message(for: .systemPaused)
         }

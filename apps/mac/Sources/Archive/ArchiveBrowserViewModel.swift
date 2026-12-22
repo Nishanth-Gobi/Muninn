@@ -62,7 +62,7 @@ final class ArchiveBrowserViewModel: ObservableObject {
             items = try archive.all().reversed()
             failure = nil
         } catch {
-            failure = "couldn’t read what’s kept."
+            failure = "Couldn’t read what’s kept."
         }
     }
 
@@ -74,7 +74,7 @@ final class ArchiveBrowserViewModel: ObservableObject {
         } catch {
             // SPEC §4: a delete that did not happen must not look like one
             // that did, so the row stays where it is.
-            failure = "couldn’t delete that one — it’s still on disk."
+            failure = "Couldn’t delete that one — it’s still on disk."
         }
     }
 }

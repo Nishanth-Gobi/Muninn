@@ -36,18 +36,18 @@ enum OnboardingStep: Int, CaseIterable, Identifiable, Sendable {
             // Reopened from `record a meeting`, this window is not an
             // introduction to the app — you already have it. It is one errand.
             jobs.scope == .meetingsOnly
-                ? "set up meeting recording"
-                : "muninn"
+                ? "Set Up Meeting Recording"
+                : "Muninn"
         case .model:
             jobs.dictation && jobs.meetings
-                ? "the speech models"
-                : "the speech model"
+                ? "The Speech Models"
+                : "The Speech Model"
         case .permissions:
             if verdict == .ready {
-                "ready"
+                "Ready"
             } else if jobs.scope == .permissionsOnly {
                 // not an introduction and not a count: one switch went off.
-                "say yes again"
+                "Say Yes Again"
             } else {
                 Self.spelled(jobs.permissions.count)
             }
@@ -64,34 +64,34 @@ enum OnboardingStep: Int, CaseIterable, Identifiable, Sendable {
         switch self {
         case .hello:
             return jobs.scope == .meetingsOnly
-                ? "your mic is you, what the mac plays is them. one markdown transcript."
-                : "hold \(key), talk, let go. the text lands where your cursor is."
+                ? "Your mic is you, what the Mac plays is them. One Markdown transcript."
+                : "Hold \(key), talk, let go. The text lands where your cursor is."
         case .model:
             return jobs.dictation && jobs.meetings
-                ? "they run on this mac, so there is no wait for a server."
-                : "it runs on this mac, so there is no wait for a server."
+                ? "They run on this Mac, so there is no wait for a server."
+                : "It runs on this Mac, so there is no wait for a server."
         case .permissions:
             switch verdict {
             case .ready:
                 return jobs.dictation
-                    ? "that's everything macos had to say yes to."
-                    : "that's everything. your mic is you, what the mac plays is them."
+                    ? "That's everything macOS had to say yes to."
+                    : "That's everything. Your mic is you, what the Mac plays is them."
             case .downloading:
                 // closing is allowed to be the right answer here, so say so.
-                return "granted. the model is still coming down — closing won't stop it."
+                return "Granted. The model is still coming down — closing won't stop it."
             case .incomplete:
                 if jobs.scope == .permissionsOnly {
-                    return "already set up — macos dropped a permission. nothing to download."
+                    return "Already set up — macOS dropped a permission. Nothing to download."
                 }
                 switch (jobs.dictation, jobs.meetings) {
                 case (true, true):
-                    return "so it can hear you, type for you, and hear the meeting."
+                    return "So it can hear you, type for you, and hear the meeting."
                 case (true, false):
-                    return "so it can hear you, and put the text where your cursor is."
+                    return "So it can hear you, and put the text where your cursor is."
                 case (false, true):
-                    return "so it can hear you, and hear what the mac plays."
+                    return "So it can hear you, and hear what the Mac plays."
                 case (false, false):
-                    return "so it can hear you."
+                    return "So it can hear you."
                 }
             }
         }
@@ -108,12 +108,12 @@ enum OnboardingStep: Int, CaseIterable, Identifiable, Sendable {
         switch self {
         case .hello:
             let name = jobs.scope == .meetingsOnly
-                ? "set up meeting recording"
-                : "set up muninn"
+                ? "Set Up Meeting Recording"
+                : "Set Up Muninn"
             let size = jobs.downloadSize
             return size.isEmpty ? name : "\(name) (\(size))"
         case .model:
-            return "continue"
+            return "Continue"
         case .permissions:
             switch verdict {
             case .ready:
@@ -121,22 +121,22 @@ enum OnboardingStep: Int, CaseIterable, Identifiable, Sendable {
                 // that opened it was `record a meeting`, and this one
                 // finishes it.
                 if jobs.meetingErrand {
-                    return "record a meeting"
+                    return "Record a Meeting"
                 }
-                return jobs.dictation ? "start dictating" : "done"
+                return jobs.dictation ? "Start Dictating" : "Done"
             case .downloading:
-                return "done"
+                return "Done"
             case .incomplete:
-                return "close"
+                return "Close"
             }
         }
     }
 
     private static func spelled(_ count: Int) -> String {
         switch count {
-        case 1: "one permission"
-        case 2: "two permissions"
-        default: "three permissions"
+        case 1: "One Permission"
+        case 2: "Two Permissions"
+        default: "Three Permissions"
         }
     }
 }

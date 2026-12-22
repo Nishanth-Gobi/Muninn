@@ -28,14 +28,14 @@ struct MeetingsBrowserView: View {
                         .foregroundStyle(BrandUI.attention)
 
                     if viewModel.canTryAgain {
-                        Button("try again") {
+                        Button("Try Again") {
                             Task { await viewModel.tryAgain() }
                         }
                         .font(.caption)
                         .disabled(viewModel.tryingAgain)
                     }
 
-                    Button("show in finder") {
+                    Button("Show in Finder") {
                         NSWorkspace.shared.activateFileViewerSelecting([folder])
                     }
                     .font(.caption)
@@ -49,8 +49,8 @@ struct MeetingsBrowserView: View {
                 // must not read like one.
                 Text(
                     viewModel.isSearching
-                        ? "nothing matches “\(viewModel.trimmedQuery)”."
-                        : "no meetings yet."
+                        ? "Nothing matches “\(viewModel.trimmedQuery)”."
+                        : "No meetings yet."
                 )
                 .font(BrandUI.bodyFont)
                 .foregroundStyle(BrandUI.textSecondary)
@@ -101,7 +101,7 @@ struct MeetingsBrowserView: View {
     /// what the line says: how many, or that they are being tried.
     private var setAsideSentence: String {
         if viewModel.tryingAgain {
-            return "trying again…"
+            return "Trying again…"
         }
         return viewModel.setAsideCount == 1
             ? "1 recording couldn't be transcribed"
@@ -126,7 +126,7 @@ private struct TaskHeader: View {
                         .rotationEffect(.degrees(isFolded ? 0 : 90))
                         .foregroundStyle(BrandUI.textSecondary)
 
-                    Text(group.task?.name ?? "no task")
+                    Text(group.task?.name ?? "No Task")
                         .font(BrandUI.bodyFont.weight(.medium))
                         .foregroundStyle(
                             group.task == nil ? BrandUI.textSecondary : BrandUI.bone)
@@ -140,12 +140,12 @@ private struct TaskHeader: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint(isFolded ? "shows its meetings" : "hides its meetings")
+            .accessibilityHint(isFolded ? "Shows its meetings" : "Hides its meetings")
 
             Spacer(minLength: 8)
 
             if let task = group.task {
-                Button("show in finder") {
+                Button("Show in Finder") {
                     NSWorkspace.shared.activateFileViewerSelecting([task.transcripts])
                 }
                 .font(.caption)
@@ -186,7 +186,7 @@ private struct MeetingRow: View {
                 .foregroundStyle(BrandUI.textPrimary)
 
                 separator
-                Text(meeting.app)
+                Text(MeetingApps.displayName(meeting.app))
                     .foregroundStyle(BrandUI.textSecondary)
                     .lineLimit(1)
 
@@ -212,7 +212,7 @@ private struct MeetingRow: View {
                 // it is happening.
                 if again == .running {
                     separator
-                    Text("transcribing again…")
+                    Text("Transcribing again…")
                         .foregroundStyle(BrandUI.textSecondary)
                         .lineLimit(1)
                 }
@@ -224,9 +224,9 @@ private struct MeetingRow: View {
             // actions appear on hover: a list that grows for years should
             // not be a wall of buttons.
             HStack(spacing: 6) {
-                Button("open", action: open)
-                    .help("open the transcript")
-                Button("show in finder") {
+                Button("Open", action: open)
+                    .help("Open the transcript")
+                Button("Show in Finder") {
                     NSWorkspace.shared.activateFileViewerSelecting(
                         [meeting.fileURL]
                     )
@@ -234,10 +234,10 @@ private struct MeetingRow: View {
                 fileAction
                 againAction
                 if audioNote != nil {
-                    Button("delete audio now", action: deleteAudio)
-                        .help("the transcript stays")
+                    Button("Delete Audio Now", action: deleteAudio)
+                        .help("The transcript stays")
                 }
-                Button("delete", action: delete)
+                Button("Delete", action: delete)
             }
             .font(.caption)
             .opacity(isHovering ? 1 : 0)
@@ -252,18 +252,18 @@ private struct MeetingRow: View {
     @ViewBuilder
     private var fileAction: some View {
         if let tasks {
-            Menu("file under") {
+            Menu("File Under") {
                 ForEach(tasks) { task in
                     Button(task.name) { file(task) }
                         .disabled(task == meeting.task)
                 }
                 if meeting.task != nil {
                     Divider()
-                    Button("no task") { file(nil) }
+                    Button("No Task") { file(nil) }
                 }
             }
             .fixedSize()
-            .help("moves the transcript to the task's context/meetings folder")
+            .help("Moves the transcript to the task's context/meetings folder")
         }
     }
 
@@ -275,19 +275,19 @@ private struct MeetingRow: View {
         case .none:
             EmptyView()
         case .offer(let models):
-            Menu("transcribe again with") {
+            Menu("Transcribe Again With") {
                 ForEach(models, id: \.self) { model in
                     Button(model.shortName) { transcribeAgain(model) }
                 }
             }
-            .help("read the kept audio again; the transcript is replaced")
+            .help("Read the kept audio again; the transcript is replaced")
         case .wait(let why):
             Text(why)
                 .foregroundStyle(BrandUI.textSecondary)
-            Menu("transcribe again with") {}
+            Menu("Transcribe Again With") {}
                 .disabled(true)
         case .running:
-            Menu("transcribe again with") {}
+            Menu("Transcribe Again With") {}
                 .disabled(true)
         }
     }
@@ -319,7 +319,7 @@ private struct MeetingRow: View {
     /// looking whole, so anything short of complete is drawn in attention.
     private var completeness: (text: String, tint: Color) {
         if meeting.recovered {
-            return ("recovered", BrandUI.attention)
+            return ("Recovered", BrandUI.attention)
         }
         if meeting.gapCount > 0 {
             return (
@@ -328,9 +328,9 @@ private struct MeetingRow: View {
             )
         }
         if !meeting.complete {
-            return ("incomplete", BrandUI.attention)
+            return ("Incomplete", BrandUI.attention)
         }
-        return ("complete", BrandUI.textSecondary)
+        return ("Complete", BrandUI.textSecondary)
     }
 }
 

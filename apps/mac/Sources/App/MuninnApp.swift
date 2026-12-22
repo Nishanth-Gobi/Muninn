@@ -86,7 +86,7 @@ struct MuninnApp: App {
             return "Muninn — \(meeting)"
         }
         if let call = coordinator.unrecordedCall {
-            return "Muninn — call in \(call), not recording"
+            return "Muninn — call in \(MeetingApps.displayName(call)), not recording"
         }
         return "Muninn"
     }
@@ -238,7 +238,7 @@ struct MuninnApp: App {
                 // with it for as long as the call lasts, the way it leads
                 // with a recording while one runs.
                 if let call = coordinator.unrecordedCall {
-                    Text("Call in \(call) · not recording")
+                    Text("Call in \(MeetingApps.displayName(call)) · not recording")
                         .foregroundStyle(.secondary)
                         .disabled(true)
 

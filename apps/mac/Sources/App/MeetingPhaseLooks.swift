@@ -15,7 +15,7 @@ extension MeetingPhase {
         // in the words the lamp said when it began, until it clears.
         case .problem(let problem): MeetingEvent.problemBegan(problem).hudText
         case .writingOut(nil): "Writing it out…"
-        case .writingOut(let app?): "Writing out an unsaved \(app) recording…"
+        case .writingOut(let app?): "Writing out an unsaved \(MeetingApps.displayName(app)) recording…"
         }
     }
 
@@ -29,7 +29,7 @@ extension MeetingPhase {
         case .problem(let problem):
             "recording a meeting, \(MeetingEvent.problemBegan(problem).hudText ?? "")"
         case .writingOut(nil): "writing out a meeting"
-        case .writingOut(let app?): "writing out an unsaved \(app) recording"
+        case .writingOut(let app?): "writing out an unsaved \(MeetingApps.displayName(app)) recording"
         }
     }
 }

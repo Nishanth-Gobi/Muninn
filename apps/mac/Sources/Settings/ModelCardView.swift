@@ -116,7 +116,7 @@ struct ModelCardView<Footer: View>: View {
                 Spacer(minLength: 0)
 
                 if isActive {
-                    Text("active")
+                    Text("Active")
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(BrandUI.bonePale)
                         .padding(.horizontal, 6)

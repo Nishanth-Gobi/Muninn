@@ -24,40 +24,40 @@ struct PipelineView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                Text("cleanup")
+                Text("Cleanup")
                     .font(BrandUI.bodyFont.weight(.medium))
 
                 Spacer(minLength: 8)
 
                 Text(
                     coordinator.lastHeard == nil
-                        ? "a sample, until you dictate something."
-                        : "your last dictation."
+                        ? "A sample, until you dictate something."
+                        : "Your last dictation."
                 )
                 .font(.caption)
                 .foregroundStyle(BrandUI.textSecondary)
             }
 
             HStack(alignment: .top, spacing: 0) {
-                stage("heard", lit: true) {
+                stage("Heard", lit: true) {
                     flowText(plain(heardText))
                 }
 
                 arrow
 
-                stage("cleanup", lit: settings.cleanupEnabled) {
+                stage("Cleanup", lit: settings.cleanupEnabled) {
                     Toggle("", isOn: $settings.cleanupEnabled)
                         .labelsHidden()
                         .brandToggleStyle()
                         .controlSize(.mini)
-                        .accessibilityLabel("cleanup")
+                        .accessibilityLabel("Cleanup")
 
                     if settings.cleanupEnabled {
-                        Text("on. spoken punctuation, emails, links, numbers, capitals.")
+                        Text("On. Spoken punctuation, emails, links, numbers, capitals.")
                             .foregroundStyle(BrandUI.textSecondary)
                         flowText(diffText(heardText, cleanedText))
                     } else {
-                        Text("off. only your dictionary still applies.")
+                        Text("Off. Only your dictionary still applies.")
                             .foregroundStyle(BrandUI.textSecondary)
                         if cleanedText != heardText {
                             flowText(diffText(heardText, cleanedText))
@@ -67,7 +67,7 @@ struct PipelineView: View {
 
                 arrow
 
-                stage("pasted", lit: true) {
+                stage("Pasted", lit: true) {
                     flowText(plain(finalText))
                 }
             }

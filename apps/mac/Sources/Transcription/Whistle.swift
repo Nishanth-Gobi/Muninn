@@ -16,10 +16,10 @@ actor WhistleRuntime {
 
         var errorDescription: String? {
             switch self {
-            case .notLoaded: "whistle was asked to transcribe before it had loaded"
-            case .load(let reason): "whistle didn't load: \(reason)"
-            case .transcribe(let reason): "whistle didn't transcribe: \(reason)"
-            case .unreadable: "whistle answered with something that isn't its json"
+            case .notLoaded: "Whistle was asked to transcribe before it had loaded"
+            case .load(let reason): "Whistle didn't load: \(reason)"
+            case .transcribe(let reason): "Whistle didn't transcribe: \(reason)"
+            case .unreadable: "Whistle answered with something that isn't its JSON"
             }
         }
     }

@@ -162,7 +162,7 @@ final class MeetingsListModel: ObservableObject {
             try moveTo?(meeting.fileURL, task)
             failure = nil
         } catch {
-            failure = "couldn’t file that one — \(error.localizedDescription)."
+            failure = "Couldn’t file that one — \(error.localizedDescription)."
         }
         reload()
     }
@@ -206,7 +206,7 @@ final class MeetingsListModel: ObservableObject {
         } catch {
             // SPEC §4: a delete that did not happen must not look like one
             // that did, so the row comes back when the folder is re-read.
-            failure = "couldn’t delete that one — it’s still on disk."
+            failure = "Couldn’t delete that one — it’s still on disk."
         }
         reload()
     }
@@ -218,8 +218,8 @@ final class MeetingsListModel: ObservableObject {
     /// which waits for you to delete it.
     func audioNote(for meeting: MeetingSummary) -> String? {
         guard let entry = audio[Self.key(meeting.fileURL)] else { return nil }
-        guard let until = entry.label.until else { return "audio kept" }
-        return "audio until \(when(until))"
+        guard let until = entry.label.until else { return "Audio kept" }
+        return "Audio until \(when(until))"
     }
 
     /// `delete audio now`: gone, the transcript left as it is.
@@ -245,9 +245,9 @@ final class MeetingsListModel: ObservableObject {
     func again(for meeting: MeetingSummary) -> Again {
         guard startAgain != nil, audio[Self.key(meeting.fileURL)] != nil else { return .none }
         if transcribingAgain.map(Self.key) == Self.key(meeting.fileURL) { return .running }
-        if isRecording { return .wait("recording") }
-        if transcribingAgain != nil { return .wait("one at a time") }
-        if meetingModels.isEmpty { return .wait("no model installed") }
+        if isRecording { return .wait("Recording") }
+        if transcribingAgain != nil { return .wait("One at a time") }
+        if meetingModels.isEmpty { return .wait("No model installed") }
         return .offer(meetingModels)
     }
 
@@ -267,7 +267,7 @@ final class MeetingsListModel: ObservableObject {
     private func when(_ date: Date) -> String {
         let withinTheWeek = date.timeIntervalSince(now()) < 6 * 86_400
         let day = format(date, withinTheWeek ? "EEE" : "dMMM")
-        return "\(day) \(format(date, "jmm"))".lowercased()
+        return "\(day) \(format(date, "jmm"))"
     }
 
     private func format(_ date: Date, _ template: String) -> String {

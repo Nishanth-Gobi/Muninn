@@ -259,7 +259,7 @@ final class KeptAudioTests: XCTestCase {
             MeetingTranscriptFile.listAll(in: docs)
         }
         let row = try XCTUnwrap(history.items.first)
-        XCTAssertEqual(history.audioNote(for: row)?.hasPrefix("audio until "), true)
+        XCTAssertEqual(history.audioNote(for: row)?.hasPrefix("Audio until "), true)
 
         history.deleteAudio(of: row)
 
@@ -279,7 +279,7 @@ final class KeptAudioTests: XCTestCase {
             MeetingTranscriptFile.listAll(in: docs)
         }
         let row = try XCTUnwrap(history.items.first)
-        XCTAssertEqual(history.audioNote(for: row), "audio kept")
+        XCTAssertEqual(history.audioNote(for: row), "Audio kept")
 
         history.delete(row)
 

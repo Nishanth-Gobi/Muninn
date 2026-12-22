@@ -341,7 +341,7 @@ extension SpeechModel {
         let model: SpeechModel
 
         var errorDescription: String? {
-            "\(model.shortName) is not a parakeet model"
+            "\(model.shortName) is not a Parakeet model"
         }
     }
 }

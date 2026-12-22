@@ -6,7 +6,7 @@ final class OnboardingModelCaptionTests: XCTestCase {
     func testACacheHitSaysNothingWasDownloaded() {
         XCTAssertEqual(
             OnboardingState.modelReadyCaption(wasOnDisk: true),
-            "already on this mac. nothing to download."
+            "Already on this Mac. Nothing to download."
         )
     }
 
@@ -15,7 +15,7 @@ final class OnboardingModelCaptionTests: XCTestCase {
     func testARealDownloadSaysSo() {
         XCTAssertEqual(
             OnboardingState.modelReadyCaption(wasOnDisk: false),
-            "downloaded. it stays on this mac."
+            "Downloaded. It stays on this Mac."
         )
     }
 }

@@ -108,7 +108,7 @@ final class MeetingsListModelTests: XCTestCase {
 
         model.file(loose, under: task)
 
-        XCTAssertEqual(model.failure, "couldn’t file that one — the task's folder is gone.")
+        XCTAssertEqual(model.failure, "Couldn’t file that one — the task's folder is gone.")
         XCTAssertEqual(model.items, [loose])
     }
 

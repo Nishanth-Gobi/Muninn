@@ -119,13 +119,13 @@ extension LampGround: Identifiable {
 
     var label: String {
         switch self {
-        case .bare: "bare line"
-        case .smoke: "smoke"
-        case .glass: "glass sliver"
-        case .ribbon: "ribbon, tinted"
-        case .ribbonLit: "ribbon, lit inside"
-        case .ribbonClear: "clear, lit inside"
-        case .painted: "glass, drawn"
+        case .bare: "Bare Line"
+        case .smoke: "Smoke"
+        case .glass: "Glass Sliver"
+        case .ribbon: "Ribbon, Tinted"
+        case .ribbonLit: "Ribbon, Lit Inside"
+        case .ribbonClear: "Clear, Lit Inside"
+        case .painted: "Glass, Drawn"
         }
     }
 

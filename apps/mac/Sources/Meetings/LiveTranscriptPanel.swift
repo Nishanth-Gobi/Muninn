@@ -59,7 +59,7 @@ final class LiveTranscriptPanel: NSObject, NSWindowDelegate {
         )
         super.init()
 
-        panel.title = "live transcript"
+        panel.title = "Live Transcript"
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true
         panel.titlebarSeparatorStyle = .none

@@ -210,13 +210,13 @@ final class HotkeyLogicTests: XCTestCase {
         )
     }
 
-    /// the settings row draws this on one line at a fixed 800 px, so the
-    /// sentence has to stay lowercase, stay one sentence, and stay short
-    /// enough that a later edit cannot quietly truncate it to an ellipsis.
-    func testTheGestureSentenceStaysOneLowercaseLine() {
+    /// the settings row draws this on one line at a fixed 800 px, so it
+    /// has to start like a sentence, end like one, and stay short enough
+    /// that a later edit cannot quietly truncate it to an ellipsis.
+    func testTheGestureSentenceStaysOneLine() {
         let sentence = HotkeyBinding.gestureExplanation
 
-        XCTAssertEqual(sentence, sentence.lowercased())
+        XCTAssertEqual(sentence.first?.isUppercase, true)
         XCTAssertTrue(sentence.hasSuffix("."))
         XCTAssertLessThanOrEqual(sentence.count, 90)
     }
@@ -243,7 +243,7 @@ final class HotkeyLogicTests: XCTestCase {
         let refusal = optionCommandM.refusal(againstDictationKey: .rightOption)
 
         XCTAssertEqual(refusal, .includesTheDictationKey(.rightOption))
-        XCTAssertEqual(refusal?.message, "includes your dictation key, right ⌥")
+        XCTAssertEqual(refusal?.message, "Includes your dictation key, right ⌥")
         XCTAssertEqual(
             optionCommandM.refusal(againstDictationKey: .leftOption),
             .includesTheDictationKey(.leftOption))
@@ -262,7 +262,7 @@ final class HotkeyLogicTests: XCTestCase {
         XCTAssertEqual(shifted.refusal(againstDictationKey: .fn), .needsAModifier)
         XCTAssertEqual(
             bare.refusal(againstDictationKey: .fn)?.message,
-            "needs ⌃ or ⌘ held with it")
+            "Needs ⌃ or ⌘ held with it")
     }
 
     /// option is how a mac types its other characters, and since macOS 15
@@ -277,7 +277,7 @@ final class HotkeyLogicTests: XCTestCase {
         XCTAssertEqual(optionShiftM.refusal(againstDictationKey: .fn), .optionAlone)
         XCTAssertEqual(
             optionM.refusal(againstDictationKey: .fn)?.message,
-            "macos won't take ⌥ without ⌃ or ⌘")
+            "macOS won't take ⌥ without ⌃ or ⌘")
         XCTAssertNil(
             MeetingShortcut(keyCode: 46, modifiers: [.option, .command], keyName: "M")
                 .refusal(againstDictationKey: .fn))
@@ -306,7 +306,7 @@ final class HotkeyLogicTests: XCTestCase {
         XCTAssertEqual(
             MeetingShortcut(keyCode: 13, modifiers: [.command], keyName: "W")
                 .refusal(againstDictationKey: .fn)?.message,
-            "every app already uses that one")
+            "Every app already uses that one")
 
         XCTAssertNil(
             MeetingShortcut(keyCode: 13, modifiers: [.control, .command], keyName: "W")
@@ -343,7 +343,7 @@ final class HotkeyLogicTests: XCTestCase {
         XCTAssertEqual(
             MeetingShortcut(keyCode: 20, modifiers: [.command, .shift], keyName: "#")
                 .refusal(againstDictationKey: .fn)?.message,
-            "that's the mac's screenshot key")
+            "That's the Mac's screenshot key")
         XCTAssertNil(
             MeetingShortcut(keyCode: 20, modifiers: [.command], keyName: "3")
                 .refusal(againstDictationKey: .fn))
@@ -376,9 +376,9 @@ final class HotkeyLogicTests: XCTestCase {
         let refused = MeetingHotkey.Failure(status: -9_868)
 
         XCTAssertEqual(taken, .alreadyRegistered)
-        XCTAssertEqual(taken.message, "another app already uses that.")
+        XCTAssertEqual(taken.message, "Another app already uses that.")
         XCTAssertEqual(refused, .refused)
-        XCTAssertEqual(refused.message, "can't use that one.")
+        XCTAssertEqual(refused.message, "Can't use that one.")
         XCTAssertEqual(MeetingHotkey.Failure(status: -50), .refused)
     }
 
@@ -391,7 +391,7 @@ final class HotkeyLogicTests: XCTestCase {
         XCTAssertEqual(controlEscape.refusal(againstDictationKey: .fn), .isEscape)
         XCTAssertEqual(
             controlEscape.refusal(againstDictationKey: .fn)?.message,
-            "esc cancels a dictation")
+            "Esc cancels a dictation")
     }
 
     /// what is allowed stays allowed: fn is not a modifier a shortcut can
