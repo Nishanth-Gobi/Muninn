@@ -65,13 +65,8 @@ for size in [64, 128, 256, 512, 1024] {
 for size in [18, 36] {
     writePNG(renderIcon(small, pixels: size, insetFraction: badgeInset), to: "\(outDir)/menubar_\(size).png")
 }
-// the badge alone: what about and onboarding show, what the site serves and
-// what the og image composites
+// the badge alone: what about and onboarding show
 for size in [512, 1024] {
     writePNG(renderIcon(logo, pixels: size, insetFraction: badgeInset), to: "\(outDir)/badge_\(size).png")
-}
-// a browser tab is 16 pt, so the favicon is the small cut
-for size in [32, 256] {
-    writePNG(renderIcon(small, pixels: size, insetFraction: badgeInset), to: "\(outDir)/favicon_\(size).png")
 }
 print("icons rendered (exact pixels)")

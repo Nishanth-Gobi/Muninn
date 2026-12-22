@@ -66,7 +66,7 @@ enum UpdateOffer {
     }
 
     /// the site's answer, never github's: the automatic check has no
-    /// fallback (apps/site/api/latest.ts).
+    /// fallback. the endpoint is in the original's website, not in this fork.
     static let endpoint = URL(string: "https://dictate.jass.gg/api/latest")!
 
     /// what the site said. `unreachable` — offline, a timeout, dns — is
