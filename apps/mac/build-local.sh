@@ -39,14 +39,14 @@ for path in pathlib.Path(sys.argv[1]).rglob("*.swift"):
         path.write_text(kept)
 PY
 cat > "$PKG/Package.swift" <<SWIFT
-// swift-tools-version: 6.0
+// swift-tools-version: 6.2
 import PackageDescription
 
 let package = Package(
     name: "$MODULE",
     platforms: [.macOS("26.0")],
     dependencies: [
-        .package(url: "https://github.com/FluidInference/FluidAudio", exact: "$(pin FluidAudio)"),
+        .package(url: "https://github.com/FluidInference/FluidAudio", exact: "$(pin FluidAudio)", traits: ["Diarizer"]),
         .package(url: "https://github.com/argmaxinc/WhisperKit", exact: "$(pin WhisperKit)"),
     ],
     targets: [
@@ -65,8 +65,10 @@ let package = Package(
 SWIFT
 
 echo "▸ building Release (the first one takes several minutes)"
-swift build --package-path "$PKG" -c release --product "$MODULE" --quiet
-BIN="$(swift build --package-path "$PKG" -c release --show-bin-path)"
+# no keychain: swiftpm otherwise asks it for github credentials before
+# fetching a release artifact, which is a prompt nobody is there to answer.
+swift build --package-path "$PKG" -c release --product "$MODULE" --quiet --disable-keychain
+BIN="$(swift build --package-path "$PKG" -c release --show-bin-path --disable-keychain)"
 
 echo "▸ putting the app together"
 rm -rf "$APP"
