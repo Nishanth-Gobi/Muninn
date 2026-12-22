@@ -8,7 +8,7 @@ a mac app. it's alpha. the words and the formatting aren't always right, and [th
 
 - **tasks:** settings › meetings › *your tasks are in*. pick the folder your task folders are in. a meeting recorded for a task is saved in its `context/meetings/`, and history groups meetings by task.
 - **context.md:** settings › meetings › *after a meeting is saved, run*. pick `apps/mac/Tools/task-context/update-context`. it [has claude read each transcript](apps/mac/Tools/task-context/README.md) and keeps the decisions, asks and to-dos in the task's `context/context.md`.
-- **updates:** off, so the original cannot replace this one.
+- **updates:** none in the app, so nothing can replace this one with the original. rebuild to update.
 
 ### build and install
 

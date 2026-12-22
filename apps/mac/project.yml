@@ -141,12 +141,6 @@ targets:
       - Sources/Archive/MeetingSession.swift
       - Sources/Archive/ArchiveBrowserViewModel.swift
       - Sources/Archive/ArchiveSettingsModel.swift
-      - Sources/About/UpdateCheck.swift
-      - Sources/About/UpdateOffer.swift
-      - Sources/About/DailyUpdateCheck.swift
-      - Sources/About/UpdateHandOff.swift
-      - Sources/About/CommandRunner.swift
-      - Sources/About/BrewUpgrade.swift
       - path: Sources/Meetings
         excludes:
           - LiveTranscriptView.swift
