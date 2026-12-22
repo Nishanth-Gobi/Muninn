@@ -8,10 +8,30 @@ a mac app. it's alpha. the words and the formatting aren't always right, and [th
 
 [the original](https://github.com/jassuwu/andrew-dictate) plus meetings filed by task. the rest of this page is the original's, and its brew install and updates give you the original, not this.
 
-- **build it:** `cd apps/mac && ./signing-setup.sh` once, then `./build-local.sh`. no xcode needed. the app lands in `apps/mac/.build-local`.
 - **tasks:** settings › meetings › *your tasks are in*. pick the folder your task folders are in. a meeting recorded for a task is saved in its `context/meetings/`, and history groups meetings by task.
 - **context.md:** settings › meetings › *after a meeting is saved, run*. pick `apps/mac/Tools/task-context/update-context`. it [has claude read each transcript](apps/mac/Tools/task-context/README.md) and keeps the decisions, asks and to-dos in the task's `context/context.md`.
 - **updates:** off, so the original cannot replace this one.
+
+### build and install
+
+no xcode needed, only the command line tools (`xcode-select --install`). from the repo:
+
+```sh
+cd apps/mac
+./signing-setup.sh
+./build-local.sh
+ditto ".build-local/Andrew Dictate.app" "/Applications/Andrew Dictate.app"
+open "/Applications/Andrew Dictate.app"
+```
+
+- `./signing-setup.sh` makes a certificate of your own, once. every build is signed with it, so macOS keeps the mic and accessibility permissions from one build to the next. it lives in `~/.andrew-dictate-signing`: back that folder up, because a new one means granting the permissions again.
+- `./build-local.sh` builds the app into `apps/mac/.build-local`. the first build takes several minutes.
+- `ditto` copies it into applications with its signature intact.
+- `open` starts it. setup asks for the permissions, then it lives in the menu bar.
+
+a build made on your mac is never marked as downloaded, so it needs no `xattr`. two things differ from the original's xcode build: the images are loose files rather than an asset catalog, and controls the app does not colour itself use your system accent instead of gold.
+
+to update: change the code, run `./build-local.sh`, quit the app from its badge, then `ditto` and `open` again.
 
 ## dictate
 
