@@ -13,18 +13,18 @@ enum DictationOption: CaseIterable, Identifiable, Sendable {
     var title: String {
         switch self {
         case .preRoll:
-            "pre-roll"
+            "Pre-roll"
         case .soundFeedback:
-            "sound feedback"
+            "Sound feedback"
         }
     }
 
     var explanation: String {
         switch self {
         case .preRoll:
-            "turn this on if your first word gets clipped — it keeps the mic open the whole time the app runs."
+            "Turn this on if your first word gets clipped — it keeps the mic open the whole time the app runs."
         case .soundFeedback:
-            "a mic-switch click when listening starts and stops."
+            "A mic-switch click when listening starts and stops."
         }
     }
 }

@@ -49,7 +49,7 @@ final class OnboardingStateTests: XCTestCase {
         XCTAssertEqual(state.scope, .everything)
         XCTAssertTrue(state.dictationSelected)
         XCTAssertFalse(state.meetingsSelected)
-        XCTAssertEqual(state.jobs.downloadSize, "~460 mb")
+        XCTAssertEqual(state.jobs.downloadSize, "~600 MB")
         XCTAssertEqual(
             state.jobs.permissions,
             ["microphone", "accessibility"]
@@ -63,7 +63,7 @@ final class OnboardingStateTests: XCTestCase {
 
         XCTAssertTrue(state.dictationSelected)
         XCTAssertTrue(state.meetingsSelected)
-        XCTAssertEqual(state.jobs.downloadSize, "~3.3 gb")
+        XCTAssertEqual(state.jobs.downloadSize, "~600 MB")
     }
 
     func testBothJobsNeedAllFiveRows() {

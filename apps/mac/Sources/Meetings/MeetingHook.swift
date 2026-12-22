@@ -1,10 +1,14 @@
 import Foundation
 
-/// What a hook is told when a meeting has been saved. The transcript path
+/// What a hook is told when a meeting has been saved, or its transcript has
+/// been filed somewhere else since. The transcript path
 /// goes in as `$1`, this goes in as json on stdin, and the same facts ride
-/// along as `ANDREW_*` for one-line shell hooks (ADR 0040).
+/// along as `MUNINN_*` for one-line shell hooks (ADR 0040).
 struct MeetingSavedEvent: Equatable, Sendable {
-    static let name = "meeting-saved"
+    enum Kind: String, Sendable {
+        case saved = "meeting-saved"
+        case filed = "meeting-filed"
+    }
 
     let transcript: URL
     let app: String
@@ -18,12 +22,16 @@ struct MeetingSavedEvent: Equatable, Sendable {
     /// from its kept audio, not written for the first time. An agent that
     /// copied the first one should copy this one over it.
     var again = false
+    /// Where the transcript was until it was filed: what a hook wrote down
+    /// about the file there is now about the one at `transcript`.
+    var previous: URL?
 
+    var kind: Kind { previous == nil ? .saved : .filed }
     var folder: URL { transcript.deletingLastPathComponent() }
 
     func payloadJSON() throws -> Data {
         let object: [String: Any] = [
-            "event": Self.name,
+            "event": kind.rawValue,
             "transcript": transcript.path,
             "folder": folder.path,
             "app": app,
@@ -33,6 +41,7 @@ struct MeetingSavedEvent: Equatable, Sendable {
             "gaps": gaps,
             "recovered": recovered,
             "again": again,
+            "previous": previous?.path ?? NSNull(),
         ]
         return try JSONSerialization.data(
             withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
@@ -47,18 +56,19 @@ struct MeetingSavedEvent: Equatable, Sendable {
             }.joined(separator: ",")
             + "]"
         return [
-            "ANDREW_EVENT": Self.name,
-            "ANDREW_TRANSCRIPT": transcript.path,
-            "ANDREW_FOLDER": folder.path,
-            "ANDREW_APP": app,
-            "ANDREW_STARTED_AT": Self.iso8601.string(from: startedAt),
-            "ANDREW_DURATION_S": String(durationS),
-            "ANDREW_COMPLETE": String(complete),
-            "ANDREW_GAPS": gapsJSON,
-            "ANDREW_RECOVERED": String(recovered),
+            "MUNINN_EVENT": kind.rawValue,
+            "MUNINN_TRANSCRIPT": transcript.path,
+            "MUNINN_FOLDER": folder.path,
+            "MUNINN_APP": app,
+            "MUNINN_STARTED_AT": Self.iso8601.string(from: startedAt),
+            "MUNINN_DURATION_S": String(durationS),
+            "MUNINN_COMPLETE": String(complete),
+            "MUNINN_GAPS": gapsJSON,
+            "MUNINN_RECOVERED": String(recovered),
             // `0` and `1`, not `false` and `true`: it is the one flag a
-            // one-line hook tests with `[ "$ANDREW_AGAIN" = 1 ]`.
-            "ANDREW_AGAIN": again ? "1" : "0",
+            // one-line hook tests with `[ "$MUNINN_AGAIN" = 1 ]`.
+            "MUNINN_AGAIN": again ? "1" : "0",
+            "MUNINN_PREVIOUS": previous?.path ?? "",
         ]
     }
 
@@ -131,7 +141,7 @@ struct HookRunner: Sendable {
     }
 
     func run(executable: URL, event: MeetingSavedEvent) async -> HookRun {
-        let header = "=== \(Self.stamp()) \(MeetingSavedEvent.name) \(event.transcript.path) ===\n"
+        let header = "=== \(Self.stamp()) \(event.kind.rawValue) \(event.transcript.path) ===\n"
 
         guard FileManager.default.isExecutableFile(atPath: executable.path) else {
             let reason = FileManager.default.fileExists(atPath: executable.path)

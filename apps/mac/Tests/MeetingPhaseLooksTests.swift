@@ -10,28 +10,28 @@ final class MeetingPhaseLooksTests: XCTestCase {
     func testTheMenuSaysEachPhaseInWords() {
         let elapsed = Duration.seconds(12 * 60 + 34)
         XCTAssertNil(MeetingPhase.idle.menuLine(elapsed: elapsed))
-        XCTAssertEqual(MeetingPhase.gettingReady.menuLine(elapsed: elapsed), "getting ready…")
-        XCTAssertEqual(MeetingPhase.recording.menuLine(elapsed: elapsed), "recording · 12:34")
+        XCTAssertEqual(MeetingPhase.gettingReady.menuLine(elapsed: elapsed), "Getting ready…")
+        XCTAssertEqual(MeetingPhase.recording.menuLine(elapsed: elapsed), "Recording · 12:34")
         XCTAssertEqual(
             MeetingPhase.problem(.cannotHearYourMic("MacBook Pro Microphone")).menuLine(elapsed: elapsed),
-            "can't hear your mic — macbook pro microphone")
+            "Can't hear your mic — MacBook Pro Microphone")
         XCTAssertEqual(
             MeetingPhase.writingOut(recovering: nil).menuLine(elapsed: elapsed),
-            "writing it out…")
+            "Writing it out…")
         XCTAssertEqual(
             MeetingPhase.writingOut(recovering: "zoom").menuLine(elapsed: elapsed),
-            "writing out an unsaved zoom recording…")
+            "Writing out an unsaved Zoom recording…")
     }
 
     /// A problem's line names it, in the words the lamp used when it began.
     func testAProblemsLineNamesTheProblem() {
         let lines: [(MeetingSession.Problem, String)] = [
-            (.cannotHearTheCall, "can't hear the call — still recording your side"),
-            (.cannotHearAnything, "can't hear the call or your mic — still trying"),
-            (.cannotHearYourMic("Yeti"), "can't hear your mic — yeti"),
-            (.cannotHearYourMic(nil), "can't hear your mic"),
-            (.cannotSaveTheAudio, "can't save the audio — still transcribing"),
-            (.diskNearlyFull, "disk nearly full"),
+            (.cannotHearTheCall, "Can't hear the call — still recording your side"),
+            (.cannotHearAnything, "Can't hear the call or your mic — still trying"),
+            (.cannotHearYourMic("Yeti"), "Can't hear your mic — Yeti"),
+            (.cannotHearYourMic(nil), "Can't hear your mic"),
+            (.cannotSaveTheAudio, "Can't save the audio — still transcribing"),
+            (.diskNearlyFull, "Disk nearly full"),
         ]
         for (problem, line) in lines {
             XCTAssertEqual(MeetingPhase.problem(problem).menuLine(elapsed: .seconds(5)), line)
@@ -80,10 +80,10 @@ final class MeetingPhaseLooksTests: XCTestCase {
         XCTAssertEqual(MeetingPhase.recording.spoken, "recording a meeting")
         XCTAssertEqual(
             MeetingPhase.problem(.cannotHearYourMic("MacBook Pro Microphone")).spoken,
-            "recording a meeting, can't hear your mic — macbook pro microphone")
+            "recording a meeting, Can't hear your mic — MacBook Pro Microphone")
         XCTAssertEqual(MeetingPhase.writingOut(recovering: nil).spoken, "writing out a meeting")
         XCTAssertEqual(
             MeetingPhase.writingOut(recovering: "zoom").spoken,
-            "writing out an unsaved zoom recording")
+            "writing out an unsaved Zoom recording")
     }
 }

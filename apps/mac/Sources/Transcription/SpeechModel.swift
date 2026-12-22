@@ -7,15 +7,22 @@ import Foundation
 /// and no hurry. Any model can do either job; the card says what it costs
 /// in the job it is shown for, rather than leaving it to be discovered.
 ///
-/// The spike settled the meeting default: large-v3 turbo was fine-tuned on
-/// transcription only and silently ignores the translate task, so the one
-/// model that can turn a Hindi colleague into English is the full large-v3.
-/// Turbo stays as the "as spoken" choice for someone who reads the language.
+/// This fork listens in English, so parakeet ultra is the default for both
+/// jobs: the most accurate of them in English, one ~600 mb download for
+/// both, and fast enough to read a meeting as it goes. The original's
+/// meeting default was whisper large-v3, the one model that can turn a
+/// Hindi colleague into English (large-v3 turbo was fine-tuned on
+/// transcription only and silently ignores the translate task); it stays a
+/// card for that. Turbo stays as the "as spoken" choice for someone who
+/// reads the language.
 ///
-/// Parakeet v2 and v3 are the dictation models, by far the fastest. v3 knows
-/// English and the European languages, v2 English alone; anything else,
-/// Hindi included, comes out as confident nonsense, so neither is ever the
-/// meeting default.
+/// Parakeet is by far the fastest. Ultra and v3 know English and the
+/// European languages, v2 English alone; anything else, Hindi included,
+/// comes out as confident nonsense.
+///
+/// Parakeet ultra is moondream's post-training of v3, released 2026-09:
+/// the same size, languages and speed, and more accurate in all of them —
+/// in english, more than v2 too.
 ///
 /// Whistle is Cactus Compute's, released 2026-10-02: 17 mb, on the cpu, in
 /// English and six European languages. New enough that its card says so.
@@ -23,6 +30,7 @@ import Foundation
 /// Stored by raw value in settings and in every spool's manifest: a case is
 /// never renamed.
 enum SpeechModel: String, CaseIterable, Codable, Identifiable, Sendable {
+    case parakeetUltra
     case whisperLargeV3
     case whisperLargeV3Turbo
     case parakeetV3
@@ -42,15 +50,15 @@ enum SpeechModel: String, CaseIterable, Codable, Identifiable, Sendable {
         case whistle
     }
 
-    static let meetingDefault: SpeechModel = .whisperLargeV3
-    static let dictationDefault: SpeechModel = .parakeetV2
+    static let meetingDefault: SpeechModel = .parakeetUltra
+    static let dictationDefault: SpeechModel = .parakeetUltra
 
     /// The cards a job shows, in the order it shows them: the job's own
-    /// choice first. Meetings keep the order they always had, which is
+    /// choice first. Meetings list them in declaration order, which is
     /// also the order `record with ▸` lists them in.
     static func cards(for job: Job) -> [SpeechModel] {
         switch job {
-        case .dictation: [.parakeetV2, .parakeetV3, .whisperLargeV3Turbo, .whisperLargeV3, .whistle]
+        case .dictation: [.parakeetUltra, .parakeetV2, .parakeetV3, .whisperLargeV3Turbo, .whisperLargeV3, .whistle]
         case .meetings: allCases
         }
     }
@@ -71,7 +79,7 @@ enum SpeechModel: String, CaseIterable, Codable, Identifiable, Sendable {
 
     var family: Family {
         switch self {
-        case .parakeetV2, .parakeetV3: .parakeet
+        case .parakeetV2, .parakeetV3, .parakeetUltra: .parakeet
         case .whisperLargeV3, .whisperLargeV3Turbo: .whisper
         case .whistle: .whistle
         }
@@ -79,11 +87,12 @@ enum SpeechModel: String, CaseIterable, Codable, Identifiable, Sendable {
 
     var shortName: String {
         switch self {
-        case .whisperLargeV3: "whisper large"
-        case .whisperLargeV3Turbo: "whisper turbo"
-        case .parakeetV3: "parakeet v3"
-        case .parakeetV2: "parakeet v2"
-        case .whistle: "whistle"
+        case .whisperLargeV3: "Whisper large"
+        case .whisperLargeV3Turbo: "Whisper turbo"
+        case .parakeetV3: "Parakeet v3"
+        case .parakeetV2: "Parakeet v2"
+        case .parakeetUltra: "Parakeet Ultra"
+        case .whistle: "Whistle"
         }
     }
 
@@ -91,8 +100,8 @@ enum SpeechModel: String, CaseIterable, Codable, Identifiable, Sendable {
     /// trust the others have.
     var badge: String? {
         switch self {
-        case .whistle: "experimental"
-        case .whisperLargeV3, .whisperLargeV3Turbo, .parakeetV3, .parakeetV2: nil
+        case .whistle: "Experimental"
+        case .whisperLargeV3, .whisperLargeV3Turbo, .parakeetV3, .parakeetV2, .parakeetUltra: nil
         }
     }
 
@@ -100,11 +109,12 @@ enum SpeechModel: String, CaseIterable, Codable, Identifiable, Sendable {
     /// it was measured on.
     var displayName: String {
         switch self {
-        case .whisperLargeV3: "whisper large-v3"
-        case .whisperLargeV3Turbo: "whisper large-v3 turbo"
-        case .parakeetV3: "parakeet v3 (multilingual)"
-        case .parakeetV2: "parakeet v2 (english)"
-        case .whistle: "whistle (cactus compute)"
+        case .whisperLargeV3: "Whisper large-v3"
+        case .whisperLargeV3Turbo: "Whisper large-v3 turbo"
+        case .parakeetV3: "Parakeet v3 (multilingual)"
+        case .parakeetV2: "Parakeet v2 (English)"
+        case .parakeetUltra: "Parakeet Ultra (multilingual)"
+        case .whistle: "Whistle (Cactus Compute)"
         }
     }
 
@@ -113,16 +123,18 @@ enum SpeechModel: String, CaseIterable, Codable, Identifiable, Sendable {
     /// after.
     func trait(for job: Job) -> String {
         switch (job, self) {
-        case (.dictation, .parakeetV2): "english · fastest"
+        case (.dictation, .parakeetV2): "English · fastest"
         case (.dictation, .parakeetV3): "25 languages · a touch slower"
-        case (.dictation, .whisperLargeV3Turbo): "every language · slower than parakeet"
-        case (.dictation, .whisperLargeV3): "every language · slowest, you'll wait for it"
-        case (.meetings, .whisperLargeV3): "every language, in english"
-        case (.meetings, .whisperLargeV3Turbo): "every language, as spoken · faster"
-        case (.meetings, .parakeetV3): "fast · english and european languages only · anything else comes out as nonsense"
-        case (.meetings, .parakeetV2): "fastest · english only · anything else comes out as nonsense"
-        case (.dictation, .whistle): "english and 6 european languages · a tiny download"
-        case (.meetings, .whistle): "a tiny download · english and 6 european languages only · anything else comes out wrong"
+        case (.dictation, .parakeetUltra): "The most accurate in English · 25 languages · as fast as v3"
+        case (.dictation, .whisperLargeV3Turbo): "Every language · slower than Parakeet"
+        case (.dictation, .whisperLargeV3): "Every language · slowest, you'll wait for it"
+        case (.meetings, .whisperLargeV3): "Every language, in English"
+        case (.meetings, .whisperLargeV3Turbo): "Every language, as spoken · faster"
+        case (.meetings, .parakeetV3): "Fast · English and European languages only · anything else comes out as nonsense"
+        case (.meetings, .parakeetV2): "Fastest · English only · anything else comes out as nonsense"
+        case (.meetings, .parakeetUltra): "The most accurate in English · fast · European languages too · anything else comes out as nonsense"
+        case (.dictation, .whistle): "English and 6 European languages · a tiny download"
+        case (.meetings, .whistle): "A tiny download · English and 6 European languages only · anything else comes out wrong"
         }
     }
 
@@ -132,7 +144,7 @@ enum SpeechModel: String, CaseIterable, Codable, Identifiable, Sendable {
     /// own length again; turbo, half that.
     var dictationPace: TranscriptionDeadline.Pace {
         switch self {
-        case .parakeetV2, .parakeetV3, .whistle: .parakeet
+        case .parakeetV2, .parakeetV3, .parakeetUltra, .whistle: .parakeet
         case .whisperLargeV3Turbo: .init(floor: .seconds(10), perSecondOfAudio: 0.5)
         case .whisperLargeV3: .init(floor: .seconds(20), perSecondOfAudio: 1)
         }
@@ -142,11 +154,12 @@ enum SpeechModel: String, CaseIterable, Codable, Identifiable, Sendable {
     /// disk for meetings.
     var approximateSize: String {
         switch self {
-        case .whisperLargeV3: "~2.9 gb"
-        case .whisperLargeV3Turbo: "~1.5 gb"
-        case .parakeetV3: "~470 mb"
-        case .parakeetV2: "~460 mb"
-        case .whistle: "~17 mb"
+        case .whisperLargeV3: "~2.9 GB"
+        case .whisperLargeV3Turbo: "~1.5 GB"
+        case .parakeetV3: "~470 MB"
+        case .parakeetV2: "~460 MB"
+        case .parakeetUltra: "~600 MB"
+        case .whistle: "~17 MB"
         }
     }
 
@@ -156,7 +169,7 @@ enum SpeechModel: String, CaseIterable, Codable, Identifiable, Sendable {
         switch self {
         case .whisperLargeV3: "openai_whisper-large-v3"
         case .whisperLargeV3Turbo: "openai_whisper-large-v3-v20240930_turbo"
-        case .parakeetV3, .parakeetV2, .whistle: nil
+        case .parakeetV3, .parakeetV2, .parakeetUltra, .whistle: nil
         }
     }
 
@@ -178,7 +191,7 @@ extension SpeechModel {
         let model: SpeechModel
 
         var errorDescription: String? {
-            "\(model.shortName) is not on this mac"
+            "\(model.shortName) is not on this Mac"
         }
     }
 }

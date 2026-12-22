@@ -17,14 +17,14 @@ extension EnginePreparationState {
     func pressedEarlyNotice(downloadSize: String) -> String? {
         switch self {
         case .notStarted:
-            "downloading the speech model — \(downloadSize)"
+            "Downloading the speech model — \(downloadSize)"
         case let .downloading(progress):
             """
-            downloading the speech model — \
+            Downloading the speech model — \
             \(Int((min(max(progress, 0), 1) * 100).rounded()))%
             """
         case .warmingUp:
-            "loading the speech model…"
+            "Loading the speech model…"
         case .ready, .failed:
             nil
         }

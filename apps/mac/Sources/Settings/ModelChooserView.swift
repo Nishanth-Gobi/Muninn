@@ -48,10 +48,10 @@ struct ModelChooserView: View {
             choose: { selection = version }
         ) {
             if isChosen, preparation == .failed {
-                Button("retry", action: onRetry)
+                Button("Retry", action: onRetry)
                     .buttonStyle(.plain)
                     .font(.caption)
-                    .foregroundStyle(BrandUI.gold)
+                    .foregroundStyle(BrandUI.bone)
                     .padding(.top, 2)
             }
         }
@@ -72,16 +72,16 @@ struct ModelChooserView: View {
         downloaded: Bool
     ) -> String {
         if isActive {
-            return "on this mac"
+            return "On this Mac"
         }
         if isChosen {
             switch preparation {
-            case .downloading: return "downloading"
-            case .warmingUp: return "loading"
-            case .failed: return "download failed"
-            case .notStarted, .ready: return "switching…"
+            case .downloading: return "Downloading"
+            case .warmingUp: return "Loading"
+            case .failed: return "Download failed"
+            case .notStarted, .ready: return "Switching…"
             }
         }
-        return downloaded ? "on this mac" : "downloads when chosen"
+        return downloaded ? "On this Mac" : "Downloads when chosen"
     }
 }

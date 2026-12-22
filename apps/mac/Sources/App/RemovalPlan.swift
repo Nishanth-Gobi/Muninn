@@ -21,12 +21,12 @@ struct RemovalPlan {
 
         var title: String {
             switch self {
-            case .dictations: "everything you've dictated"
-            case .dictionary: "your dictionary"
-            case .meetingLeftovers: "meeting audio and the hook log"
-            case .settings: "settings and preferences"
-            case .speechModels: "the speech models"
-            case .permissions: "the permissions you granted"
+            case .dictations: "Everything you've dictated"
+            case .dictionary: "Your dictionary"
+            case .meetingLeftovers: "Meeting audio and the hook log"
+            case .settings: "Settings and preferences"
+            case .speechModels: "The speech models"
+            case .permissions: "The permissions you granted"
             }
         }
 
@@ -34,14 +34,14 @@ struct RemovalPlan {
         var caveat: String? {
             switch self {
             case .speechModels:
-                "shared with any other app built on FluidAudio — "
+                "Shared with any other app built on FluidAudio — "
                     + "removing this makes them download it again"
             case .dictations:
-                "cannot be recovered"
+                "Cannot be recovered"
             case .permissions:
-                "microphone, accessibility, system audio. macOS asks again if you come back."
+                "Microphone, accessibility, system audio. macOS asks again if you come back."
             case .meetingLeftovers:
-                "your saved transcripts are documents, in the folder you chose — they stay."
+                "Your saved transcripts are documents, in the folder you chose — they stay."
             case .dictionary, .settings:
                 nil
             }
@@ -171,7 +171,7 @@ struct Remover {
                         item: item,
                         bytes: 0,
                         exists: item == .permissions
-                            ? domain?["AndrewDictate.onboardingCompleted"] as? Bool == true
+                            ? domain?["Muninn.onboardingCompleted"] as? Bool == true
                             : domain?.isEmpty == false
                     )
                 }

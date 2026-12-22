@@ -21,7 +21,7 @@ final class RecordWithTests: XCTestCase {
             isRecording: false)
 
         XCTAssertEqual(choices.map(\.model), [.parakeetV3])
-        XCTAssertEqual(choices.first?.title, "parakeet v3")
+        XCTAssertEqual(choices.first?.title, "Parakeet v3")
     }
 
     func testTwoModelsOnThisMacListTheOneThatIsNotTheDefault() {
@@ -31,7 +31,7 @@ final class RecordWithTests: XCTestCase {
             isRecording: false)
 
         XCTAssertEqual(choices, [
-            RecordWith.Choice(model: .whisperLargeV3Turbo, title: "whisper turbo"),
+            RecordWith.Choice(model: .whisperLargeV3Turbo, title: "Whisper turbo"),
         ])
     }
 

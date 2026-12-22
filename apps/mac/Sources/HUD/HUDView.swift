@@ -21,21 +21,21 @@ enum HUDWaveMotion {
 }
 
 /// the colours the lamp burns in: a pale, a middle and a deep, mixed by its
-/// brightness. gold means working; the attention colour is a meeting with a
-/// problem, and never gold (BrandUI).
+/// brightness. bone means working; the attention colour is a meeting with a
+/// problem, and never bone (BrandUI).
 struct LampPalette: Equatable, Sendable {
     let pale: [Double]
     let mid: [Double]
     let deep: [Double]
 
-    // the lamp burns the brand's gold, not a second copy of it.
-    static let gold = LampPalette(
-        pale: BrandUI.goldPaleRGB,
-        mid: BrandUI.goldRGB,
-        deep: BrandUI.goldDeepRGB
+    // the lamp burns the brand's bone, not a second copy of it.
+    static let bone = LampPalette(
+        pale: BrandUI.bonePaleRGB,
+        mid: BrandUI.boneRGB,
+        deep: BrandUI.boneDeepRGB
     )
     /// the app's one attention colour in the middle, with a paler and a
-    /// deeper one either side of it, the way the gold has.
+    /// deeper one either side of it, the way the bone has.
     static let attention = LampPalette(
         pale: [246, 184, 168],
         mid: BrandUI.attentionRGB,
@@ -44,7 +44,7 @@ struct LampPalette: Equatable, Sendable {
 }
 
 /// what sits under the lamp line so it survives a light background. a bare
-/// gold line is a lamp on black and an underline on a white page.
+/// bone line is a lamp on black and an underline on a white page.
 ///
 /// the HUD ships `.painted` (2026-09-22), standing on `.smoke`. the others
 /// remain for the lamp lab, where they are the comparison it was chosen
@@ -62,9 +62,9 @@ enum LampGround: String, CaseIterable {
     /// pill uses, so one can morph into the other
     case glass
     /// the line itself is the glass: a wavy ribbon of Liquid Glass with the
-    /// gold light shining up through it, smoke under both
+    /// bone light shining up through it, smoke under both
     case ribbon
-    /// the ribbon with the light *inside* it: a bright gold fill in the
+    /// the ribbon with the light *inside* it: a bright bone fill in the
     /// ribbon's own outline, under regular glass, which refracts it
     case ribbonLit
     /// the same lit ribbon under clear glass, which lets more of the light
@@ -119,13 +119,13 @@ extension LampGround: Identifiable {
 
     var label: String {
         switch self {
-        case .bare: "bare line"
-        case .smoke: "smoke"
-        case .glass: "glass sliver"
-        case .ribbon: "ribbon, tinted"
-        case .ribbonLit: "ribbon, lit inside"
-        case .ribbonClear: "clear, lit inside"
-        case .painted: "glass, drawn"
+        case .bare: "Bare Line"
+        case .smoke: "Smoke"
+        case .glass: "Glass Sliver"
+        case .ribbon: "Ribbon, Tinted"
+        case .ribbonLit: "Ribbon, Lit Inside"
+        case .ribbonClear: "Clear, Lit Inside"
+        case .painted: "Glass, Drawn"
         }
     }
 
@@ -182,7 +182,7 @@ final class HUDViewModel: ObservableObject {
     /// when it last changed: its rise and its cool-out run from here.
     @Published private(set) var meetingLightChangedAt = Date()
     /// the colour it was last lit in, so a problem goes out in red.
-    @Published private(set) var meetingPalette: LampPalette = .gold
+    @Published private(set) var meetingPalette: LampPalette = .bone
 
     private var audioRecorder: AudioRecorder?
     private var levelSamplingTask: Task<Void, Never>?
@@ -264,7 +264,7 @@ final class HUDViewModel: ObservableObject {
         meetingLightChangedAt = Date()
         switch light {
         case .ember, .steady:
-            meetingPalette = .gold
+            meetingPalette = .bone
         case .problem:
             meetingPalette = .attention
         case .off, .coolingOut:
@@ -385,7 +385,15 @@ final class HUDViewModel: ObservableObject {
         let attack = 1 - exp(-interval / 0.040)
         let release = 1 - exp(-interval / 0.200)
         let gain = shaped > loudness ? attack : release
-        loudness += (shaped - loudness) * Float(gain)
+        let next = loudness + (shaped - loudness) * Float(gain)
+        // published, so every write redraws the whole lamp, thirty times a
+        // second: a step too small to see — a held note, a quiet room — is
+        // not written. under the gate the release still lands on nothing.
+        if abs(next - loudness) > 0.002 {
+            loudness = next
+        } else if shaped == 0, loudness != 0 {
+            loudness = 0
+        }
     }
 }
 
@@ -457,7 +465,7 @@ struct HUDView: View {
         .environment(\.appearsActive, true)
     }
 
-    private func lampLine(phase: GoldRippleLine.Phase) -> some View {
+    private func lampLine(phase: BoneRippleLine.Phase) -> some View {
         LampLine(
             phase: phase,
             loudness: viewModel.loudness,
@@ -481,11 +489,11 @@ struct HUDView: View {
         case .off:
             EmptyView()
         case .ember:
-            meetingLine(phase: .ember, palette: .gold)
+            meetingLine(phase: .ember, palette: .bone)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Starting the meeting recording")
         case .steady:
-            meetingLine(phase: .pilot, palette: .gold)
+            meetingLine(phase: .pilot, palette: .bone)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Recording a meeting")
         case .problem:
@@ -506,7 +514,7 @@ struct HUDView: View {
     }
 
     private func meetingLine(
-        phase: GoldRippleLine.Phase,
+        phase: BoneRippleLine.Phase,
         palette: LampPalette,
         loudness: Float = 0
     ) -> some View {
@@ -538,9 +546,9 @@ struct HUDTextPill: View {
     var buttonSize: CGSize?
     var onButton: () -> Void = {}
     var onElsewhere: () -> Void = {}
-    /// dark glass: gold-tinted glass went light over a light page and took
-    /// the pale gold text with it (lamp lab, 2026-09-21). the lab can still
-    /// try the gold.
+    /// dark glass: bone-tinted glass went light over a light page and took
+    /// the pale bone text with it (lamp lab, 2026-09-21). the lab can still
+    /// try the bone.
     static let darkTint = BrandUI.black.opacity(0.35)
     var glassTint: Color = HUDTextPill.darkTint
 
@@ -566,7 +574,7 @@ struct HUDTextPill: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(message)
             .font(Font(HUDLayoutEngine.primaryFont))
-            .foregroundStyle(BrandUI.goldPale)
+            .foregroundStyle(BrandUI.bonePale)
             .lineLimit(lineCount)
             .lineSpacing(HUDLayoutEngine.wrappedLineSpacing)
             .truncationMode(.tail)
@@ -577,11 +585,11 @@ struct HUDTextPill: View {
             .frame(width: size.width, height: size.height)
             // real Liquid Glass: it samples whatever is behind the panel
             // and draws its own edge, which retired the NSVisualEffectView
-            // + maskImage workaround and the hand-drawn gold stroke. proven
+            // + maskImage workaround and the hand-drawn bone stroke. proven
             // over a borderless non-activating panel by a screenshot spike
             // before betting the HUD on it (ADR 0037). tinted toward the
-            // brand black, not gold: the pill carries every exceptional
-            // sentence, and gold-on-gold vanished over a white document.
+            // brand black, not bone: the pill carries every exceptional
+            // sentence, and bone-on-bone vanished over a white document.
             .glassEffect(
                 .regular.tint(glassTint),
                 in: shape
@@ -600,7 +608,7 @@ struct HUDTextPill: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(message)
                 .font(Font(HUDLayoutEngine.primaryFont))
-                .foregroundStyle(BrandUI.goldPale)
+                .foregroundStyle(BrandUI.bonePale)
                 .lineLimit(lineCount)
                 .lineSpacing(HUDLayoutEngine.wrappedLineSpacing)
                 .truncationMode(.tail)
@@ -623,20 +631,20 @@ struct HUDTextPill: View {
 }
 
 /// the pill's one button: a capsule of the pill's own glass, set into it,
-/// its word in the pill's pale gold a step heavier. quiet on purpose, the
+/// its word in the pill's pale bone a step heavier. quiet on purpose, the
 /// way the owner wants every button on the hud: no system blue, no fill
 /// that shouts over the sentence it answers.
 struct HUDPillButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Font(HUDLayoutEngine.buttonFont))
-            .foregroundStyle(BrandUI.goldPale)
+            .foregroundStyle(BrandUI.bonePale)
             .lineLimit(1)
             .fixedSize()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .contentShape(Capsule())
             .glassEffect(
-                .regular.tint(BrandUI.goldPale.opacity(0.10)).interactive(),
+                .regular.tint(BrandUI.bonePale.opacity(0.10)).interactive(),
                 in: Capsule()
             )
             .opacity(configuration.isPressed ? 0.72 : 1)
@@ -648,11 +656,11 @@ struct HUDPillButtonStyle: ButtonStyle {
 /// so the bloom, drawn by the canvas, spills over the capsule's edge instead
 /// of being clipped by it.
 struct LampLine: View {
-    let phase: GoldRippleLine.Phase
+    let phase: BoneRippleLine.Phase
     let loudness: Float
     let startedAt: Date
     var isLocked = false
-    var palette: LampPalette = .gold
+    var palette: LampPalette = .bone
     var ground: LampGround = .shipped
     /// set both to let the sliver morph into another glass shape in the
     /// same `GlassEffectContainer`
@@ -665,7 +673,7 @@ struct LampLine: View {
     static let ribbonLength: CGFloat = 112
 
     var body: some View {
-        GoldRippleLine(
+        BoneRippleLine(
             phase: phase,
             loudness: loudness,
             startedAt: startedAt,
@@ -733,7 +741,7 @@ struct LampLine: View {
             )
             // lit inside: the fill under the glass is the light, so the
             // tint only warms the glass instead of painting it
-            let tint = GoldRippleLine.tint(brightness: brightness)
+            let tint = BoneRippleLine.tint(brightness: brightness)
                 .opacity(
                     ground.litInside
                         ? 0.06 + 0.30 * min(brightness, 1)
@@ -792,7 +800,7 @@ struct LampLine: View {
                 height: Self.glassSize.height
             )
             .glassEffect(
-                .regular.tint(BrandUI.gold.opacity(0.10)),
+                .regular.tint(BrandUI.bone.opacity(0.10)),
                 in: Capsule()
             )
         if let glassID, let glassNamespace {
@@ -804,7 +812,7 @@ struct LampLine: View {
     #endif
 }
 
-/// where the lamp is in its life, as numbers: the same pose drives the gold
+/// where the lamp is in its life, as numbers: the same pose drives the bone
 /// line and, in the ribbon variant, the glass shape over it.
 struct LampPose {
     var heat = 0.0
@@ -820,7 +828,7 @@ struct LampPose {
     static let emberHeat = 0.20
 
     static func at(
-        phase: GoldRippleLine.Phase,
+        phase: BoneRippleLine.Phase,
         elapsed: TimeInterval,
         date: Date
     ) -> LampPose {
@@ -882,7 +890,7 @@ struct WaveRibbonShape: Shape {
     let thickness: CGFloat
 
     func path(in rect: CGRect) -> Path {
-        GoldRippleLine.wavePath(
+        BoneRippleLine.wavePath(
             cx: rect.midX,
             cy: rect.midY,
             half: max(half, 0.5),
@@ -900,11 +908,11 @@ struct WaveRibbonShape: Shape {
 }
 #endif
 
-/// the lamp: a bare gold line, bolted in place. flat ember when silent,
+/// the lamp: a bare bone line, bolted in place. flat ember when silent,
 /// waving when voice hits it, tungsten color shift riding the loudness.
 /// entrance and exit are CRT gestures — expands from a point on ignite,
 /// collapses back into a hot dot on release. it never translates.
-struct GoldRippleLine: View {
+struct BoneRippleLine: View {
     enum Phase: Equatable {
         /// prewarming: dim line breathing slowly, no wave
         case ember
@@ -922,7 +930,7 @@ struct GoldRippleLine: View {
     let startedAt: Date
     /// double-tap lock: the key is no longer held, so the ends get pinned.
     var isLocked = false
-    var palette: LampPalette = .gold
+    var palette: LampPalette = .bone
     /// only `.smoke` is drawn here: the rest of a ground is `LampLine`'s.
     var ground: LampGround
     /// false when a glass ribbon is the lamp: no line and no hot core, only
@@ -953,9 +961,9 @@ struct GoldRippleLine: View {
         HUDWaveMotion.strokeWidth * 2.2
 
     #if DEBUG
-    // the lab's glass ribbons tint themselves in the gold.
-    private static let paleRGB = LampPalette.gold.pale
-    private static let deepRGB = LampPalette.gold.deep
+    // the lab's glass ribbons tint themselves in the bone.
+    private static let paleRGB = LampPalette.bone.pale
+    private static let deepRGB = LampPalette.bone.deep
     #endif
 
     var body: some View {
@@ -1115,7 +1123,7 @@ struct GoldRippleLine: View {
                 }
 
                 if innerLight {
-                    // the light under the glass: full ribbon width, gold
+                    // the light under the glass: full ribbon width, bone
                     // going pale with brightness, a white-hot core when
                     // loud. the glass refracts it into a lit tube.
                     let glow = min(heat * (0.45 + 0.55 * level), 1)
@@ -1315,7 +1323,7 @@ struct GoldRippleLine: View {
     }
 
     /// locked capture holds no key, so the line reads as bolted down: one
-    /// small dot off each end, same gold, no motion of their own.
+    /// small dot off each end, same bone, no motion of their own.
     private func drawLockDots(
         in context: inout GraphicsContext,
         cx: CGFloat,
@@ -1423,7 +1431,7 @@ struct GoldRippleLine: View {
 
     #if DEBUG
     /// the lamp's colour at a brightness, for anything outside the canvas
-    /// that wants to glow the same gold — the glass ribbon's tint.
+    /// that wants to glow the same bone — the glass ribbon's tint.
     static func tint(brightness b: Double) -> Color {
         let t = min(max(b, 0), 1)
         return Color(

@@ -12,9 +12,9 @@ final class MeetingQuestionTests: XCTestCase {
         let question = MeetingQuestion(.record("zoom"))
 
         XCTAssertEqual(question, .record(app: "zoom"))
-        XCTAssertEqual(question.text, "call in zoom — record it?")
-        XCTAssertEqual(question.button, "record")
-        XCTAssertEqual(question.buttonLabel, "record the call in zoom")
+        XCTAssertEqual(question.text, "Call in Zoom — record it?")
+        XCTAssertEqual(question.button, "Record")
+        XCTAssertEqual(question.buttonLabel, "Record the call in Zoom")
         XCTAssertEqual(question.lasts, .seconds(15))
     }
 
@@ -22,18 +22,18 @@ final class MeetingQuestionTests: XCTestCase {
         let question = MeetingQuestion(.stop("zoom"))
 
         XCTAssertEqual(question, .stopAfterCall(app: "zoom"))
-        XCTAssertEqual(question.text, "call ended — stop recording?")
-        XCTAssertEqual(question.button, "stop")
-        XCTAssertEqual(question.buttonLabel, "stop recording")
+        XCTAssertEqual(question.text, "Call ended — stop recording?")
+        XCTAssertEqual(question.button, "Stop")
+        XCTAssertEqual(question.buttonLabel, "Stop recording")
         XCTAssertEqual(question.lasts, .seconds(30))
     }
 
     func testTheNudgeAsksOnThePillForThirtySeconds() {
         let question = MeetingQuestion.stillRecording
 
-        XCTAssertEqual(question.text, "still recording?")
-        XCTAssertEqual(question.button, "stop")
-        XCTAssertEqual(question.buttonLabel, "stop recording")
+        XCTAssertEqual(question.text, "Still recording?")
+        XCTAssertEqual(question.button, "Stop")
+        XCTAssertEqual(question.buttonLabel, "Stop recording")
         XCTAssertEqual(question.lasts, .seconds(30))
     }
 

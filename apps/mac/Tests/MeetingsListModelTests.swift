@@ -19,6 +19,106 @@ final class MeetingsListModelTests: XCTestCase {
         )
     }
 
+    private func meeting(
+        under task: String,
+        at seconds: TimeInterval
+    ) -> MeetingSummary {
+        MeetingSummary(
+            fileURL: URL(fileURLWithPath: "/tmp/tasks/\(task)/context/meetings/\(Int(seconds)).md"),
+            app: "zoom",
+            started: Date(timeIntervalSince1970: seconds),
+            duration: .seconds(600),
+            complete: true,
+            gapCount: 0,
+            recovered: false
+        )
+    }
+
+    // MARK: - by task
+
+    /// the ones waiting to be put somewhere, then the task that met last.
+    func testMeetingsAreGroupedByTheTaskThatMetLast() {
+        let old = meeting(under: "task_2_new", at: 1_000)
+        let billing = meeting(under: "task_1_billing", at: 3_000)
+        let billingBefore = meeting(under: "task_1_billing", at: 500)
+        let loose = meeting(app: "zoom", at: 10)
+        let model = MeetingsListModel { [billing, old, billingBefore, loose] }
+
+        XCTAssertTrue(model.isGrouped)
+        XCTAssertEqual(
+            model.groups.map { $0.task?.name }, [nil, "task_1_billing", "task_2_new"])
+        XCTAssertEqual(model.groups[1].meetings, [billing, billingBefore])
+    }
+
+    func testAListWithNothingFiledIsNotGrouped() {
+        let model = MeetingsListModel { [self.meeting(app: "zoom", at: 10)] }
+
+        XCTAssertFalse(model.isGrouped)
+    }
+
+    func testAWordOfTheTasksNameNarrowsThePile() {
+        let billing = meeting(under: "task_1_billing", at: 3_000)
+        let login = meeting(under: "task_2_login", at: 2_000)
+        let model = MeetingsListModel { [billing, login] }
+
+        model.query = "billing"
+
+        XCTAssertEqual(model.filtered, [billing])
+    }
+
+    func testAFoldedGroupOpensForASearch() throws {
+        let model = MeetingsListModel { [self.meeting(under: "task_1_billing", at: 3_000)] }
+        let group = try XCTUnwrap(model.groups.first)
+
+        model.toggle(group)
+        XCTAssertTrue(model.isFolded(group))
+
+        model.query = "billing"
+        XCTAssertFalse(model.isFolded(group))
+    }
+
+    func testFilingMovesTheMeetingAndReadsTheFolderAgain() {
+        let loose = meeting(app: "zoom", at: 10)
+        let filed = meeting(under: "task_1_billing", at: 10)
+        let task = MeetingTask(folder: URL(fileURLWithPath: "/tmp/tasks/task_1_billing"))
+        var asked: [String] = []
+        let model = MeetingsListModel(
+            tasks: { [task] },
+            file: { asked.append("\($0.lastPathComponent) \($1?.name ?? "none")") },
+            load: { asked.isEmpty ? [loose] : [filed] }
+        )
+        XCTAssertTrue(model.canFile(loose))
+
+        model.file(loose, under: task)
+
+        XCTAssertEqual(asked, ["zoom-10.md task_1_billing"])
+        XCTAssertEqual(model.items, [filed])
+        XCTAssertNil(model.failure)
+    }
+
+    /// a move that did not happen must not look like one that did.
+    func testAFilingThatFailsSaysWhyAndTheRowStays() {
+        let loose = meeting(app: "zoom", at: 10)
+        let task = MeetingTask(folder: URL(fileURLWithPath: "/tmp/tasks/task_1_billing"))
+        let model = MeetingsListModel(
+            tasks: { [task] },
+            file: { _, _ in throw MeetingCoordinator.FilingFailure.noSuchTask },
+            load: { [loose] }
+        )
+
+        model.file(loose, under: task)
+
+        XCTAssertEqual(model.failure, "Couldn’t file that one — the task's folder is gone.")
+        XCTAssertEqual(model.items, [loose])
+    }
+
+    func testWithNoTasksFolderNothingCanBeFiled() {
+        let loose = meeting(app: "zoom", at: 10)
+        let model = MeetingsListModel(file: { _, _ in }, load: { [loose] })
+
+        XCTAssertFalse(model.canFile(loose))
+    }
+
     func testTheAppNameNarrowsThePile() {
         let zoom = meeting(app: "zoom", at: 1_000_000)
         let chrome = meeting(app: "chrome", at: 2_000_000)

@@ -332,6 +332,7 @@ extension SpeechModel {
         switch self {
         case .parakeetV2: .v2
         case .parakeetV3: .v3
+        case .parakeetUltra: .ultra
         case .whisperLargeV3, .whisperLargeV3Turbo, .whistle: nil
         }
     }
@@ -340,7 +341,7 @@ extension SpeechModel {
         let model: SpeechModel
 
         var errorDescription: String? {
-            "\(model.shortName) is not a parakeet model"
+            "\(model.shortName) is not a Parakeet model"
         }
     }
 }

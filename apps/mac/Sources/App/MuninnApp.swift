@@ -6,7 +6,7 @@ extension Notification.Name {
     /// the menu bar can say where it is. The bundle id is interpolated
     /// because this is a machine-wide bus: the development build and the
     /// release build must not answer each other.
-    static let andrewDictateAlreadyRunning = Notification.Name(
+    static let muninnAlreadyRunning = Notification.Name(
         "\(AppIdentity.bundleID).alreadyRunning"
     )
 }
@@ -42,7 +42,7 @@ final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
         // it cannot say anything itself — it is about to be gone — so the
         // copy that is running draws the pill.
         DistributedNotificationCenter.default().postNotificationName(
-            .andrewDictateAlreadyRunning,
+            .muninnAlreadyRunning,
             object: nil,
             deliverImmediately: true
         )
@@ -71,12 +71,8 @@ final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
 
 @main
 @MainActor
-struct AndrewDictateApp: App {
+struct MuninnApp: App {
     @StateObject private var coordinator = DictationCoordinator()
-    @StateObject private var updates = DailyUpdateCheck.live()
-    /// what clicking the update line does: a brew install runs the upgrade
-    /// and the line follows it; a dmg install opens the releases page.
-    @StateObject private var updateHandOff = UpdateHandOff.live()
     @NSApplicationDelegateAdaptor(AppLifecycleDelegate.self)
     private var lifecycleDelegate
 
@@ -84,33 +80,96 @@ struct AndrewDictateApp: App {
     /// sentence: what the meeting is doing, or the call nobody records.
     private var menuBarLabel: String {
         if coordinator.needsAttention {
-            return "Andrew Dictate — setup needed"
+            return "Muninn — setup needed"
         }
         if let meeting = coordinator.meetings.phase.spoken {
-            return "Andrew Dictate — \(meeting)"
+            return "Muninn — \(meeting)"
         }
         if let call = coordinator.unrecordedCall {
-            return "Andrew Dictate — call in \(call), not recording"
+            return "Muninn — call in \(MeetingApps.displayName(call)), not recording"
         }
-        return "Andrew Dictate"
+        return "Muninn"
     }
 
-    /// `record a meeting`, and under it `record with ▸` when another meeting
-    /// model is on this mac: the models other than the default, for this one
-    /// meeting. the submenu is the same menu's second line, so it comes and
-    /// goes with it and never shows while a meeting records.
+    /// `record meeting`, then `record meeting for task ▸` once there are
+    /// tasks. holding ⌥ turns `record meeting` into `record with ▸` when
+    /// another meeting model is on this mac: the models other than the
+    /// default, for this one meeting. they come and go with the record row,
+    /// so none shows while a meeting records.
     @ViewBuilder
     private var recordAMeeting: some View {
-        Button("record a meeting") {
-            coordinator.startMeeting()
+        let others = coordinator.recordWithChoices
+        if others.isEmpty {
+            Button("Record Meeting") {
+                coordinator.startMeeting()
+            }
+        } else {
+            Button("Record Meeting") {
+                coordinator.startMeeting()
+            }
+            .modifierKeyAlternate(.option) {
+                Menu("Record Meeting With") {
+                    ForEach(others, id: \.model) { choice in
+                        Button(choice.title) {
+                            coordinator.startMeeting(model: choice.model)
+                        }
+                    }
+                }
+            }
         }
 
-        let others = coordinator.recordWithChoices
-        if !others.isEmpty {
-            Menu("record with") {
-                ForEach(others, id: \.model) { choice in
-                    Button(choice.title) {
-                        coordinator.startMeeting(model: choice.model)
+        let tasks = coordinator.meetingTasks.prefix(Self.tasksInTheMenu)
+        if !tasks.isEmpty {
+            Menu("Record Meeting for Task") {
+                ForEach(tasks) { task in
+                    Button(task.name) {
+                        coordinator.startMeeting(task: task)
+                    }
+                }
+            }
+        }
+    }
+
+    /// the first line of the menu. a meeting's own line takes over while
+    /// there is one, and a call nobody records has its own, so this is
+    /// dictation's: its state, or how to start when it is ready.
+    private var statusLine: String? {
+        if coordinator.meetings.phase.menuLine(elapsed: coordinator.meetings.elapsed) != nil
+            || coordinator.unrecordedCall != nil {
+            return nil
+        }
+        if coordinator.needsAttention {
+            return "Setup isn’t finished"
+        }
+        if coordinator.state == .idle {
+            return "Ready — hold \(coordinator.settings.dictationHotkey.displayName) to dictate"
+        }
+        return coordinator.state.displayName
+    }
+
+    /// the newest few: a call is about what you are working on now, and a
+    /// menu taller than the screen helps nobody. history lists every task.
+    private static let tasksInTheMenu = 20
+
+    /// what the meeting being recorded is about. the pill and the shortcut
+    /// start one without asking, so it is picked here, or changed, for as
+    /// long as it records.
+    @ViewBuilder
+    private var taskOfThisMeeting: some View {
+        let picked = coordinator.meetings.task
+        let tasks = coordinator.meetingTasks.prefix(Self.tasksInTheMenu)
+        if picked != nil || !tasks.isEmpty {
+            Menu(picked.map { "Task: \($0.name)" } ?? "File Under Task") {
+                ForEach(tasks) { task in
+                    Button(task.name) {
+                        coordinator.meetings.file(under: task)
+                    }
+                    .disabled(task == picked)
+                }
+                if picked != nil {
+                    Divider()
+                    Button("No Task") {
+                        coordinator.meetings.file(under: nil)
                     }
                 }
             }
@@ -123,18 +182,18 @@ struct AndrewDictateApp: App {
             // itself stays untouched — the logo is the logo (ADR 0013) — so the
             // marker goes in the menu instead.
             if Capabilities.current.announcesItself {
-                Text("dev build — \(AppIdentity.bundleID)")
+                Text("Dev build — \(AppIdentity.bundleID)")
                     .foregroundStyle(.secondary)
                     .disabled(true)
                 Divider()
             }
 
-            // Only when it is *not* ready. A line reading "ready" forever is
-            // furniture; a line that appears when the model is still loading
-            // is the one thing the badge cannot tell you, because prewarming
-            // and idle draw the same icon.
-            if coordinator.state != .idle {
-                Text(coordinator.state.displayName)
+            // the menu opens on where things stand: a meeting's line or a
+            // call's when there is one, otherwise dictation's state, and when
+            // that is ready, how to start. prewarming and idle draw the same
+            // badge, so this line is the one place that tells them apart.
+            if let line = statusLine {
+                Text(line)
                     .foregroundStyle(.secondary)
                     .disabled(true)
             }
@@ -159,15 +218,17 @@ struct AndrewDictateApp: App {
             // for the model. dictation's row goes, because dictation is
             // refused until you stop.
             if coordinator.meetings.isRecording {
-                Button("stop recording") {
+                Button("Stop Recording") {
                     coordinator.stopMeeting()
                 }
                 .keyboardShortcut(".", modifiers: [.command, .shift])
 
+                taskOfThisMeeting
+
                 Button(
                     coordinator.isLiveTranscriptShown
-                        ? "hide live transcript"
-                        : "live transcript"
+                        ? "Hide Live Transcript"
+                        : "Show Live Transcript"
                 ) {
                     coordinator.toggleLiveTranscript()
                 }
@@ -177,7 +238,7 @@ struct AndrewDictateApp: App {
                 // with it for as long as the call lasts, the way it leads
                 // with a recording while one runs.
                 if let call = coordinator.unrecordedCall {
-                    Text("call in \(call) · not recording")
+                    Text("Call in \(MeetingApps.displayName(call)) · not recording")
                         .foregroundStyle(.secondary)
                         .disabled(true)
 
@@ -188,8 +249,21 @@ struct AndrewDictateApp: App {
                 // for ten minutes it is the thing you came back for; after
                 // that the menu is the hand it was.
                 if coordinator.showsLastMeetingRow {
-                    Button("show last meeting in finder") {
+                    Button("Show Last Meeting in Finder") {
                         coordinator.revealLastMeeting()
+                    }
+
+                    // one the pill or the shortcut started has no task yet,
+                    // and now is when you know which it was.
+                    let tasks = coordinator.meetingTasks.prefix(Self.tasksInTheMenu)
+                    if coordinator.lastMeeting?.task == nil, !tasks.isEmpty {
+                        Menu("File Last Meeting Under") {
+                            ForEach(tasks) { task in
+                                Button(task.name) {
+                                    coordinator.fileLastMeeting(under: task)
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -197,19 +271,19 @@ struct AndrewDictateApp: App {
                 // watched it mishear a name. Everything else the app can do
                 // is configuration or curiosity, and lives in settings
                 // (ADR 0030).
-                Button("fix a word…") {
+                Button("Correct a Word…") {
                     coordinator.openWordFixer()
                 }
                 .disabled(coordinator.lastHeard == nil)
                 // the only disabled case left is an empty archive, and a
                 // dead row with no sentence explains nothing.
-                .help("after your first dictation — this teaches andrew the word it got wrong.")
+                .help("After your first dictation, this teaches Muninn a word it got wrong.")
 
                 // the second time-sensitive row, and it disappears on its
                 // own: the samples of the sentence the model threw on are
                 // still in memory for two minutes.
                 if coordinator.canRetryLastFailure {
-                    Button("try that again") {
+                    Button("Try That Again") {
                         coordinator.retryLastFailure()
                     }
                 }
@@ -218,7 +292,7 @@ struct AndrewDictateApp: App {
                 // just learned from your fixes, taken back in one click for
                 // two minutes. after that it is a row in the dictionary tab.
                 if let learned = coordinator.undoableLearning {
-                    Button("undo learned: \(learned.right)") {
+                    Button("Undo Learning “\(learned.right)”") {
                         coordinator.undoLearning()
                     }
                 }
@@ -234,7 +308,7 @@ struct AndrewDictateApp: App {
                 // one row, and only while it is needed: the tap would not
                 // open, and the window that can fix it was closed.
                 if coordinator.meetingsNeedAttention {
-                    Button("fix system audio…") {
+                    Button("Fix System Audio…") {
                         coordinator.runOnboardingAgain(
                             scope: .meetingsOnly, openAt: .permissions)
                     }
@@ -243,32 +317,30 @@ struct AndrewDictateApp: App {
 
             Divider()
 
-            SettingsLink {
-                Text("settings…")
-            }
-            .keyboardShortcut(",")
+            OpenMainWindowButton(title: "Open Muninn")
+                .keyboardShortcut(",")
 
             // Zero rows when everything works, one click when it does not.
             // SPEC §5 makes settings the router; this is the shortcut for the
             // case where the user has no reason to go looking.
             if coordinator.needsAttention {
-                Button("finish setup") {
+                Button("Finish Setup…") {
                     coordinator.runOnboardingAgain()
                 }
             }
 
             if Capabilities.current.canResetInPlace {
-                Button("reset & relaunch (dev)") {
+                Button("Reset & Relaunch (Dev)") {
                     coordinator.resetInPlaceForDevelopment()
                 }
             }
 
             #if DEBUG
             if Capabilities.current.hasLampLab {
-                Button("lamp lab (dev)") {
+                Button("Lamp Lab (Dev)") {
                     coordinator.openLampLab()
                 }
-                Button("rehearse the lamp (dev)") {
+                Button("Rehearse the Lamp (Dev)") {
                     coordinator.rehearseHUDForDevelopment()
                 }
             }
@@ -276,76 +348,120 @@ struct AndrewDictateApp: App {
 
             Divider()
 
-            // a newer version is a line here and nothing else (ADR 0043):
-            // no dot on the badge, because a dot means the app needs you
-            // and an old version still works. a meeting owns the menu while
-            // it runs, so the line waits for it. once clicked, the line is
-            // the upgrade's progress: the menu is where the click was.
-            if let line = updateHandOff.state(offering: updates.line),
-               !coordinator.meetings.isRecording {
-                Button(line.title) {
-                    updateHandOff.click(offering: updates.line)
-                }
-                .disabled(!line.isEnabled)
-            }
-
             // back from settings (reversing part of ADR 0030, recorded in
             // 0034): the mac-standard home for a menu bar app's identity.
-            Button("about Andrew Dictate") {
+            // ⌥ turns it into copy diagnostics: what a friend sends instead
+            // of a story, the last fifty presses and how each ended, never a
+            // word of what was said. a tool for a bad day, so it is out of
+            // sight on the others, the way about this mac hides system
+            // information.
+            Button("About Muninn") {
                 coordinator.openAbout()
             }
-
-            // what a friend sends instead of a story: the last fifty
-            // presses and how each ended, never a word of what was said.
-            Button("copy diagnostics") {
-                coordinator.copyDiagnostics()
+            .modifierKeyAlternate(.option) {
+                Button("Copy Diagnostics") {
+                    coordinator.copyDiagnostics()
+                }
             }
 
-            Button("quit Andrew Dictate") {
+            Button("Quit Muninn") {
                 NSApp.terminate(nil)
             }
             .keyboardShortcut("q")
         } label: {
             // the badge wears what the coordinator says it is: a take, a
             // meeting's rim, a call nobody records, or a setup gap.
-            Image(
-                nsImage: MenuBarBrandIcon.image(for: coordinator.badgeLook)
-            )
-            .accessibilityLabel(menuBarLabel)
-            .task {
-                lifecycleDelegate.onReopen = { [weak coordinator] in
-                    coordinator?.handleReopen()
-                }
-                lifecycleDelegate.onTerminate = { [weak coordinator] in
-                    coordinator?.prepareToQuit() ?? .terminateNow
-                }
-                // busy is anything but idle: loading the model, a take, a
-                // meeting. the check waits for the next tick; a click on
-                // the line is refused.
-                let isBusy = { [weak coordinator] in
-                    guard let coordinator else {
-                        return true
-                    }
-                    return coordinator.state != .idle
-                        || coordinator.meetings.isRecording
-                }
-                updates.start(isBusy: isBusy)
-                updateHandOff.isBusy = isBusy
-            }
+            MenuBarBadge(
+                coordinator: coordinator,
+                lifecycleDelegate: lifecycleDelegate,
+                accessibilityLabel: menuBarLabel)
         }
 
-        // the system settings scene, not a hand-rolled window: pane chrome,
-        // per-pane window title, and dimmed traffic lights come free, and
-        // they're what the HIG asks of a settings window (ADR 0036).
-        Settings {
+        // the app's one window, the way raycast keeps one: muninn lives in
+        // the menu bar, and this is where you go to look something up or
+        // change it. it never opens on its own at launch; the menu, ⌘, and
+        // opening muninn again from spotlight or finder bring it up.
+        Window("Muninn", id: MainWindow.id) {
             SettingsView(
                 coordinator: coordinator,
                 meetingsLoader: {
                     MeetingTranscriptFile.listAll(
-                        in: coordinator.settings.meetingsFolder)
+                        in: coordinator.settings.meetingsFolder,
+                        tasks: coordinator.meetingTasks)
                 }
             )
+            .modifier(MainWindow.DockWhileOpen())
         }
-        .windowResizability(.contentSize)
+        .windowResizability(.contentMinSize)
+        .defaultSize(width: 1000, height: 720)
+        .defaultLaunchBehavior(.suppressed)
+        .commands {
+            CommandGroup(replacing: .appSettings) {
+                OpenMainWindowButton(title: "Settings…")
+                    .keyboardShortcut(",")
+            }
+        }
+    }
+}
+
+/// the badge in the menu bar, and the one view that is always there to
+/// hear a reopen: opening muninn from spotlight or finder while it runs
+/// shows setup if it is unfinished, and the main window otherwise.
+private struct MenuBarBadge: View {
+    @ObservedObject var coordinator: DictationCoordinator
+    let lifecycleDelegate: AppLifecycleDelegate
+    let accessibilityLabel: String
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        // the badge wears what the coordinator says it is: a take, a
+        // meeting's rim, a call nobody records, or a setup gap.
+        Image(nsImage: MenuBarBrandIcon.image(for: coordinator.badgeLook))
+            .accessibilityLabel(accessibilityLabel)
+            .task {
+                lifecycleDelegate.onReopen = { [weak coordinator, openWindow] in
+                    guard let coordinator, !coordinator.handleReopen() else { return }
+                    MainWindow.open(with: openWindow)
+                }
+                lifecycleDelegate.onTerminate = { [weak coordinator] in
+                    coordinator?.prepareToQuit() ?? .terminateNow
+                }
+            }
+    }
+}
+
+private struct OpenMainWindowButton: View {
+    let title: String
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button(title) {
+            MainWindow.open(with: openWindow)
+        }
+    }
+}
+
+enum MainWindow {
+    static let id = "main"
+
+    @MainActor
+    static func open(with openWindow: OpenWindowAction) {
+        openWindow(id: id)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    /// muninn is in the dock and in ⌘-tab while its window is open, like
+    /// any app you are using, and back to the menu bar alone once it closes.
+    struct DockWhileOpen: ViewModifier {
+        func body(content: Content) -> some View {
+            content
+                .onAppear {
+                    NSApp.setActivationPolicy(.regular)
+                    NSApp.activate(ignoringOtherApps: true)
+                }
+                .onDisappear {
+                    NSApp.setActivationPolicy(.accessory)
+                }
+        }
     }
 }

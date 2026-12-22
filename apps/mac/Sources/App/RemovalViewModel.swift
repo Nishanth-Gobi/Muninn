@@ -49,7 +49,7 @@ final class RemovalViewModel: ObservableObject {
     }
 
     func sizeText(for entry: RemovalPlan.Entry) -> String {
-        entry.exists ? Self.formatted(entry.bytes) : "nothing kept"
+        entry.exists ? Self.formatted(entry.bytes) : "Nothing kept"
     }
 
     func toggle(_ item: RemovalPlan.Item) {
@@ -78,11 +78,11 @@ final class RemovalViewModel: ObservableObject {
             : details.joined(separator: "\n")
 
         if failed.isEmpty {
-            outcome = "removed. quitting."
+            outcome = "Removed. Quitting."
         } else {
-            outcome = "couldn’t remove: "
+            outcome = "Couldn’t remove: "
                 + failed.map(\.title).joined(separator: ", ")
-                + ". they’re still on disk."
+                + ". They’re still on disk."
         }
         return failed
     }

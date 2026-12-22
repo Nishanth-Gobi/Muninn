@@ -8,7 +8,7 @@ final class EnginePreparationStateTests: XCTestCase {
             EnginePreparationState.notStarted.pressedEarlyNotice(
                 downloadSize: "about 460 mb"
             ),
-            "downloading the speech model — about 460 mb"
+            "Downloading the speech model — about 460 mb"
         )
     }
 
@@ -16,7 +16,7 @@ final class EnginePreparationStateTests: XCTestCase {
         XCTAssertEqual(
             EnginePreparationState.downloading(progress: 0.42)
                 .pressedEarlyNotice(downloadSize: "about 460 mb"),
-            "downloading the speech model — 42%"
+            "Downloading the speech model — 42%"
         )
     }
 
@@ -24,12 +24,12 @@ final class EnginePreparationStateTests: XCTestCase {
         XCTAssertEqual(
             EnginePreparationState.downloading(progress: 1.4)
                 .pressedEarlyNotice(downloadSize: "about 460 mb"),
-            "downloading the speech model — 100%"
+            "Downloading the speech model — 100%"
         )
         XCTAssertEqual(
             EnginePreparationState.downloading(progress: -0.2)
                 .pressedEarlyNotice(downloadSize: "about 460 mb"),
-            "downloading the speech model — 0%"
+            "Downloading the speech model — 0%"
         )
     }
 
@@ -38,7 +38,7 @@ final class EnginePreparationStateTests: XCTestCase {
             EnginePreparationState.warmingUp.pressedEarlyNotice(
                 downloadSize: "about 460 mb"
             ),
-            "loading the speech model…"
+            "Loading the speech model…"
         )
     }
 

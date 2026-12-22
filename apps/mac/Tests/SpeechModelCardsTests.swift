@@ -15,7 +15,7 @@ final class SpeechModelCardsTests: XCTestCase {
     }
 
     func testOnlyWhistleSaysItIsExperimental() {
-        XCTAssertEqual(SpeechModel.whistle.badge, "experimental")
+        XCTAssertEqual(SpeechModel.whistle.badge, "Experimental")
         XCTAssertEqual(SpeechModel.allCases.filter { $0.badge != nil }, [.whistle])
     }
 
@@ -27,7 +27,7 @@ final class SpeechModelCardsTests: XCTestCase {
             XCTAssertFalse(model.trait(for: .meetings).isEmpty, "\(model)")
         }
         XCTAssertTrue(SpeechModel.whisperLargeV3.trait(for: .dictation).contains("slow"))
-        XCTAssertTrue(SpeechModel.parakeetV2.trait(for: .meetings).contains("english only"))
+        XCTAssertTrue(SpeechModel.parakeetV2.trait(for: .meetings).contains("English only"))
     }
 
     /// a meeting recorded with whistle names it in its manifest, and a
@@ -44,6 +44,6 @@ final class SpeechModelCardsTests: XCTestCase {
             default: .whisperLargeV3,
             isRecording: false)
 
-        XCTAssertEqual(choices, [RecordWith.Choice(model: .whistle, title: "whistle")])
+        XCTAssertEqual(choices, [RecordWith.Choice(model: .whistle, title: "Whistle")])
     }
 }

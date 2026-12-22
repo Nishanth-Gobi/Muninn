@@ -43,7 +43,7 @@ final class ArchiveSettingsModel: ObservableObject {
             // An unreadable archive is not an empty one, and showing zero
             // would be a lie with a delete button next to it.
             count = 0
-            failure = "couldn’t read what’s kept."
+            failure = "Couldn’t read what’s kept."
         }
     }
 
@@ -56,17 +56,16 @@ final class ArchiveSettingsModel: ObservableObject {
         locale: Locale = .autoupdatingCurrent
     ) -> String {
         guard count > 0, let oldest else {
-            return "this can’t be undone."
+            return "This can’t be undone."
         }
 
         let day = oldest
             .formatted(.dateTime.day().month(.abbreviated).locale(locale))
-            .lowercased()
 
         if count == 1 {
-            return "1 dictation, from \(day). this can’t be undone."
+            return "1 dictation, from \(day). This can’t be undone."
         }
-        return "\(count) dictations, back to \(day). this can’t be undone."
+        return "\(count) dictations, back to \(day). This can’t be undone."
     }
 
     func deleteEverything() {
@@ -77,7 +76,7 @@ final class ArchiveSettingsModel: ObservableObject {
             hasPressLog = false
             failure = nil
         } catch {
-            failure = "couldn’t delete those — they’re still on disk."
+            failure = "Couldn’t delete those — they’re still on disk."
             refreshCountOnly()
         }
     }

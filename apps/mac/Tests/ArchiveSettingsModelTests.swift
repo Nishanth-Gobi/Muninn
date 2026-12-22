@@ -18,7 +18,7 @@ final class ArchiveSettingsModelTests: XCTestCase {
                 oldest: aug29,
                 locale: british
             ),
-            "280 dictations, back to 29 aug. this can’t be undone."
+            "280 dictations, back to 29 Aug. This can’t be undone."
         )
     }
 
@@ -29,7 +29,7 @@ final class ArchiveSettingsModelTests: XCTestCase {
                 oldest: aug29,
                 locale: british
             ),
-            "1 dictation, from 29 aug. this can’t be undone."
+            "1 dictation, from 29 Aug. This can’t be undone."
         )
     }
 
@@ -38,11 +38,11 @@ final class ArchiveSettingsModelTests: XCTestCase {
     func testWithNoDateTheWarningIsJustTheWarning() {
         XCTAssertEqual(
             ArchiveSettingsModel.wipeWarning(count: 0, oldest: nil),
-            "this can’t be undone."
+            "This can’t be undone."
         )
         XCTAssertEqual(
             ArchiveSettingsModel.wipeWarning(count: 4, oldest: nil),
-            "this can’t be undone."
+            "This can’t be undone."
         )
     }
 
@@ -136,7 +136,7 @@ final class ArchiveSettingsModelTests: XCTestCase {
                 oldest: aug29,
                 locale: Locale(identifier: "en_US")
             ),
-            "2 dictations, back to aug 29. this can’t be undone."
+            "2 dictations, back to Aug 29. This can’t be undone."
         )
     }
 }

@@ -58,12 +58,12 @@ struct ModelCardView<Footer: View>: View {
             HStack(alignment: .top, spacing: 10) {
                 Circle()
                     .strokeBorder(
-                        isChosen ? BrandUI.gold : BrandUI.textSecondary,
+                        isChosen ? BrandUI.bone : BrandUI.textSecondary,
                         lineWidth: 1.5
                     )
                     .background {
                         if isChosen {
-                            Circle().fill(BrandUI.gold).padding(3.5)
+                            Circle().fill(BrandUI.bone).padding(3.5)
                         }
                     }
                     .frame(width: 14, height: 14)
@@ -106,7 +106,7 @@ struct ModelCardView<Footer: View>: View {
                     if let progress {
                         ProgressView(value: min(max(progress, 0), 1))
                             .progressViewStyle(.linear)
-                            .tint(BrandUI.gold)
+                            .tint(BrandUI.bone)
                             .padding(.top, 2)
                     }
 
@@ -116,13 +116,13 @@ struct ModelCardView<Footer: View>: View {
                 Spacer(minLength: 0)
 
                 if isActive {
-                    Text("active")
+                    Text("Active")
                         .font(.caption2.weight(.semibold))
-                        .foregroundStyle(BrandUI.goldPale)
+                        .foregroundStyle(BrandUI.bonePale)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background {
-                            Capsule().fill(BrandUI.goldDeep.opacity(0.22))
+                            Capsule().fill(BrandUI.boneDeep.opacity(0.22))
                         }
                 }
             }
@@ -135,7 +135,7 @@ struct ModelCardView<Footer: View>: View {
             .overlay {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .stroke(
-                        isChosen ? BrandUI.gold.opacity(0.7) : BrandUI.hairline,
+                        isChosen ? BrandUI.bone.opacity(0.7) : BrandUI.hairline,
                         lineWidth: 1
                     )
             }

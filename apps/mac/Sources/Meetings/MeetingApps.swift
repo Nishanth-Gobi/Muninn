@@ -8,9 +8,22 @@ import Foundation
 enum MeetingApps {
     struct CallApp: Equatable, Sendable {
         let bundleID: String
-        /// Short and lowercase, the way a line on screen says it: "zoom".
+        /// Short and lowercase: what a transcript's file name and
+        /// frontmatter carry, "zoom". The screen says `displayName`.
         let name: String
     }
+
+    /// How a call app's name reads on screen: "Zoom" for "zoom". A name
+    /// it does not know, the unnamed "meeting" included, reads as written.
+    static func displayName(_ name: String) -> String {
+        displayNames[name] ?? name
+    }
+
+    private static let displayNames: [String: String] = [
+        "zoom": "Zoom", "teams": "Teams", "slack": "Slack", "facetime": "FaceTime",
+        "chrome": "Chrome", "safari": "Safari", "arc": "Arc", "firefox": "Firefox",
+        "brave": "Brave", "edge": "Edge",
+    ]
 
     static let callApps: [CallApp] = [
         CallApp(bundleID: "us.zoom.xos", name: "zoom"),

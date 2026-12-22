@@ -73,7 +73,7 @@ final class MeetingCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(c.state, .recording)
         XCTAssertEqual(events, [.started])
-        XCTAssertEqual(events.first?.hudText, "recording a meeting")
+        XCTAssertEqual(events.first?.hudText, "Recording a meeting")
         XCTAssertEqual(c.dictationResponse, .refuseAndSayWhy)
     }
 
@@ -92,13 +92,13 @@ final class MeetingCoordinatorTests: XCTestCase {
         XCTAssertEqual(events, [.cannotHear])
         // the pill ignores the mouse, so it points at setup rather than at a
         // switch the user would then have to go and find.
-        XCTAssertEqual(events.first?.hudText, "can't hear the mac — opening setup")
+        XCTAssertEqual(events.first?.hudText, "Can't hear the Mac — opening setup")
         XCTAssertEqual(c.dictationResponse, .allow)
         XCTAssertEqual(MeetingSpool(root: dir.appendingPathComponent("spool")).orphans().count, 0)
     }
 
     func testStoppingWritesTheFileDeletesTheSpoolAndRunsTheHook() async throws {
-        hook = try script("#!/bin/sh\ncat > \"$ANDREW_FOLDER/seen.json\"\nexit 0\n")
+        hook = try script("#!/bin/sh\ncat > \"$MUNINN_FOLDER/seen.json\"\nexit 0\n")
         transcriber.finalTurns = [
             .init(speaker: .you, at: .seconds(1), text: "hello"),
             .init(speaker: .them(nil), at: .seconds(2), text: "hi"),
@@ -325,8 +325,8 @@ final class MeetingCoordinatorTests: XCTestCase {
         XCTAssertEqual(events.first, .recovering(app: "teams"))
         XCTAssertEqual(
             events.first?.hudText,
-            "found an unsaved teams recording — writing it out…")
-        XCTAssertEqual(events.last?.hudText, "recovered teams — saved · <1m")
+            "Found an unsaved Teams recording — writing it out…")
+        XCTAssertEqual(events.last?.hudText, "Recovered Teams — saved · <1m")
         XCTAssertNil(c.recovering)
     }
 
@@ -434,7 +434,7 @@ final class MeetingCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(
             MeetingNudgeNotifier.savedBody(whole),
-            "zoom · 1h 42m · 2026-09-05-1402-zoom.md")
+            "Zoom · 1h 42m · 2026-09-05-1402-zoom.md")
 
         let holed = MeetingSummary(
             fileURL: url, app: "zoom", started: whole.started,
@@ -443,7 +443,7 @@ final class MeetingCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(
             MeetingNudgeNotifier.savedBody(holed),
-            "zoom · 1h 42m · 2 gaps · 2026-09-05-1402-zoom.md")
+            "Zoom · 1h 42m · 2 gaps · 2026-09-05-1402-zoom.md")
 
         let rescued = MeetingSummary(
             fileURL: url, app: "zoom", started: whole.started,
@@ -452,7 +452,129 @@ final class MeetingCoordinatorTests: XCTestCase {
 
         XCTAssertEqual(
             MeetingNudgeNotifier.savedBody(rescued),
-            "zoom · 1h 42m · recovered · 2026-09-05-1402-zoom.md")
+            "Zoom · 1h 42m · recovered · 2026-09-05-1402-zoom.md")
+    }
+
+    // MARK: - which task a meeting is about
+
+    /// picked at the start and changed on the call: the last pick is where
+    /// the file goes, and the meetings folder never sees it.
+    func testAMeetingIsSavedUnderTheTaskPickedLast() async throws {
+        let first = try task("task_1_first"), second = try task("task_2_second")
+        let c = coordinator()
+        c.start(task: first)
+        XCTAssertEqual(c.task, first)
+        await source.awaitStart()
+        source.send(loud(at: .zero))
+        await settle()
+        c.file(under: second)
+        XCTAssertEqual(c.task, second)
+        c.stop()
+        await c.untilWrittenOut()
+
+        let saved = MeetingTranscriptFile.listAll(in: meetingsFolder, tasks: [first, second])
+        XCTAssertEqual(saved.map(\.task), [second])
+        XCTAssertNil(c.task, "the next meeting starts with none")
+    }
+
+    /// deleted while the call ran: the words are safe, and it is said where
+    /// they went, because that is not where anybody will look.
+    func testATaskThatWentAwayIsSaidAndTheTranscriptIsKept() async throws {
+        let task = try task("task_1_first")
+        let c = coordinator()
+        c.start(task: task)
+        await source.awaitStart()
+        source.send(loud(at: .zero))
+        await settle()
+        try FileManager.default.removeItem(at: task.folder)
+        c.stop()
+        await c.untilWrittenOut()
+
+        XCTAssertEqual(MeetingTranscriptFile.listAll(in: meetingsFolder).count, 1)
+        XCTAssertEqual(events.last, .notFiled(under: "task_1_first"))
+        XCTAssertEqual(
+            events.last?.hudText,
+            "Saved with your meetings — couldn't put it in task_1_first")
+    }
+
+    func testATaskCanBeTakenOffAgain() async throws {
+        let task = try task("task_1_first")
+        let c = coordinator()
+        c.start(task: task)
+        await source.awaitStart()
+        source.send(loud(at: .zero))
+        await settle()
+        c.file(under: nil)
+        c.stop()
+        await c.untilWrittenOut()
+
+        let saved = MeetingTranscriptFile.listAll(in: meetingsFolder, tasks: [task])
+        XCTAssertEqual(saved.count, 1)
+        XCTAssertNil(saved.first?.task)
+    }
+
+    /// its audio may be on the way to being kept under the name the file has
+    /// now, so nothing is moved until that is done.
+    func testNothingIsFiledWhileAMeetingIsBeingWrittenOut() async throws {
+        let task = try task("task_1_first")
+        let c = coordinator()
+        c.start()
+        await source.awaitStart()
+        source.send(loud(at: .zero))
+        await settle()
+        c.stop()
+        await c.untilWrittenOut()
+        let saved = try XCTUnwrap(MeetingTranscriptFile.listAll(in: meetingsFolder).first)
+        let held = FakeTranscriber()
+        held.holds = true
+        transcribers.lineUp(held)
+        c.start()
+        await source.awaitStart()
+        source.send(loud(at: .zero))
+        await settle()
+        c.stop()
+        await self.held(held)
+
+        XCTAssertThrowsError(try c.file(saved.fileURL, under: task)) {
+            XCTAssertEqual($0 as? MeetingCoordinator.FilingFailure, .stillWriting)
+        }
+
+        held.release()
+        await c.untilWrittenOut()
+        XCTAssertEqual(try MeetingTask(holding: c.file(saved.fileURL, under: task)), task)
+    }
+
+    /// what a hook wrote down about the file is about the one it is now, so
+    /// it is told both names; filing it where it already is tells nobody.
+    func testTheHookIsToldWhenATranscriptIsFiled() async throws {
+        let task = try task("task_1_first")
+        let c = coordinator()
+        c.start()
+        await source.awaitStart()
+        source.send(loud(at: .zero))
+        await settle()
+        c.stop()
+        await c.untilWrittenOut()
+        let saved = try XCTUnwrap(MeetingTranscriptFile.listAll(in: meetingsFolder).first)
+        hook = try script("#!/bin/sh\necho \"$MUNINN_EVENT $MUNINN_PREVIOUS $1\" >> \"$MUNINN_FOLDER/told\"\n")
+
+        let moved = try c.file(saved.fileURL, under: task)
+        try c.file(moved, under: task)
+        for _ in 0..<200 where hookRuns.isEmpty {
+            try await Task.sleep(for: .milliseconds(25))
+        }
+
+        XCTAssertEqual(hookRuns.map(\.outcome), [.succeeded])
+        XCTAssertEqual(
+            try String(contentsOf: task.transcripts.appendingPathComponent("told"), encoding: .utf8),
+            "meeting-filed \(saved.fileURL.path) \(moved.path)\n")
+    }
+
+    private func task(_ name: String) throws -> MeetingTask {
+        let task = MeetingTask(folder: dir.appendingPathComponent("tasks/\(name)"))
+        try FileManager.default.createDirectory(
+            at: task.folder, withIntermediateDirectories: true)
+        return task
     }
 
     // MARK: - what a meeting is called
@@ -461,7 +583,7 @@ final class MeetingCoordinatorTests: XCTestCase {
     /// a `meeting`, in its file's name, its front matter and what the hook
     /// is told.
     func testAMeetingStartedWithNoNameIsSavedAsAMeeting() async throws {
-        hook = try script("#!/bin/sh\ncat > \"$ANDREW_FOLDER/seen.json\"\nexit 0\n")
+        hook = try script("#!/bin/sh\ncat > \"$MUNINN_FOLDER/seen.json\"\nexit 0\n")
         let c = coordinator()
         c.start()
         await source.awaitStart()
@@ -483,7 +605,7 @@ final class MeetingCoordinatorTests: XCTestCase {
     /// The call app, when something can tell which one held the mic at the
     /// start (ADR 0047), names the meeting in all three places instead.
     func testAMeetingStartedWithANameIsSavedUnderIt() async throws {
-        hook = try script("#!/bin/sh\ncat > \"$ANDREW_FOLDER/seen.json\"\nexit 0\n")
+        hook = try script("#!/bin/sh\ncat > \"$MUNINN_FOLDER/seen.json\"\nexit 0\n")
         let c = coordinator()
         c.start(name: "zoom")
         await source.awaitStart()

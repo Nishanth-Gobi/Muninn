@@ -17,4 +17,7 @@ struct MeetingSummary: Identifiable, Equatable, Sendable {
     let gapCount: Int
     /// The spool outlived the app and was transcribed at the next launch.
     let recovered: Bool
+
+    /// The task it is filed under, which is only ever where the file is.
+    var task: MeetingTask? { MeetingTask(holding: fileURL) }
 }

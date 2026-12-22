@@ -87,12 +87,12 @@ final class MeetingProblemsTests: XCTestCase {
         await play(theyTalk(at: .seconds(10)))
         XCTAssertEqual(c.problems, [.cannotHearYourMic("MacBook Pro Microphone")])
         XCTAssertEqual(events, [.started, .problemBegan(.cannotHearYourMic("MacBook Pro Microphone"))])
-        XCTAssertEqual(events.last?.hudText, "can't hear your mic — macbook pro microphone")
+        XCTAssertEqual(events.last?.hudText, "Can't hear your mic — MacBook Pro Microphone")
 
         await play(both(at: .seconds(11)))
         XCTAssertEqual(c.problems, [])
         XCTAssertEqual(events.last, .problemCleared(.cannotHearYourMic("MacBook Pro Microphone")))
-        XCTAssertEqual(events.last?.hudText, "hearing your mic again")
+        XCTAssertEqual(events.last?.hudText, "Hearing your mic again")
 
         c.stop()
         await c.untilWrittenOut()
@@ -140,7 +140,7 @@ final class MeetingProblemsTests: XCTestCase {
         await until { c.problems.isEmpty }
         XCTAssertEqual(c.problems, [])
         XCTAssertEqual(events.last, .micMuted)
-        XCTAssertEqual(events.last?.hudText, "your mic is muted")
+        XCTAssertEqual(events.last?.hudText, "Your mic is muted")
 
         for s in 11...25 {
             await play(theyTalk(at: .seconds(s)))
@@ -199,14 +199,14 @@ final class MeetingProblemsTests: XCTestCase {
         XCTAssertEqual(c.problems, [.cannotSaveTheAudio])
         XCTAssertEqual(c.state, .recording)
         XCTAssertEqual(events, [.started, .problemBegan(.cannotSaveTheAudio)])
-        XCTAssertEqual(events.last?.hudText, "can't save the audio — still transcribing")
+        XCTAssertEqual(events.last?.hudText, "Can't save the audio — still transcribing")
         XCTAssertEqual(transcriber.fed.map(\.at), [.zero, .seconds(1), .seconds(2), .seconds(3)])
 
         writer.fails = false
         await play(both(at: .seconds(4)))
         XCTAssertEqual(c.problems, [])
         XCTAssertEqual(events.last, .problemCleared(.cannotSaveTheAudio))
-        XCTAssertEqual(events.last?.hudText, "saving the audio again")
+        XCTAssertEqual(events.last?.hudText, "Saving the audio again")
 
         c.stop()
         await c.untilWrittenOut()
@@ -231,7 +231,7 @@ final class MeetingProblemsTests: XCTestCase {
         XCTAssertEqual(c.problems, [.diskNearlyFull])
         XCTAssertEqual(c.state, .recording)
         XCTAssertEqual(events, [.started, .problemBegan(.diskNearlyFull)])
-        XCTAssertEqual(events.last?.hudText, "disk nearly full")
+        XCTAssertEqual(events.last?.hudText, "Disk nearly full")
         XCTAssertEqual(disk.lookedAt.map(\.path), [dir.appendingPathComponent("spool").path])
 
         disk.free = 5_000_000_000
@@ -244,7 +244,7 @@ final class MeetingProblemsTests: XCTestCase {
         await until { c.problems.isEmpty }
         XCTAssertEqual(c.problems, [])
         XCTAssertEqual(events.last, .problemCleared(.diskNearlyFull))
-        XCTAssertEqual(events.last?.hudText, "the disk has room again")
+        XCTAssertEqual(events.last?.hudText, "The disk has room again")
 
         c.stop()
         await c.untilWrittenOut()
@@ -274,12 +274,12 @@ final class MeetingProblemsTests: XCTestCase {
         await until { c.problem != nil }
         XCTAssertEqual(c.problems, [.cannotHearAnything])
         XCTAssertEqual(events.last, .problemBegan(.cannotHearAnything))
-        XCTAssertEqual(events.last?.hudText, "can't hear the call or your mic — still trying")
+        XCTAssertEqual(events.last?.hudText, "Can't hear the call or your mic — still trying")
 
         source.capturing = .yourSideAlone
         await until { c.problem == .cannotHearTheCall }
         XCTAssertEqual(c.problems, [.cannotHearTheCall])
-        XCTAssertEqual(events.last?.hudText, "can't hear the call — still recording your side")
+        XCTAssertEqual(events.last?.hudText, "Can't hear the call — still recording your side")
 
         c.stop()
         await c.untilWrittenOut()
@@ -306,7 +306,7 @@ final class MeetingProblemsTests: XCTestCase {
         c.probeTapIsAlive()
         await until { c.problem != nil }
         XCTAssertEqual(c.problems, [.cannotHearTheCall])
-        XCTAssertEqual(events.last?.hudText, "can't hear the call — still recording your side")
+        XCTAssertEqual(events.last?.hudText, "Can't hear the call — still recording your side")
 
         for s in 60...75 {
             await play(you(at: .seconds(s)))
@@ -471,7 +471,7 @@ final class MeetingProblemsTests: XCTestCase {
         c.stop()
         await c.untilWrittenOut()
         XCTAssertEqual(events, [.micFailed("AirPods Pro")])
-        XCTAssertEqual(events.first?.hudText, "can't start your mic — airpods pro")
+        XCTAssertEqual(events.first?.hudText, "Can't start your mic — AirPods Pro")
         XCTAssertEqual(records.first?.outcome, .nothingKept(.micFailed))
         XCTAssertEqual(records.first?.events.map(\.label), [.init(rawValue: "mic-delivered-nothing")])
     }
@@ -517,7 +517,7 @@ final class MeetingProblemsTests: XCTestCase {
 
         XCTAssertEqual(Array(source.rebuiltOn.prefix(2)), ["default", "built-in"])
         XCTAssertEqual(c.problems, [.cannotHearAnything])
-        XCTAssertEqual(events.last?.hudText, "can't hear the call or your mic — still trying")
+        XCTAssertEqual(events.last?.hudText, "Can't hear the call or your mic — still trying")
     }
 
     // MARK: - a start that fails
@@ -534,7 +534,7 @@ final class MeetingProblemsTests: XCTestCase {
 
         XCTAssertEqual(c.state, .idle)
         XCTAssertEqual(events, [.micNotAllowed])
-        XCTAssertEqual(events.first?.hudText, "the mic isn't allowed — opening setup")
+        XCTAssertEqual(events.first?.hudText, "The mic isn't allowed — opening setup")
         XCTAssertEqual(events.first?.opensSetup, true)
         XCTAssertEqual(source.starts, 0, "nothing was built")
         XCTAssertEqual(records.count, 1)
@@ -554,9 +554,9 @@ final class MeetingProblemsTests: XCTestCase {
 
         XCTAssertEqual(c.state, .idle)
         XCTAssertEqual(events, [.micFailed("Yeti")])
-        XCTAssertEqual(events.first?.hudText, "can't start your mic — yeti")
+        XCTAssertEqual(events.first?.hudText, "Can't start your mic — Yeti")
         XCTAssertEqual(events.first?.opensSetup, false)
-        XCTAssertEqual(MeetingEvent.micFailed(nil).hudText, "no mic to record you with")
+        XCTAssertEqual(MeetingEvent.micFailed(nil).hudText, "No mic to record you with")
         XCTAssertEqual(records.first?.outcome, .nothingKept(.micFailed))
         XCTAssertEqual(records.first?.outcome.why, "mic-failed")
     }
@@ -573,7 +573,7 @@ final class MeetingProblemsTests: XCTestCase {
 
         XCTAssertEqual(c.state, .idle)
         XCTAssertEqual(events, [.cannotHear])
-        XCTAssertEqual(events.first?.hudText, "can't hear the mac — opening setup")
+        XCTAssertEqual(events.first?.hudText, "Can't hear the Mac — opening setup")
         XCTAssertEqual(events.first?.opensSetup, true)
         XCTAssertEqual(records.first?.outcome, .nothingKept(.tapNeverHeard))
         XCTAssertEqual(records.first?.outcome.why, "tap-never-heard")
@@ -603,7 +603,7 @@ final class MeetingProblemsTests: XCTestCase {
             return XCTFail("expected spoolFailed, got \(events)")
         }
         XCTAssertEqual(
-            events.first?.hudText, "can't write the meeting's audio to disk — \(reason)")
+            events.first?.hudText, "Can't write the meeting's audio to disk — \(reason)")
         XCTAssertEqual(events.first?.opensSetup, false)
         XCTAssertEqual(source.starts, 0, "no tap was opened for it")
         XCTAssertEqual(records.map(\.outcome), [.nothingKept(.spoolFailed)])

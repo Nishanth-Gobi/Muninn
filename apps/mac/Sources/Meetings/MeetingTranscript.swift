@@ -87,7 +87,7 @@ enum MeetingTranscriptFile {
     private static let noteText = """
     # meeting transcripts
 
-    written by andrew dictate. one file per meeting, not changed after it is written, unless you have the meeting transcribed again: then the file is replaced where it is, and a hook is run for it again with `again: true`.
+    written by muninn. one file per meeting, not changed after it is written, unless you have the meeting transcribed again: then the file is replaced where it is, and a hook is run for it again with `again: true`.
 
     ## where things are
 
@@ -139,13 +139,27 @@ enum MeetingTranscriptFile {
         fileManager: FileManager = .default,
         timeZone: TimeZone = .current
     ) -> URL {
-        let month = formatter("yyyy-MM", timeZone).string(from: started)
-        let stem = formatter("yyyy-MM-dd-HHmm", timeZone).string(from: started)
-            + "-" + slug(app)
-        let folder = parent
-            .appendingPathComponent(folderName, isDirectory: true)
-            .appendingPathComponent(month, isDirectory: true)
+        free(
+            stem(started: started, app: app, timeZone: timeZone),
+            in: month(of: started, in: parent, timeZone: timeZone),
+            fileManager: fileManager)
+    }
 
+    private static func stem(started: Date, app: String, timeZone: TimeZone) -> String {
+        formatter("yyyy-MM-dd-HHmm", timeZone).string(from: started) + "-" + slug(app)
+    }
+
+    private static func month(of started: Date, in parent: URL, timeZone: TimeZone) -> URL {
+        parent
+            .appendingPathComponent(folderName, isDirectory: true)
+            .appendingPathComponent(
+                formatter("yyyy-MM", timeZone).string(from: started), isDirectory: true)
+    }
+
+    /// A name nothing in `folder` has yet.
+    private static func free(
+        _ stem: String, in folder: URL, fileManager: FileManager
+    ) -> URL {
         var candidate = folder.appendingPathComponent("\(stem).md")
         var n = 2
         while fileManager.fileExists(atPath: candidate.path) {
@@ -220,13 +234,23 @@ enum MeetingTranscriptFile {
     /// Every permission call here is `try?` on purpose: a volume without
     /// POSIX modes must not turn a transcript that is already on disk into a
     /// `.saveFailed` and a spool the next launch writes out twice.
+    ///
+    /// Filed under `task`, it goes in the task's own folder and nowhere else.
+    /// A task whose folder is gone, or will not take it, costs the filing and
+    /// not the transcript: that goes in `parent`, as if there were no task.
     @discardableResult
     static func write(
         _ transcript: MeetingTranscript,
         in parent: URL,
+        task: MeetingTask? = nil,
         fileManager: FileManager = .default,
         timeZone: TimeZone = .current
     ) throws -> URL {
+        if let task, task.exists(fileManager: fileManager),
+           let filed = try? write(
+               transcript, under: task, fileManager: fileManager, timeZone: timeZone) {
+            return filed
+        }
         let url = fileURL(
             in: parent, started: transcript.started, app: transcript.app,
             fileManager: fileManager, timeZone: timeZone)
@@ -248,6 +272,58 @@ enum MeetingTranscriptFile {
         }
         leaveNote(in: month.deletingLastPathComponent(), fileManager: fileManager)
         return url
+    }
+
+    private static func write(
+        _ transcript: MeetingTranscript,
+        under task: MeetingTask,
+        fileManager: FileManager,
+        timeZone: TimeZone
+    ) throws -> URL {
+        try makeFolder(task.transcripts, fileManager: fileManager)
+        let url = free(
+            stem(started: transcript.started, app: transcript.app, timeZone: timeZone),
+            in: task.transcripts, fileManager: fileManager)
+        try markdown(transcript, timeZone: timeZone)
+            .write(to: url, atomically: true, encoding: .utf8)
+        try? fileManager.setAttributes(
+            [.posixPermissions: 0o600], ofItemAtPath: url.path)
+        return url
+    }
+
+    /// Private when the app makes it. One already there is the task's, and
+    /// its permissions are left as they are.
+    private static func makeFolder(_ folder: URL, fileManager: FileManager) throws {
+        try fileManager.createDirectory(
+            at: folder, withIntermediateDirectories: true,
+            attributes: [.posixPermissions: 0o700])
+    }
+
+    // MARK: - filing it
+
+    /// Moves a transcript to `task`, or back to the meetings folder for nil,
+    /// and says where it is now. The words are not touched. It keeps its
+    /// name, but for a number when that one is taken.
+    static func file(
+        _ url: URL,
+        under task: MeetingTask?,
+        meetingsIn parent: URL,
+        fileManager: FileManager = .default
+    ) throws -> URL {
+        guard fileManager.fileExists(atPath: url.path) else {
+            throw Failure.gone(url)
+        }
+        guard MeetingTask(holding: url) != task else { return url }
+
+        let header = try header(of: url)
+        let folder = task?.transcripts
+            ?? month(of: header.started, in: parent, timeZone: header.timeZone)
+        try makeFolder(folder, fileManager: fileManager)
+        let destination = free(
+            url.deletingPathExtension().lastPathComponent,
+            in: folder, fileManager: fileManager)
+        try fileManager.moveItem(at: url, to: destination)
+        return destination
     }
 
     /// The note beside the month folders, for an agent that is told "a
@@ -436,11 +512,22 @@ enum MeetingTranscriptFile {
         return TimeZone(secondsFromGMT: (sign == "-" ? -1 : 1) * (hours * 3_600 + minutes * 60))
     }
 
+    /// Every meeting: the ones in `parent`, and the ones filed under a task.
     static func listAll(
         in parent: URL,
+        tasks: [MeetingTask] = [],
         fileManager: FileManager = .default
     ) -> [MeetingSummary] {
-        let folder = parent.appendingPathComponent(folderName, isDirectory: true)
+        let folders = [parent.appendingPathComponent(folderName, isDirectory: true)]
+            + tasks.map(\.transcripts)
+        return folders
+            .flatMap { summaries(in: $0, fileManager: fileManager) }
+            .sorted { $0.started > $1.started }
+    }
+
+    private static func summaries(
+        in folder: URL, fileManager: FileManager
+    ) -> [MeetingSummary] {
         // Relative paths, joined back onto `folder`: the URL-based enumerator
         // resolves symlinks (/private/var/…) and the result would never equal
         // the URL `write` handed out a moment ago.
@@ -456,7 +543,7 @@ enum MeetingTranscriptFile {
                 found.append(summary)
             }
         }
-        return found.sorted { $0.started > $1.started }
+        return found
     }
 
     // MARK: - formatting

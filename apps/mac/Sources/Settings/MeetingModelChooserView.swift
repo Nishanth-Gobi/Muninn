@@ -51,14 +51,14 @@ struct MeetingModelChooserView: View {
         progress: Double?
     ) -> String {
         if progress != nil {
-            return "downloading"
+            return "Downloading"
         }
         if isDownloaded {
-            return "on this mac"
+            return "On this Mac"
         }
         return isChosen
-            ? "downloads at the next meeting"
-            : "downloads when chosen"
+            ? "Downloads at the next meeting"
+            : "Downloads when chosen"
     }
 }
 

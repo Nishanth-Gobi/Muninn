@@ -6,7 +6,7 @@ final class CaptureInterruptionNoticeTests: XCTestCase {
     func testAMicChangeSaysWhatItPasted() {
         XCTAssertEqual(
             CaptureInterruptionNotice.message(for: .deviceChanged),
-            "the mic changed — pasted what i had."
+            "The mic changed — pasted what I had."
         )
     }
 
@@ -16,7 +16,7 @@ final class CaptureInterruptionNoticeTests: XCTestCase {
     func testSleepAndTheLockSayWhereTheWordsWent() {
         XCTAssertEqual(
             CaptureInterruptionNotice.message(for: .systemPaused),
-            "copied — what you said before the lock · ⌘V to paste"
+            "Copied — what you said before the lock · ⌘V to paste"
         )
     }
 }

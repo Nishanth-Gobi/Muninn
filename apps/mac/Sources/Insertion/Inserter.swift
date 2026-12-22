@@ -10,8 +10,9 @@ protocol InsertionAnchor {
     /// hands the frontmost spot back if one of our windows took it, and
     /// says whether it got there.
     func yieldFocusBackToAnchor() async -> Bool
-    /// whether focus is still where the dictation was aimed.
-    func revalidationDecision() -> FocusRevalidationDecision
+    /// whether focus is still where the dictation was aimed. awaited: the
+    /// answer is IPC to the app in front, which may have stopped answering.
+    func revalidationDecision() async -> FocusRevalidationDecision
 }
 
 /// puts a transcript into the frontmost app — paste-based, transactional,
@@ -141,7 +142,7 @@ final class PasteInserter: Inserter {
         return await paster.paste(
             text,
             reasonForLeavingOnPasteboard: {
-                switch anchor?.revalidationDecision()
+                switch await anchor?.revalidationDecision()
                     ?? .copyFocusChanged {
                 case .paste:
                     nil
@@ -183,7 +184,7 @@ extension FocusAnchor: InsertionAnchor {
         await yieldFocusBackToAnchor(workspace: .shared)
     }
 
-    func revalidationDecision() -> FocusRevalidationDecision {
-        revalidationDecision(workspace: .shared)
+    func revalidationDecision() async -> FocusRevalidationDecision {
+        await revalidationDecision(patience: Self.revalidationPatience)
     }
 }

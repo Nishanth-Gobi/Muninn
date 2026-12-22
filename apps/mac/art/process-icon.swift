@@ -3,7 +3,7 @@ import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
 
-// andrew dictate — icon pipeline from the two drawings: logo.svg, and
+// muninn — icon pipeline from the two drawings: logo.svg, and
 // logo-small.svg, its cut for 32 px and under. each draws the whole tile, edge
 // to edge and corners included, so all this does is stand a drawing on a
 // canvas. emits EXACT-pixel PNGs via CGBitmapContext (NSImage.lockFocus
@@ -65,13 +65,8 @@ for size in [64, 128, 256, 512, 1024] {
 for size in [18, 36] {
     writePNG(renderIcon(small, pixels: size, insetFraction: badgeInset), to: "\(outDir)/menubar_\(size).png")
 }
-// the badge alone: what about and onboarding show, what the site serves and
-// what the og image composites
+// the badge alone: what about and onboarding show
 for size in [512, 1024] {
     writePNG(renderIcon(logo, pixels: size, insetFraction: badgeInset), to: "\(outDir)/badge_\(size).png")
-}
-// a browser tab is 16 pt, so the favicon is the small cut
-for size in [32, 256] {
-    writePNG(renderIcon(small, pixels: size, insetFraction: badgeInset), to: "\(outDir)/favicon_\(size).png")
 }
 print("icons rendered (exact pixels)")

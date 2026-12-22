@@ -20,8 +20,8 @@ enum SetupHealth {
             issues.append(
                 SetupIssue(
                     id: "microphone",
-                    title: "microphone",
-                    detail: "andrew can't hear you until macOS allows it."
+                    title: "Microphone",
+                    detail: "Muninn can't hear you until macOS allows it."
                 )
             )
         }
@@ -30,8 +30,8 @@ enum SetupHealth {
             issues.append(
                 SetupIssue(
                     id: "accessibility",
-                    title: "accessibility",
-                    detail: "the dictation key and pasting both need it."
+                    title: "Accessibility",
+                    detail: "The dictation key and pasting both need it."
                 )
             )
         }
@@ -40,8 +40,8 @@ enum SetupHealth {
             issues.append(
                 SetupIssue(
                     id: "speech-model",
-                    title: "speech model",
-                    detail: "the download didn't finish."
+                    title: "Speech model",
+                    detail: "The download didn't finish."
                 )
             )
         }

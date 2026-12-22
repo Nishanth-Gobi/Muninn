@@ -1,6 +1,6 @@
-name: AndrewDictate
+name: Muninn
 options:
-  bundleIdPrefix: gg.jass
+  bundleIdPrefix: com.nishanthgobi
   deploymentTarget:
     macOS: "26.0"
   createIntermediateGroups: true
@@ -13,8 +13,9 @@ packages:
     # resolve whatever was newest that morning. 0.15.6 arrived unable to
     # compile for x86_64 and took a release build with it. the voice model
     # in Sources/Resources/Voice is the one this version's VadManager is
-    # written for: moving the pin means checking it.
-    exactVersion: 0.15.5
+    # written for: moving the pin means checking it. 0.18.8 (2026-12-20)
+    # brought parakeet ultra and still runs silero v6.2.1, the one bundled.
+    exactVersion: 0.18.8
   WhisperKit:
     url: https://github.com/argmaxinc/WhisperKit
     # the meeting engine (ADR 0040). pinned for the same reason as above.
@@ -23,7 +24,7 @@ packages:
     exactVersion: 1.1.0
 
 targets:
-  AndrewDictate:
+  Muninn:
     type: application
     platform: macOS
     sources:
@@ -52,9 +53,9 @@ targets:
       - package: WhisperKit
     settings:
       base:
-        PRODUCT_NAME: Andrew Dictate
-        PRODUCT_MODULE_NAME: AndrewDictate
-        PRODUCT_BUNDLE_IDENTIFIER: gg.jass.dictate
+        PRODUCT_NAME: Muninn
+        PRODUCT_MODULE_NAME: Muninn
+        PRODUCT_BUNDLE_IDENTIFIER: com.nishanthgobi.muninn
         # apple silicon only, as the spec has always said. the intel slice
         # could never run this app and was pure build cost.
         ARCHS: arm64
@@ -67,7 +68,7 @@ targets:
         SWIFT_INCLUDE_PATHS: $(SRCROOT)/Vendor/Needle/include
         LIBRARY_SEARCH_PATHS: $(SRCROOT)/Vendor/Needle
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        # the brand gold as the app accent: native controls, pane icons,
+        # the brand bone as the app accent: native controls, pane icons,
         # toggles and pickers take it system-wide instead of per-view tints.
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
       configs:
@@ -77,8 +78,8 @@ targets:
         # and the shipped one sit on the same mac without fighting over
         # permissions or writing to the same archive.
         Debug:
-          PRODUCT_BUNDLE_IDENTIFIER: gg.jass.dictate.dev
-          PRODUCT_NAME: Andrew Dictate Dev
+          PRODUCT_BUNDLE_IDENTIFIER: com.nishanthgobi.muninn.dev
+          PRODUCT_NAME: Muninn Dev
           # xcode's own signing runs *after* every script phase, so it would
           # overwrite the re-sign below with a fresh ad-hoc one. off, then;
           # the script signs, with the real identity or ad hoc as a fallback.
@@ -111,12 +112,12 @@ targets:
         # its own data. the guard is in code instead
         # (Capabilities.refusesASecondInstance).
         LSMinimumSystemVersion: "26.0"
-        NSHumanReadableCopyright: "© 2026 jass. MIT license."
+        NSHumanReadableCopyright: "© 2026 Nishanth Gobi and the original authors. MIT license."
         ATSApplicationFontsPath: Fonts
-        NSMicrophoneUsageDescription: "andrew dictate uses your microphone for local dictation. with pre-roll on, the mic stays warm while the app runs."
-        NSDocumentsFolderUsageDescription: "andrew dictate writes your meeting transcripts here."
+        NSMicrophoneUsageDescription: "muninn uses your microphone for local dictation. with pre-roll on, the mic stays warm while the app runs."
+        NSDocumentsFolderUsageDescription: "muninn writes your meeting transcripts here."
 
-  AndrewDictateTests:
+  MuninnTests:
     type: bundle.unit-test
     platform: macOS
     sources:
@@ -141,12 +142,6 @@ targets:
       - Sources/Archive/MeetingSession.swift
       - Sources/Archive/ArchiveBrowserViewModel.swift
       - Sources/Archive/ArchiveSettingsModel.swift
-      - Sources/About/UpdateCheck.swift
-      - Sources/About/UpdateOffer.swift
-      - Sources/About/DailyUpdateCheck.swift
-      - Sources/About/UpdateHandOff.swift
-      - Sources/About/CommandRunner.swift
-      - Sources/About/BrewUpgrade.swift
       - path: Sources/Meetings
         excludes:
           - LiveTranscriptView.swift
@@ -220,13 +215,13 @@ targets:
         SWIFT_STRICT_CONCURRENCY: complete
 
 schemes:
-  AndrewDictate:
+  Muninn:
     build:
       targets:
-        AndrewDictate: all
-        AndrewDictateTests:
+        Muninn: all
+        MuninnTests:
           - test
     test:
       config: Debug
       targets:
-        - AndrewDictateTests
+        - MuninnTests

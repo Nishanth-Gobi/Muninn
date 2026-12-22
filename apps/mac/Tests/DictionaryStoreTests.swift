@@ -155,7 +155,7 @@ final class DictionaryStoreTests: XCTestCase {
         XCTAssertEqual(store.entries.first?.right, "Darsh")
         XCTAssertEqual(
             store.lastFailure,
-            "a word has to become something. remove the row to drop the rule."
+            "A word has to become something. Remove the row to drop the rule."
         )
     }
 

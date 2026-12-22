@@ -38,6 +38,9 @@ struct MeetingSpool: Sendable {
         /// was last written: at each end of a gap, and at the stop. A spool
         /// holds only the audio it was given, and a sleep gives it none.
         var durationS: Double?
+        /// The folder of the task the meeting is filed under, if one has
+        /// been picked: a recovery files it there too.
+        var task: URL?
 
         var duration: Duration? {
             get { durationS.map { .seconds($0) } }
@@ -204,6 +207,13 @@ struct MeetingSpool: Sendable {
             $0.gaps = gaps
             $0.duration = duration
         }
+    }
+
+    /// The task the meeting is filed under now, or none. False when the
+    /// manifest could not be rewritten; only a recovery would miss it.
+    @discardableResult
+    func note(_ handle: Handle, task: MeetingTask?) -> Bool {
+        update(handle) { $0.task = task?.folder }
     }
 
     /// Its meeting is written out, into `transcript`, and the audio is to be

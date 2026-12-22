@@ -18,9 +18,9 @@ enum ModelStoreError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .unsafeModelDirectory:
-            "the model download location is invalid"
+            "The model download location is invalid"
         case let .removalFailed(version, underlying):
-            "couldn’t remove \(version.shortName) — "
+            "Couldn’t remove \(version.shortName) — "
                 + Self.reason(underlying)
         }
     }

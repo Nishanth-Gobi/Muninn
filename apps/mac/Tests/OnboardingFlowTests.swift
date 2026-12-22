@@ -163,11 +163,11 @@ final class OnboardingFlowTests: XCTestCase {
 
         XCTAssertEqual(
             OnboardingStep.hello.reason(for: jobs, key: "fn"),
-            "hold fn, talk, let go. the text lands where your cursor is."
+            "Hold fn, talk, let go. The text lands where your cursor is."
         )
         XCTAssertEqual(
             OnboardingStep.hello.reason(for: jobs, key: "right ⌥"),
-            "hold right ⌥, talk, let go. the text lands where your cursor is."
+            "Hold right ⌥, talk, let go. The text lands where your cursor is."
         )
     }
 
@@ -200,19 +200,19 @@ final class OnboardingFlowTests: XCTestCase {
             OnboardingStep.model.title(
                 for: OnboardingJobs(dictation: true, meetings: true)
             ),
-            "the speech models"
+            "The Speech Models"
         )
         XCTAssertEqual(
             OnboardingStep.model.title(
                 for: OnboardingJobs(dictation: true, meetings: false)
             ),
-            "the speech model"
+            "The Speech Model"
         )
         XCTAssertEqual(
             OnboardingStep.model.title(
                 for: OnboardingJobs(dictation: false, meetings: true)
             ),
-            "the speech model"
+            "The Speech Model"
         )
     }
 
@@ -224,14 +224,14 @@ final class OnboardingFlowTests: XCTestCase {
                 for: OnboardingJobs(dictation: true, meetings: false),
                 key: "fn"
             ),
-            "it runs on this mac, so there is no wait for a server."
+            "It runs on this Mac, so there is no wait for a server."
         )
         XCTAssertEqual(
             OnboardingStep.model.reason(
                 for: OnboardingJobs(dictation: true, meetings: true),
                 key: "fn"
             ),
-            "they run on this mac, so there is no wait for a server."
+            "They run on this Mac, so there is no wait for a server."
         )
     }
 
@@ -245,21 +245,21 @@ final class OnboardingFlowTests: XCTestCase {
         )
         XCTAssertEqual(
             OnboardingStep.permissions.title(for: both),
-            "three permissions"
+            "Three Permissions"
         )
 
         let dictation = OnboardingJobs(dictation: true, meetings: false)
         XCTAssertEqual(dictation.permissions, ["microphone", "accessibility"])
         XCTAssertEqual(
             OnboardingStep.permissions.title(for: dictation),
-            "two permissions"
+            "Two Permissions"
         )
 
         let meetings = OnboardingJobs(dictation: false, meetings: true)
         XCTAssertEqual(meetings.permissions, ["microphone", "system audio"])
         XCTAssertEqual(
             OnboardingStep.permissions.title(for: meetings),
-            "two permissions"
+            "Two Permissions"
         )
     }
 
@@ -274,15 +274,15 @@ final class OnboardingFlowTests: XCTestCase {
 
         XCTAssertEqual(
             OnboardingStep.hello.title(for: meetingsOnly),
-            "set up meeting recording"
+            "Set Up Meeting Recording"
         )
         XCTAssertEqual(
             OnboardingStep.hello.actionTitle(for: meetingsOnly),
-            "set up meeting recording (~2.9 gb)"
+            "Set Up Meeting Recording (~600 MB)"
         )
         XCTAssertEqual(
             OnboardingStep.permissions.title(for: meetingsOnly),
-            "two permissions"
+            "Two Permissions"
         )
     }
 
@@ -297,21 +297,21 @@ final class OnboardingFlowTests: XCTestCase {
 
         XCTAssertEqual(
             OnboardingStep.permissions.title(for: permissionsOnly),
-            "say yes again"
+            "Say Yes Again"
         )
         XCTAssertEqual(
             OnboardingStep.permissions.reason(
                 for: permissionsOnly,
                 key: "fn"
             ),
-            "already set up — macos dropped a permission. nothing to download."
+            "Already set up — macOS dropped a permission. Nothing to download."
         )
         XCTAssertEqual(
             OnboardingStep.permissions.title(
                 for: permissionsOnly,
                 verdict: .ready
             ),
-            "ready",
+            "Ready",
             "a grant that came back is an arrival like any other"
         )
     }
@@ -331,7 +331,7 @@ final class OnboardingFlowTests: XCTestCase {
                 for: meetingsOnly,
                 verdict: .ready
             ),
-            "done",
+            "Done",
             "no errand, no promise"
         )
 
@@ -341,14 +341,14 @@ final class OnboardingFlowTests: XCTestCase {
                 for: meetingsOnly,
                 verdict: .ready
             ),
-            "record a meeting"
+            "Record a Meeting"
         )
         XCTAssertEqual(
             OnboardingStep.permissions.actionTitle(
                 for: meetingsOnly,
                 verdict: .downloading
             ),
-            "done",
+            "Done",
             "a button must not promise a recording it cannot start"
         )
     }
@@ -360,25 +360,25 @@ final class OnboardingFlowTests: XCTestCase {
             OnboardingStep.hello.actionTitle(
                 for: OnboardingJobs(dictation: true, meetings: true)
             ),
-            "set up andrew dictate (~3.3 gb)"
+            "Set Up Muninn (~600 MB)"
         )
         XCTAssertEqual(
             OnboardingStep.hello.actionTitle(
                 for: OnboardingJobs(dictation: true, meetings: false)
             ),
-            "set up andrew dictate (~460 mb)"
+            "Set Up Muninn (~600 MB)"
         )
         XCTAssertEqual(
             OnboardingStep.hello.actionTitle(
                 for: OnboardingJobs(dictation: false, meetings: true)
             ),
-            "set up andrew dictate (~2.9 gb)"
+            "Set Up Muninn (~600 MB)"
         )
         XCTAssertEqual(
             OnboardingStep.hello.actionTitle(
                 for: OnboardingJobs(dictation: false, meetings: false)
             ),
-            "set up andrew dictate",
+            "Set Up Muninn",
             "nothing ticked is nothing to price"
         )
     }
@@ -397,14 +397,14 @@ final class OnboardingFlowTests: XCTestCase {
 
         XCTAssertEqual(
             OnboardingStep.permissions.actionTitle(for: both, verdict: .ready),
-            "start dictating"
+            "Start Dictating"
         )
         XCTAssertEqual(
             OnboardingStep.permissions.actionTitle(
                 for: meetingsOnly,
                 verdict: .ready
             ),
-            "done",
+            "Done",
             "a meetings-only setup is never told to hold a key"
         )
         XCTAssertEqual(
@@ -412,14 +412,14 @@ final class OnboardingFlowTests: XCTestCase {
                 for: both,
                 verdict: .downloading
             ),
-            "done"
+            "Done"
         )
         XCTAssertEqual(
             OnboardingStep.permissions.actionTitle(
                 for: both,
                 verdict: .incomplete
             ),
-            "close"
+            "Close"
         )
     }
 
@@ -433,14 +433,14 @@ final class OnboardingFlowTests: XCTestCase {
 
         XCTAssertEqual(
             OnboardingStep.permissions.title(for: dictation, verdict: .ready),
-            "ready"
+            "Ready"
         )
         XCTAssertEqual(
             OnboardingStep.permissions.title(
                 for: dictation,
                 verdict: .downloading
             ),
-            "two permissions",
+            "Two Permissions",
             "a download is not an arrival"
         )
         XCTAssertEqual(
@@ -449,7 +449,7 @@ final class OnboardingFlowTests: XCTestCase {
                 key: "fn",
                 verdict: .ready
             ),
-            "that's everything macos had to say yes to."
+            "That's everything macOS had to say yes to."
         )
         XCTAssertEqual(
             OnboardingStep.permissions.reason(
@@ -457,7 +457,7 @@ final class OnboardingFlowTests: XCTestCase {
                 key: "fn",
                 verdict: .ready
             ),
-            "that's everything. your mic is you, what the mac plays is them."
+            "That's everything. Your mic is you, what the Mac plays is them."
         )
     }
 }

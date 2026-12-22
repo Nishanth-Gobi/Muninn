@@ -68,17 +68,17 @@ struct MeetingShortcut: Codable, Hashable, Sendable {
         var message: String {
             switch self {
             case .needsAModifier:
-                "needs ⌃ or ⌘ held with it"
+                "Needs ⌃ or ⌘ held with it"
             case .optionAlone:
-                "macos won't take ⌥ without ⌃ or ⌘"
+                "macOS won't take ⌥ without ⌃ or ⌘"
             case .isEscape:
-                "esc cancels a dictation"
+                "Esc cancels a dictation"
             case .everyAppUsesIt:
-                "every app already uses that one"
+                "Every app already uses that one"
             case .takesAScreenshot:
-                "that's the mac's screenshot key"
+                "That's the Mac's screenshot key"
             case .includesTheDictationKey(let key):
-                "includes your dictation key, \(key.displayName)"
+                "Includes your dictation key, \(key.displayName)"
             }
         }
     }

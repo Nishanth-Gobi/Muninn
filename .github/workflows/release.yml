@@ -64,13 +64,13 @@ jobs:
 
       - name: test
         run: |
-          xcodebuild -project AndrewDictate.xcodeproj -scheme AndrewDictate \
+          xcodebuild -project Muninn.xcodeproj -scheme Muninn \
             -configuration Debug test -destination 'platform=macOS' \
             -derivedDataPath .build
 
       - name: build release
         run: |
-          xcodebuild -project AndrewDictate.xcodeproj -scheme AndrewDictate \
+          xcodebuild -project Muninn.xcodeproj -scheme Muninn \
             -configuration Release build -derivedDataPath .build
 
       - name: sign
@@ -78,7 +78,7 @@ jobs:
           SIGNING_CERT_P12: ${{ secrets.SIGNING_CERT_P12 }}
           SIGNING_CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
         run: |
-          APP=".build/Build/Products/Release/Andrew Dictate.app"
+          APP=".build/Build/Products/Release/Muninn.app"
           if [ -n "$SIGNING_CERT_P12" ]; then
             # stable self-signed identity: keeps the TCC designated requirement
             # constant across releases so accessibility grants survive updates
@@ -88,41 +88,55 @@ jobs:
             security unlock-keychain -p "" build.keychain
             security import /tmp/sign.p12 -k build.keychain -P "$SIGNING_CERT_PASSWORD" -T /usr/bin/codesign
             security set-key-partition-list -S apple-tool:,apple: -s -k "" build.keychain > /dev/null
-            codesign --force --deep -s "Andrew Dictate Signing" "$APP"
+            codesign --force --deep -s "Muninn Signing" "$APP"
             rm -f /tmp/sign.p12
           else
             # ad-hoc: the signature changes every build, so brew sees a new
             # signer on upgrade and the "your approval carries over" copy in
             # the readme, the site and the release notes stops being true.
-            # don't ship a release from this branch.
+            # don't ship a release from this branch: a publishing run stops
+            # here rather than resetting every user's grants on upgrade.
+            if [ "$PUBLISH" = "true" ]; then
+              echo "no signing cert secret — refusing to publish an ad-hoc build" >&2
+              exit 1
+            fi
             echo "no signing cert secret — falling back to ad-hoc"
             codesign --force --deep -s - "$APP"
           fi
 
       - name: dmg
         run: |
-          APP=".build/Build/Products/Release/Andrew Dictate.app"
+          APP=".build/Build/Products/Release/Muninn.app"
           STAGE="$(mktemp -d)"
           cp -R "$APP" "$STAGE/"
           ln -s /Applications "$STAGE/Applications"
-          if [ -f art/AndrewDictate.icns ]; then
-            cp art/AndrewDictate.icns "$STAGE/.VolumeIcon.icns"
+          if [ -f art/Muninn.icns ]; then
+            cp art/Muninn.icns "$STAGE/.VolumeIcon.icns"
             SetFile -a C "$STAGE" 2>/dev/null || true
           fi
-          hdiutil create -volname "Andrew Dictate" -srcfolder "$STAGE" -ov -format UDZO "AndrewDictate-$VERSION.dmg"
-          shasum -a 256 "AndrewDictate-$VERSION.dmg" | awk '{print $1}' > dmg.sha256
+          hdiutil create -volname "Muninn" -srcfolder "$STAGE" -ov -format UDZO "Muninn-$VERSION.dmg"
+          shasum -a 256 "Muninn-$VERSION.dmg" | awk '{print $1}' > dmg.sha256
           echo "dmg sha256: $(cat dmg.sha256)"
 
       - name: version smoke
         run: |
-          MOUNT="$(hdiutil attach "AndrewDictate-$VERSION.dmg" -nobrowse -readonly | grep -o '/Volumes/.*' | tail -1)"
-          ACTUAL="$(defaults read "$MOUNT/Andrew Dictate.app/Contents/Info.plist" CFBundleShortVersionString)"
+          MOUNT="$(hdiutil attach "Muninn-$VERSION.dmg" -nobrowse -readonly | grep -o '/Volumes/.*' | tail -1)"
+          ACTUAL="$(defaults read "$MOUNT/Muninn.app/Contents/Info.plist" CFBundleShortVersionString)"
           hdiutil detach "$MOUNT" -quiet
           if [ "$ACTUAL" != "$VERSION" ]; then
             echo "version smoke failed: dmg app reports $ACTUAL, tag says $VERSION" >&2
             exit 1
           fi
           echo "version smoke ok: $ACTUAL"
+
+      # a run by hand publishes nothing, so its dmg is left on the run.
+      - name: keep the dmg
+        if: env.PUBLISH != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: muninn-dmg
+          path: apps/mac/Muninn-*.dmg
+          retention-days: 14
 
       # three lines a person wrote, the commit log folded underneath, and the
       # install block last. --generate-notes gave a compare link and nothing
@@ -158,9 +172,9 @@ jobs:
             echo
             echo '---'
             echo
-            echo "install: \`brew install --cask jassuwu/tap/andrew-dictate\`, then \`xattr -dr com.apple.quarantine \"/Applications/Andrew Dictate.app\"\`, then \`open \"/Applications/Andrew Dictate.app\"\`. no dock icon — look for the gold badge in your menu bar."
+            echo "install: open the dmg and drag the app to applications, then \`xattr -dr com.apple.quarantine \"/Applications/Muninn.app\"\`, then \`open \"/Applications/Muninn.app\"\`. no dock icon — look for muninn in your menu bar."
             echo
-            echo "update: \`brew upgrade --cask jassuwu/tap/andrew-dictate\` — no xattr needed, your approval carries over"
+            echo "update: the same again over the old one. your permissions carry over, because the signer is the same."
             echo
             echo "sha256: $(cat dmg.sha256)"
           } >> notes.md
@@ -171,9 +185,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "AndrewDictate-$VERSION.dmg" \
-            ../../reel/andrew-dictate-launch.mp4 \
-            --title "Andrew Dictate $VERSION" \
+          gh release create "$GITHUB_REF_NAME" "Muninn-$VERSION.dmg" \
+            --title "Muninn $VERSION" \
             --verify-tag \
             --notes-file notes.md
 
@@ -192,7 +205,7 @@ jobs:
           chmod 600 ~/.ssh/tap_key
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
           export GIT_SSH_COMMAND="ssh -i ~/.ssh/tap_key -o IdentitiesOnly=yes"
-          git clone git@github.com:jassuwu/homebrew-tap.git tap
+          git clone git@github.com:Nishanth-Gobi/homebrew-tap.git tap
           cd tap
           # the caveats quote OnboardingJobs' two sizes and the sed below
           # rewrites version and sha256 only, which is how the cask spent
@@ -201,14 +214,14 @@ jobs:
           # would be worse than a stale sentence in another repo.
           sed -n 's/.*Download = "\(.*\)"/\1/p' ../Sources/Onboarding/OnboardingState.swift \
             | while IFS= read -r size; do
-                if ! grep -qF "$size" Casks/andrew-dictate.rb; then
+                if ! grep -qF "$size" Casks/muninn.rb; then
                   echo "::warning::cask caveats do not mention $size — reread them against OnboardingJobs"
                 fi
               done
-          sed -i '' "s/version \".*\"/version \"$VERSION\"/" Casks/andrew-dictate.rb
-          sed -i '' "s/sha256 \".*\"/sha256 \"$SHA\"/" Casks/andrew-dictate.rb
-          git config user.name "andrew-dictate release bot"
-          git config user.email "release@jass.gg"
-          git add Casks/andrew-dictate.rb
-          git commit -m "andrew-dictate $VERSION"
+          sed -i '' "s/version \".*\"/version \"$VERSION\"/" Casks/muninn.rb
+          sed -i '' "s/sha256 \".*\"/sha256 \"$SHA\"/" Casks/muninn.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/muninn.rb
+          git commit -m "muninn $VERSION"
           git push origin HEAD

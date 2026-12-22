@@ -5,7 +5,7 @@ final class LiveTranscriptPreferenceTests: XCTestCase {
     private var suite: String!
 
     override func setUp() {
-        suite = "AndrewDictateTests.LiveTranscript.\(UUID().uuidString)"
+        suite = "MuninnTests.LiveTranscript.\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suite)!
         defaults.removePersistentDomain(forName: suite)
     }

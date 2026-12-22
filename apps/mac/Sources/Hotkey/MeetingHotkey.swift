@@ -39,8 +39,8 @@ final class MeetingHotkey {
 
         var message: String {
             switch self {
-            case .alreadyRegistered: "another app already uses that."
-            case .refused: "can't use that one."
+            case .alreadyRegistered: "Another app already uses that."
+            case .refused: "Can't use that one."
             }
         }
     }

@@ -41,8 +41,8 @@ final class MeetingRecoveryTests: XCTestCase {
     private var spool: MeetingSpool { MeetingSpool(root: dir.appendingPathComponent("spool")) }
 
     private func coordinator(
-        readSpool: @escaping @Sendable (URL) throws -> (you: [Float], them: [Float]) = {
-            try SpoolAudioFile.read($0)
+        readSpool: @escaping @Sendable (URL) throws -> Int = {
+            try SpoolAudioFile.frames($0)
         }
     ) -> MeetingCoordinator {
         let c = MeetingCoordinator(
@@ -111,6 +111,26 @@ final class MeetingRecoveryTests: XCTestCase {
         XCTAssertEqual(spool.unreadableCount(), 0)
         XCTAssertEqual(transcribers.made, [])
         XCTAssertEqual(MeetingTranscriptFile.listAll(in: docs).count, 0)
+    }
+
+    // MARK: - the task it was about
+
+    /// picked on the call, before the app died: the recovery files it where
+    /// the meeting would have gone.
+    func testARecoveredMeetingIsFiledUnderItsTask() async throws {
+        let task = MeetingTask(folder: dir.appendingPathComponent("tasks/task_1_first"))
+        try FileManager.default.createDirectory(
+            at: task.folder, withIntermediateDirectories: true)
+        let handle = try await orphan("teams", started: started)
+        XCTAssertTrue(spool.note(handle, task: task))
+        transcribers.transcriber.batchTurns = [
+            .init(speaker: .them(nil), at: .zero, text: "recovered words here")]
+        let c = coordinator()
+
+        c.recoverOrphans()
+        await awaitRecords(1)
+
+        XCTAssertEqual(MeetingTranscriptFile.listAll(in: docs, tasks: [task]).map(\.task), [task])
     }
 
     // MARK: - a model that is gone
@@ -317,7 +337,7 @@ final class MeetingRecoveryTests: XCTestCase {
         XCTAssertTrue(file.recovered)
         XCTAssertTrue(
             try String(contentsOf: file.fileURL, encoding: .utf8)
-                .contains("engine: whisperLargeV3\n"))
+                .contains("engine: parakeetUltra\n"))
         XCTAssertEqual(spool.unreadableCount(), 0)
     }
 
@@ -382,7 +402,7 @@ final class MeetingRecoveryTests: XCTestCase {
         let reads = Reads()
         let c = coordinator(readSpool: { url in
             reads.note(onTheMainThread: Thread.isMainThread)
-            return try SpoolAudioFile.read(url)
+            return try SpoolAudioFile.frames(url)
         })
 
         c.recoverOrphans()

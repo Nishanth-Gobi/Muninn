@@ -87,6 +87,15 @@ final class LazyMeetings {
         builtCoordinator?.transcribingAgain
     }
 
+    /// the task the meeting being recorded is filed under.
+    var task: MeetingTask? {
+        builtCoordinator?.task
+    }
+
+    func file(under task: MeetingTask?) {
+        builtCoordinator?.file(under: task)
+    }
+
     var dictationResponse: MeetingSession.DictationResponse {
         builtCoordinator?.dictationResponse ?? .allow
     }

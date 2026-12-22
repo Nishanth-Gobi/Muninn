@@ -5,7 +5,7 @@ import Foundation
 ///
 /// never any of the words. not what was said, not the path to the file it
 /// went into — counts and times are all a record knows about the talk,
-/// which is what makes it safe to send to jass.
+/// which is what makes it safe to share.
 struct MeetingRecord: Equatable, Sendable, Codable {
     /// every way a meeting ends. a recovery is not one of them: it ends in
     /// one of these like any other, and `recovered` says the rest.

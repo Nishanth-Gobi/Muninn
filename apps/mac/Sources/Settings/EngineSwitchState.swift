@@ -62,7 +62,7 @@ struct EngineSwitchState: Equatable, Sendable {
 
         case .failed:
             let message =
-                "couldn't switch — still on "
+                "Couldn't switch — still on "
                 + activeVersion.shortName
             failureMessage = message
             return .reverted(

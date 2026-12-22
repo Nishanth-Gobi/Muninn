@@ -658,7 +658,7 @@ final class MeetingTapHealthTests: XCTestCase {
         XCTAssertEqual(c.state, .rebuilding)
         XCTAssertTrue(c.isRecording)
         XCTAssertEqual(events, [.started, .gapBegan, .problemBegan(.cannotHearTheCall)])
-        XCTAssertEqual(events.last?.hudText, "can't hear the call — still recording your side")
+        XCTAssertEqual(events.last?.hudText, "Can't hear the call — still recording your side")
 
         // the mic still delivers; the far side is nothing.
         await play(voice(at: .seconds(60)), voice(at: .seconds(61)))
@@ -709,7 +709,7 @@ final class MeetingTapHealthTests: XCTestCase {
             .started, .gapBegan,
             .problemBegan(.cannotHearTheCall), .problemCleared(.cannotHearTheCall),
         ])
-        XCTAssertEqual(events.last?.hudText, "hearing the call again")
+        XCTAssertEqual(events.last?.hudText, "Hearing the call again")
 
         c.stop()
         await c.untilWrittenOut()

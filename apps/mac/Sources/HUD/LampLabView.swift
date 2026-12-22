@@ -19,7 +19,7 @@ final class LampLabWindowController: NSWindowController {
             rootView: LampLabView()
         )
         let window = NSWindow(contentViewController: hostingController)
-        window.title = "lamp lab"
+        window.title = "Lamp Lab"
         window.styleMask = [.titled, .closable, .miniaturizable]
         window.setContentSize(LampLabView.contentSize)
         window.isReleasedWhenClosed = false
@@ -57,16 +57,16 @@ struct LampLabView: View {
 
         var label: String {
             switch self {
-            case .ember: "ember"
-            case .burn: "burn"
-            case .cool: "cool"
-            case .text: "text"
-            case .meeting: "meeting"
-            case .problem: "problem"
+            case .ember: "Ember"
+            case .burn: "Burn"
+            case .cool: "Cool"
+            case .text: "Text"
+            case .meeting: "Meeting"
+            case .problem: "Problem"
             }
         }
 
-        var phase: GoldRippleLine.Phase? {
+        var phase: BoneRippleLine.Phase? {
             switch self {
             case .ember: .ember
             case .burn: .burn
@@ -77,7 +77,7 @@ struct LampLabView: View {
         }
 
         var palette: LampPalette {
-            self == .problem ? .attention : .gold
+            self == .problem ? .attention : .bone
         }
     }
 
@@ -89,14 +89,14 @@ struct LampLabView: View {
         var id: String { rawValue }
     }
 
-    static let sampleText = "nothing was heard, nothing kept"
+    static let sampleText = "Nothing was heard, nothing kept"
     /// the glass morph only runs inside an animation; the picker and the
     /// sequence go through this so the container has something to blend
     static let morph: Animation = .snappy(duration: 0.36, extraBounce: 0.1)
 
     @State private var stage: Stage = .burn
     @State private var isLocked = false
-    @State private var goldPill = false
+    @State private var bonePill = false
     @State private var startedAt = Date()
     @State private var loudness: Float = 0
     @State private var sequenceTask: Task<Void, Never>?
@@ -113,7 +113,7 @@ struct LampLabView: View {
             grid
             Text(
                 """
-                the HUD ships "glass, drawn". Liquid Glass draws dimmed in \
+                The HUD ships "Glass, Drawn". Liquid Glass draws dimmed in \
                 a window that is not key, and the panel never is — the two \
                 glass rows only look like this while this window is active
                 """
@@ -137,7 +137,7 @@ struct LampLabView: View {
     private var controls: some View {
         HStack(spacing: 12) {
             Picker(
-                "stage",
+                "Stage",
                 selection: Binding(
                     get: { stage },
                     set: { wanted in
@@ -156,15 +156,15 @@ struct LampLabView: View {
             .fixedSize()
             .disabled(sequenceTask != nil)
 
-            Toggle("locked", isOn: $isLocked)
+            Toggle("Locked", isOn: $isLocked)
                 .toggleStyle(.checkbox)
 
-            Toggle("gold pill", isOn: $goldPill)
+            Toggle("Bone pill", isOn: $bonePill)
                 .toggleStyle(.checkbox)
 
             Spacer()
 
-            Button(sequenceTask == nil ? "play a dictation" : "stop") {
+            Button(sequenceTask == nil ? "Play a Dictation" : "Stop") {
                 if sequenceTask == nil {
                     playSequence()
                 } else {
@@ -199,7 +199,7 @@ struct LampLabView: View {
                             loudness: loudness,
                             startedAt: startedAt,
                             isLocked: isLocked,
-                            goldPill: goldPill
+                            bonePill: bonePill
                         )
                     }
                 }
@@ -212,7 +212,7 @@ struct LampLabView: View {
     private func followDefaults() {
         let defaults = UserDefaults.standard
         if let mode = defaults.string(forKey: "labDumpNow"),
-           let window = NSApp.windows.first(where: { $0.title == "lamp lab" }) {
+           let window = NSApp.windows.first(where: { $0.title == "Lamp Lab" }) {
             defaults.removeObject(forKey: "labDumpNow")
             // the app activates or deactivates itself: another process
             // cannot make it frontmost on modern macOS
@@ -294,7 +294,7 @@ private struct LampLabCell: View {
     let loudness: Float
     let startedAt: Date
     let isLocked: Bool
-    let goldPill: Bool
+    let bonePill: Bool
 
     @Namespace private var glassNamespace
 
@@ -345,8 +345,8 @@ private struct LampLabCell: View {
                         message: LampLabView.sampleText,
                         lineCount: textLayout.lineCount,
                         size: textLayout.size,
-                        glassTint: goldPill
-                            ? BrandUI.gold.opacity(0.16)
+                        glassTint: bonePill
+                            ? BrandUI.bone.opacity(0.16)
                             : HUDTextPill.darkTint
                     )
                     .glassEffectID(
@@ -411,7 +411,7 @@ private struct LampLabCell: View {
     private static let pageLines = [
         "The lamp sits at the bottom of the screen, where a",
         "document usually ends and the last lines of a message",
-        "are still being written. A gold line on white is not a",
+        "are still being written. A bone line on white is not a",
         "lamp any more, it is an underline that belongs to no",
         "word. Whatever grounds it has to cost nothing on black.",
     ]

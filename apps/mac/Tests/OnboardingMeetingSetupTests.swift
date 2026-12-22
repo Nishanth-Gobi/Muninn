@@ -10,7 +10,7 @@ final class OnboardingMeetingSetupTests: XCTestCase {
             isDirectory: true
         )
         .appendingPathComponent(
-            "andrew-dictate-tests-\(UUID().uuidString)",
+            "muninn-tests-\(UUID().uuidString)",
             isDirectory: true
         )
         let folder = parent.appendingPathComponent(

@@ -111,6 +111,10 @@ enum MeetingEvent: Equatable, Sendable {
     /// of it takes minutes, so the lamp says why it is still working.
     case readingAgain
     case saved(MeetingSummary)
+    /// Saved, but in the meetings folder: the task it was for would not
+    /// take it, or its folder is gone. Said, because that is not where
+    /// anybody will look.
+    case notFiled(under: String)
     case nothingToKeep
     case hookFailed(String)
     /// The model would not load. The recording stops; the spool stays for
@@ -138,43 +142,44 @@ enum MeetingEvent: Equatable, Sendable {
     /// The words on the lamp. `nil` means the HUD stays quiet.
     var hudText: String? {
         switch self {
-        case .gettingReady: "getting ready…"
-        case .started: "recording a meeting"
+        case .gettingReady: "Getting ready…"
+        case .started: "Recording a meeting"
         // it names the fix and hands you to the one surface allowed to ask
         // for it, rather than naming a switch you then have to go and find.
         // the tap is the whole mac, so the mac is what it cannot hear.
-        case .cannotHear: "can't hear the mac — opening setup"
-        case .micNotAllowed: "the mic isn't allowed — opening setup"
-        case .micFailed(let mic?): "can't start your mic — \(mic.lowercased())"
-        case .micFailed(nil): "no mic to record you with"
-        case .gapBegan: "lost \(Self.themWord) — rebuilding"
-        case .gapEnded: "hearing them again"
+        case .cannotHear: "Can't hear the Mac — opening setup"
+        case .micNotAllowed: "The mic isn't allowed — opening setup"
+        case .micFailed(let mic?): "Can't start your mic — \(mic)"
+        case .micFailed(nil): "No mic to record you with"
+        case .gapBegan: "Lost \(Self.themWord) — rebuilding"
+        case .gapEnded: "Hearing them again"
         case .problemBegan(let problem): Self.began(problem)
         case .problemCleared(let problem): Self.cleared(problem)
-        case .micMuted: "your mic is muted"
+        case .micMuted: "Your mic is muted"
         // you did it, and you know.
         case .micUnmuted: nil
         case .nudge: nil
-        case .recovering(let app): "found an unsaved \(app) recording — writing it out…"
-        case .writingItOut: "writing it out…"
-        case .readingAgain: "the transcript looked thin — reading the audio again…"
+        case .recovering(let app): "Found an unsaved \(MeetingApps.displayName(app)) recording — writing it out…"
+        case .writingItOut: "Writing it out…"
+        case .readingAgain: "The transcript looked thin — reading the audio again…"
         case .saved(let summary): Self.savedText(summary)
-        case .nothingToKeep: "nothing was heard, nothing kept"
-        case .hookFailed(let label): "hook failed (\(label))"
-        case .engineFailed(let reason): "meeting model failed — \(reason)"
-        case .spoolFailed(let reason): "can't write the meeting's audio to disk — \(reason)"
-        case .saveFailed(let reason): "couldn't save the transcript — \(reason). kept for next launch"
-        case .transcribingAgain(let model): "transcribing again with \(model.shortName)…"
+        case .notFiled(let task): "Saved with your meetings — couldn't put it in \(task)"
+        case .nothingToKeep: "Nothing was heard, nothing kept"
+        case .hookFailed(let label): "Hook failed (\(label))"
+        case .engineFailed(let reason): "Meeting model failed — \(reason)"
+        case .spoolFailed(let reason): "Can't write the meeting's audio to disk — \(reason)"
+        case .saveFailed(let reason): "Couldn't save the transcript — \(reason). Kept for next launch"
+        case .transcribingAgain(let model): "Transcribing again with \(model.shortName)…"
         case .transcribedAgain(let summary, let model): Self.againText(summary, model)
         case .couldNotTranscribeAgain(let reason):
-            "couldn't transcribe again — \(reason). the transcript is as it was"
+            "Couldn't transcribe again — \(reason). The transcript is as it was"
         }
     }
 
     /// `saved`, said for a file that was replaced: the model that wrote it
     /// now, and the same two ways it can fall short of whole.
     private static func againText(_ summary: MeetingSummary, _ model: SpeechModel) -> String {
-        let said = "transcribed again · \(model.shortName)"
+        let said = "Transcribed again · \(model.shortName)"
         if summary.gapCount > 0 {
             return "\(said) · \(summary.gapCount) \(summary.gapCount == 1 ? "gap" : "gaps")"
         }
@@ -197,18 +202,18 @@ enum MeetingEvent: Equatable, Sendable {
     /// history row already uses.
     private static func savedText(_ summary: MeetingSummary) -> String {
         if summary.recovered {
-            return "recovered \(summary.app) — saved · \(summary.duration.spoken)"
+            return "Recovered \(MeetingApps.displayName(summary.app)) — saved · \(summary.duration.spoken)"
         }
         // not whole with no gap in it is a transcript the coverage check
         // found thin, and that one keeps its audio.
         if summary.gapCount == 0, !summary.complete {
-            return "saved · incomplete, audio kept"
+            return "Saved · incomplete, audio kept"
         }
         if summary.gapCount == 0 {
-            return "saved · \(summary.duration.spoken)"
+            return "Saved · \(summary.duration.spoken)"
         }
         let word = summary.gapCount == 1 ? "gap" : "gaps"
-        return "saved · \(summary.gapCount) \(word)"
+        return "Saved · \(summary.gapCount) \(word)"
     }
 
     /// What is lost, and what is not: it is mid-call, and whether your side
@@ -216,22 +221,22 @@ enum MeetingEvent: Equatable, Sendable {
     /// anything.
     private static func began(_ problem: MeetingSession.Problem) -> String {
         switch problem {
-        case .cannotHearTheCall: "can't hear the call — still recording your side"
-        case .cannotHearAnything: "can't hear the call or your mic — still trying"
+        case .cannotHearTheCall: "Can't hear the call — still recording your side"
+        case .cannotHearAnything: "Can't hear the call or your mic — still trying"
         // the mac's name for it, which is what the sound settings list.
-        case .cannotHearYourMic(let mic?): "can't hear your mic — \(mic.lowercased())"
-        case .cannotHearYourMic(nil): "can't hear your mic"
-        case .cannotSaveTheAudio: "can't save the audio — still transcribing"
-        case .diskNearlyFull: "disk nearly full"
+        case .cannotHearYourMic(let mic?): "Can't hear your mic — \(mic)"
+        case .cannotHearYourMic(nil): "Can't hear your mic"
+        case .cannotSaveTheAudio: "Can't save the audio — still transcribing"
+        case .diskNearlyFull: "Disk nearly full"
         }
     }
 
     private static func cleared(_ problem: MeetingSession.Problem) -> String {
         switch problem {
-        case .cannotHearTheCall, .cannotHearAnything: "hearing the call again"
-        case .cannotHearYourMic: "hearing your mic again"
-        case .cannotSaveTheAudio: "saving the audio again"
-        case .diskNearlyFull: "the disk has room again"
+        case .cannotHearTheCall, .cannotHearAnything: "Hearing the call again"
+        case .cannotHearYourMic: "Hearing your mic again"
+        case .cannotSaveTheAudio: "Saving the audio again"
+        case .diskNearlyFull: "The disk has room again"
         }
     }
 
@@ -274,6 +279,8 @@ final class MeetingCoordinator: ObservableObject {
     /// The transcript being made again from its kept audio, while one is.
     /// One at a time; history's rows say which.
     @Published private(set) var transcribingAgain: URL?
+    /// The task the meeting being recorded is filed under, if one is picked.
+    @Published private(set) var task: MeetingTask?
 
     var onEvent: (@MainActor (MeetingEvent) -> Void)?
     var onLine: (@MainActor (LiveLine) -> Void)?
@@ -299,7 +306,10 @@ final class MeetingCoordinator: ObservableObject {
 
     /// The meeting being recorded, from `start` until it stops.
     private var current: Meeting? {
-        didSet { wakeWhoeverIsWaiting() }
+        didSet {
+            task = current?.task
+            wakeWhoeverIsWaiting()
+        }
     }
     /// Meetings that have stopped and are still being written out.
     private var writingOut: [Meeting] = [] {
@@ -374,12 +384,11 @@ final class MeetingCoordinator: ObservableObject {
     /// The bytes free on the disk holding a folder, or nil when that cannot
     /// be told. Injected so a test can fill the disk.
     private let freeSpace: @Sendable (URL) -> Int64?
-    /// A whole spool, or kept audio, read into memory: for a recovery, a
-    /// reading again and a transcribing again. Never on the main actor —
-    /// three hours of it is gigabytes and seconds of reading, and the menu
-    /// and the lamp would stand still for it. Injected so a test can see
-    /// where it runs.
-    private let readSpool: @Sendable (URL) throws -> (you: [Float], them: [Float])
+    /// A spool, or kept audio, opened to see that it reads and how long it
+    /// is: for a recovery, a reading again and a transcribing again. Never
+    /// on the main actor, where the menu and the lamp would wait on the
+    /// disk for it. Injected so a test can see where it runs.
+    private let readSpool: @Sendable (URL) throws -> Int
     /// When the disk is next looked at, from the meeting's start: nil
     /// before it has started.
     private var nextDiskLook: Duration?
@@ -416,8 +425,8 @@ final class MeetingCoordinator: ObservableObject {
             try SpoolAudioFile(url: $0)
         },
         freeSpace: @escaping @Sendable (URL) -> Int64? = { MeetingCoordinator.freeSpace(at: $0) },
-        readSpool: @escaping @Sendable (URL) throws -> (you: [Float], them: [Float]) = {
-            try SpoolAudioFile.read($0)
+        readSpool: @escaping @Sendable (URL) throws -> Int = {
+            try SpoolAudioFile.frames($0)
         },
         preferences: @escaping @MainActor () -> MeetingPreferences
     ) {
@@ -475,7 +484,8 @@ final class MeetingCoordinator: ObservableObject {
     /// `name` is the call app's, once something can tell which one held the
     /// mic at the start (ADR 0047); without one the meeting is `unnamed`.
     /// It is a name and nothing more: the tap hears the whole mac either way.
-    func start(name: String? = nil, model: SpeechModel? = nil) {
+    /// `task` is where its transcript goes, and `file(under:)` changes it.
+    func start(name: String? = nil, model: SpeechModel? = nil, task: MeetingTask? = nil) {
         guard session.state == .idle else { return }
         // `model` is `record with`: this one meeting's model, in its own
         // snapshot, so the spool, the file and a recovery all say the model
@@ -484,7 +494,7 @@ final class MeetingCoordinator: ObservableObject {
         if let model { snapshot.model = model }
         let meeting = Meeting(
             app: name ?? Self.unnamed, started: date(),
-            preferences: snapshot)
+            preferences: snapshot, task: task)
         current = meeting
         meeting.awake = keepAwake.hold()
 
@@ -693,7 +703,7 @@ final class MeetingCoordinator: ObservableObject {
         let model = meeting.preferences.model
         let handle = try spool.begin(.init(
             app: meeting.app, started: meeting.started,
-            engine: model.rawValue, model: model))
+            engine: model.rawValue, model: model, task: meeting.task?.folder))
         do {
             meeting.audioFile = try openAudioFile(handle.audioURL)
         } catch {
@@ -701,6 +711,76 @@ final class MeetingCoordinator: ObservableObject {
             throw error
         }
         meeting.handle = handle
+    }
+
+    /// Which task the meeting being recorded is about, picked or changed at
+    /// any time until it stops: a call is often under way before anybody
+    /// knows. After that its file is moved instead (`file(_:under:)`).
+    func file(under task: MeetingTask?) {
+        guard let current else { return }
+        current.task = task
+        self.task = task
+        if let handle = current.handle, !spool.note(handle, task: task) {
+            logger.error("could not note a meeting's task; a recovery would not know it")
+        }
+    }
+
+    /// Why a transcript could not be filed: a clause for a sentence that
+    /// ends with the file still being where it was.
+    enum FilingFailure: LocalizedError, Equatable {
+        case stillWriting
+        case beingTranscribedAgain
+        case noSuchTask
+        case couldNotMove(String)
+
+        var errorDescription: String? {
+            switch self {
+            case .stillWriting: "a meeting is still being written out"
+            case .beingTranscribedAgain: "it is being transcribed again"
+            case .noSuchTask: "the task's folder is gone"
+            case .couldNotMove(let reason): reason
+            }
+        }
+    }
+
+    /// Files a transcript already written under `task`, or under none, and
+    /// says where it is now. Its kept audio goes on being its audio, and the
+    /// hook is told it moved.
+    ///
+    /// Not while a meeting is being written out: its audio may be on its way
+    /// to being kept, under a label that names the file where it was.
+    @discardableResult
+    func file(_ transcript: URL, under task: MeetingTask?) throws -> URL {
+        guard writingOut.isEmpty, recovering == nil else { throw FilingFailure.stillWriting }
+        guard transcribingAgain == nil else { throw FilingFailure.beingTranscribedAgain }
+        guard task?.exists() ?? true else { throw FilingFailure.noSuchTask }
+        let prefs = preferences()
+        let moved: URL
+        do {
+            moved = try MeetingTranscriptFile.file(
+                transcript, under: task, meetingsIn: prefs.folder)
+        } catch {
+            throw FilingFailure.couldNotMove(error.localizedDescription)
+        }
+        guard moved != transcript else { return moved }
+        keptAudio.follow(transcript, to: moved)
+        if let told = Self.filed(moved, from: transcript) {
+            Task { await runHook(prefs.hook, telling: told) }
+        }
+        return moved
+    }
+
+    private static func filed(_ transcript: URL, from previous: URL) -> MeetingSavedEvent? {
+        guard let header = try? MeetingTranscriptFile.header(of: transcript) else { return nil }
+        return MeetingSavedEvent(
+            transcript: transcript,
+            app: header.app,
+            startedAt: header.started,
+            durationS: Int(header.duration.components.seconds),
+            complete: header.complete,
+            gaps: header.gaps.map { [$0.began.totalSeconds, $0.ended.totalSeconds] },
+            recovered: header.recovered,
+            previous: previous)
     }
 
     /// A start the pill would otherwise leave silent: the model still
@@ -1531,7 +1611,8 @@ final class MeetingCoordinator: ObservableObject {
         let saved = await save(
             covered, recording: recording, clock: clock, handle: handle,
             app: meeting.app, started: meeting.started, model: prefs.model,
-            folder: prefs.folder, keepAudio: prefs.keepAudio, recovered: false,
+            folder: prefs.folder, task: meeting.task,
+            keepAudio: prefs.keepAudio, recovered: false,
             notes: meeting.notes, speakers: meeting.speakers)
         if let label = saved?.keep {
             await keep(handle, as: label)
@@ -1616,8 +1697,10 @@ final class MeetingCoordinator: ObservableObject {
         return (try? await loud.value) ?? .zero
     }
 
-    /// A whole spool, or kept audio, off the main actor.
-    private func read(_ url: URL) async throws -> (you: [Float], them: [Float]) {
+    /// How long a spool, or kept audio, is in frames, off the main actor:
+    /// opened to prove it reads, never held. The audio itself is streamed to
+    /// the transcriber (`SpoolAudioFile.blocks`) — an hour of it is 460 mb.
+    private func frames(in url: URL) async throws -> Int {
         let readSpool = readSpool
         return try await Task.detached(priority: .utility) {
             try readSpool(url)
@@ -1632,9 +1715,10 @@ final class MeetingCoordinator: ObservableObject {
         clock: SpoolClock
     ) async -> Reading? {
         do {
-            let audio = try await read(handle.audioURL)
+            _ = try await frames(in: handle.audioURL)
             let transcriber = try await makeTranscriber(model)
-            let turns = try await transcriber.transcribe(you: audio.you, them: audio.them)
+            let turns = try await transcriber.transcribe(
+                blocks: SpoolAudioFile.blocks(handle.audioURL))
             return Reading(
                 turns: clock.onTheMeetingsClock(turns),
                 tally: await transcriber.decodeTally())
@@ -1666,6 +1750,7 @@ final class MeetingCoordinator: ObservableObject {
         started: Date,
         model: SpeechModel,
         folder: URL,
+        task: MeetingTask?,
         keepAudio: KeepMeetingAudio,
         recovered: Bool,
         notes: MeetingRecord.Notes = .init(),
@@ -1706,7 +1791,7 @@ final class MeetingCoordinator: ObservableObject {
 
         let url: URL
         do {
-            url = try MeetingTranscriptFile.write(transcript, in: folder)
+            url = try MeetingTranscriptFile.write(transcript, in: folder, task: task)
         } catch {
             // The spool stays: it is the only copy, and next launch will
             // find it and try again. Said out loud — "writing it out…" was
@@ -1746,6 +1831,10 @@ final class MeetingCoordinator: ObservableObject {
             complete: transcript.complete, gapCount: recording.gaps.count,
             recovered: recovered)
         onEvent?(.saved(summary))
+        if let task, summary.task != task {
+            logger.error("a meeting's task would not take its transcript; it is in the meetings folder")
+            onEvent?(.notFiled(under: task.name))
+        }
 
         return Saved(
             event: MeetingSavedEvent(
@@ -1807,9 +1896,9 @@ final class MeetingCoordinator: ObservableObject {
         manifest: MeetingSpool.Manifest,
         tryingAgain: Bool
     ) async {
-        let audio: (you: [Float], them: [Float])
+        let spooled: Int
         do {
-            audio = try await read(handle.audioURL)
+            spooled = try await frames(in: handle.audioURL)
         } catch {
             // audio the app cannot read is still the only copy of the
             // meeting, and the next build or a person with another tool may
@@ -1821,7 +1910,7 @@ final class MeetingCoordinator: ObservableObject {
                 startedAt: manifest.started, duration: .zero, recovered: true))
             return
         }
-        guard !audio.them.isEmpty || !audio.you.isEmpty else {
+        guard spooled > 0 else {
             // it reads, and there is nothing in it: a meeting that never
             // captured a sample. the only audio recovery lets go.
             spool.discard(handle)
@@ -1833,7 +1922,7 @@ final class MeetingCoordinator: ObservableObject {
         // the meeting as it was, not as long as its audio: a gap it had is a
         // gap in the file, and the turns after it land where they were said.
         let (recording, clock) = manifest.meeting(
-            spooled: StretchCutter.duration(of: max(audio.you.count, audio.them.count)))
+            spooled: StretchCutter.duration(of: spooled))
         let duration = recording.duration
         // the model that actually reads it, which the file and the record
         // name: not always the one the manifest does.
@@ -1860,7 +1949,8 @@ final class MeetingCoordinator: ObservableObject {
             // will not read, is not being written out, whatever the lamp says.
             recovering = manifest.app
             onEvent?(.recovering(app: manifest.app))
-            let turns = try await transcriber.transcribe(you: audio.you, them: audio.them)
+            let turns = try await transcriber.transcribe(
+                blocks: SpoolAudioFile.blocks(handle.audioURL))
             let reading = Reading(
                 turns: clock.onTheMeetingsClock(turns), tally: await transcriber.decodeTally())
             // checked like any meeting, and not read again: this was the
@@ -1879,6 +1969,7 @@ final class MeetingCoordinator: ObservableObject {
                 started: manifest.started,
                 model: model,
                 folder: prefs.folder,
+                task: manifest.task.map(MeetingTask.init(folder:)),
                 keepAudio: prefs.keepAudio,
                 recovered: true)
             if let label = saved?.keep {
@@ -1910,12 +2001,12 @@ final class MeetingCoordinator: ObservableObject {
     }
 
     /// The order a spool is read in when the model that recorded it is gone:
-    /// the one that translates, then the faster whisper, then parakeet v3,
-    /// which only knows english and the european languages, then whistle,
+    /// the one that translates, then the faster whisper, then parakeet ultra
+    /// and v3, which only know english and the european languages, then whistle,
     /// which knows seven of them, then parakeet v2, which only knows
     /// english.
     private static let modelsToRecoverWith: [SpeechModel] = [
-        .whisperLargeV3, .whisperLargeV3Turbo, .parakeetV3, .whistle, .parakeetV2,
+        .whisperLargeV3, .whisperLargeV3Turbo, .parakeetUltra, .parakeetV3, .whistle, .parakeetV2,
     ]
 
     /// A transcriber for the model a spool was recorded with, or for another
@@ -2087,6 +2178,8 @@ extension MeetingCoordinator {
         /// Read once, at the start: the folder, the model and the hook this
         /// meeting is written out with, whatever settings say by the end.
         let preferences: MeetingPreferences
+        /// What it is about: where its transcript goes, as last picked.
+        var task: MeetingTask?
         /// Set once the spool is open, and nil for good if it never was.
         var handle: MeetingSpool.Handle?
         var audioFile: (any MeetingAudioWriter)?
@@ -2126,7 +2219,8 @@ extension MeetingCoordinator {
         /// what the phase calls writing it out.
         var hasAFile = false
 
-        init(app: String, started: Date, preferences: MeetingPreferences) {
+        init(app: String, started: Date, preferences: MeetingPreferences, task: MeetingTask?) {
+            self.task = task
             self.app = app
             self.started = started
             self.preferences = preferences
@@ -2285,10 +2379,8 @@ extension MeetingCoordinator {
     /// to pay for. Whatever goes wrong leaves the file as it was, says so on
     /// the lamp, and leaves the audio for another try.
     ///
-    /// The kept audio is read whole, not a block at a time:
-    /// `transcribe(you:them:)` takes the two sides as arrays, as a
-    /// recovery's does, so an hour of the meeting is in memory while it
-    /// runs.
+    /// The kept audio is read a block at a time, as a recovery's is, so an
+    /// hour of the meeting is never in memory while it runs.
     func transcribeAgain(_ transcript: URL, with model: SpeechModel) async {
         if isRecording {
             onEvent?(.couldNotTranscribeAgain(AgainFailure.recording.localizedDescription))
@@ -2356,12 +2448,11 @@ extension MeetingCoordinator {
         }
         attempt.entry = entry
         let url = entry.audio
-        let audio = try await read(url)
-        guard !audio.you.isEmpty || !audio.them.isEmpty else {
+        guard try await frames(in: url) > 0 else {
             throw AgainFailure.emptyAudio
         }
         let transcriber = try await makeTranscriber(model)
-        let turns = try await transcriber.transcribe(you: audio.you, them: audio.them)
+        let turns = try await transcriber.transcribe(blocks: SpoolAudioFile.blocks(url))
         // the label knows where the audio has holes; audio kept before it
         // did has only the file's gaps, and each is taken for one.
         let clock = entry.label.clock ?? SpoolClock(nothingSpooledDuring: header.gaps)

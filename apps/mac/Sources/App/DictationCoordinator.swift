@@ -609,7 +609,7 @@ final class DictationCoordinator: ObservableObject {
                 (.prewarming, nil, 1.2),
                 (.recording, nil, 4.0),
                 (.transcribing, nil, 0.5),
-                (nil, "nothing was heard, nothing kept", 1.8),
+                (nil, "Nothing was heard, nothing kept", 1.8),
             ]
             // a voice: bursts with gaps, roughly a sentence's rhythm
             let voice = Task { @MainActor [weak self] in
@@ -754,7 +754,7 @@ final class DictationCoordinator: ObservableObject {
     /// Development only (`Capabilities.canResetInPlace`). Wipes this build's
     /// data and settings with no confirmation and restarts, so onboarding can
     /// be tested on the twentieth run without a trip through Finder. Against a
-    /// real archive this would be a foot-gun; against `Andrew Dictate Dev`'s
+    /// real archive this would be a foot-gun; against `Muninn Dev`'s
     /// own folder it is just a fresh start.
     func resetInPlaceForDevelopment() {
         guard Capabilities.current.canResetInPlace else {
@@ -863,7 +863,7 @@ final class DictationCoordinator: ObservableObject {
         }
         guard installedMeetingModels.contains(settings.meetingModel) else {
             flashNotice(
-                "still downloading the meeting model",
+                "Still downloading the meeting model",
                 duration: 2,
                 aboutAMeeting: true
             )
@@ -1188,7 +1188,7 @@ final class DictationCoordinator: ObservableObject {
                 // beginning, or the key just stops answering.
                 if wasAsked {
                     self.flashNotice(
-                        "speech model didn't download — finish setup",
+                        "Speech model didn't download — finish setup",
                         duration: 4
                     )
                 }
@@ -1395,18 +1395,18 @@ final class DictationCoordinator: ObservableObject {
             distributedNotificationObservers.append(observer)
         }
 
-        // a second copy just refused to run and quit (AndrewDictateApp): it
+        // a second copy just refused to run and quit (MuninnApp): it
         // cannot draw anything itself, so the copy that is running says where
         // it is. 2 s, like the other pill that points somewhere — the 1.2 s
         // default is not long enough to read a sentence.
         let alreadyRunningObserver = distributedCenter.addObserver(
-            forName: .andrewDictateAlreadyRunning,
+            forName: .muninnAlreadyRunning,
             object: nil,
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
                 self?.flashNotice(
-                    "already running — it's in the menu bar",
+                    "Already running — it's in the menu bar",
                     duration: 2
                 )
             }
@@ -1472,7 +1472,7 @@ final class DictationCoordinator: ObservableObject {
            !snapshot.accessibilityGranted,
            presentation == .badgeOnly {
             announcePermissionGap(
-                "accessibility is off — the dictation key is dead",
+                "Accessibility is off — the dictation key is dead",
                 duration: 2.6
             )
         }
@@ -1482,11 +1482,15 @@ final class DictationCoordinator: ObservableObject {
 
     /// the user double-clicked the app while it was already living in the
     /// menu bar — for a window-less app, that is what "reopening" means.
-    func handleReopen() {
+    /// true when it answered the reopen with setup; false leaves the
+    /// answer to the caller, which opens the main window.
+    @discardableResult
+    func handleReopen() -> Bool {
         guard refreshPermissions(moment: .launchOrReopen) == .present else {
-            return
+            return false
         }
         presentOnboarding()
+        return true
     }
 
     /// says it where the user is already looking, without taking the screen.
@@ -1767,7 +1771,7 @@ final class DictationCoordinator: ObservableObject {
         // the recording, so a dead hotkey is not a mystery — but a silent
         // one would still be spec §4's forbidden shape.
         if meetings.dictationResponse == .refuseAndSayWhy {
-            flashNotice("recording a meeting — stop it to dictate", duration: 2)
+            flashNotice("Recording a meeting — stop it to dictate", duration: 2)
             machine.refusePress(.meetingRunning)
             return
         }
@@ -1819,7 +1823,7 @@ final class DictationCoordinator: ObservableObject {
                     settings.dictationWanted = true
                     flashNotice(
                         """
-                        getting the speech model — \
+                        Getting the speech model — \
                         \(settings.dictationModel.approximateSize), once
                         """,
                         duration: 2
@@ -1831,7 +1835,7 @@ final class DictationCoordinator: ObservableObject {
                 // model download is usually a blip. try again, out loud —
                 // the alternative is a lamp that breathes forever.
                 retryEnginePrewarm()
-                flashNotice("speech model failed — retrying")
+                flashNotice("Speech model failed — retrying")
                 return .refused(.modelNotReady)
             case .wait:
                 break
@@ -1855,7 +1859,7 @@ final class DictationCoordinator: ObservableObject {
         // reached us at all, accessibility is alive. the mic may not be.
         guard SystemPermissions.snapshot().microphoneGranted else {
             refreshPermissions(moment: .midSession)
-            announcePermissionGap("microphone access is off")
+            announcePermissionGap("Microphone access is off")
             return .refused(.microphonePermissionOff)
         }
         // no audio here: the capture is opened on its own queue when the
@@ -2235,15 +2239,20 @@ extension DictationCoordinator {
     /// and the hook say `zoom` (ADR 0047); `name` is the call the pill
     /// asked about. `model` is `record with`: this one meeting is heard by
     /// it instead of the default, and only the menu passes one — the pill's
-    /// button and the hotkey always use the default.
-    func startMeeting(name: String? = nil, model: SpeechModel? = nil) {
+    /// button and the hotkey always use the default. `task` is `record for`:
+    /// where the transcript goes, which can still be changed on the call.
+    func startMeeting(
+        name: String? = nil,
+        model: SpeechModel? = nil,
+        task: MeetingTask? = nil
+    ) {
         guard !meetings.isRecording else { return }
         guard installedMeetingModels.contains(model ?? settings.meetingModel) else {
             if let model {
                 // the menu listed it when it was drawn, and it has gone since.
                 // setup fetches the default, so this is only said.
                 flashNotice(
-                    "\(model.shortName) is not on this mac",
+                    "\(model.shortName) is not on this Mac",
                     aboutAMeeting: true
                 )
             } else {
@@ -2253,7 +2262,7 @@ extension DictationCoordinator {
             return
         }
         if state == .recording {
-            flashNotice("finish dictating first", aboutAMeeting: true)
+            flashNotice("Finish dictating first", aboutAMeeting: true)
             return
         }
         // recording one is setting meetings up, whichever job downloaded
@@ -2268,7 +2277,38 @@ extension DictationCoordinator {
             await notifier.requestPermissionIfNeeded()
         }
         withdrawQuestions { !$0.isAboutARecording }
-        meetings.coordinator.start(name: name ?? meetings.currentCall, model: model)
+        meetings.coordinator.start(
+            name: name ?? meetings.currentCall, model: model, task: task)
+    }
+
+    /// the tasks a meeting can be filed under, the newest first, read off
+    /// the disk each time: one made a minute ago is one you are about to
+    /// have a call about. empty until a tasks folder is picked.
+    var meetingTasks: [MeetingTask] {
+        settings.tasksFolder.map { MeetingTask.all(in: $0) } ?? []
+    }
+
+    /// a transcript already written, moved to `task` or back to none.
+    func file(_ transcript: URL, under task: MeetingTask?) throws {
+        let moved = try meetings.coordinator.file(transcript, under: task)
+        if lastMeeting?.fileURL == transcript {
+            lastMeeting = try? MeetingTranscriptFile.summary(of: moved)
+        }
+    }
+
+    /// the menu's `file last meeting under`, which has only the pill to say
+    /// it could not.
+    func fileLastMeeting(under task: MeetingTask) {
+        guard let lastMeeting else { return }
+        do {
+            try file(lastMeeting.fileURL, under: task)
+            flashNotice("Filed under \(task.name)", aboutAMeeting: true)
+        } catch {
+            flashNotice(
+                "Couldn't file it — \(error.localizedDescription)",
+                aboutAMeeting: true
+            )
+        }
     }
 
     /// the lines of `record with ▸`, empty when the menu shows none.
@@ -2326,7 +2366,7 @@ extension DictationCoordinator {
     /// Development only, compiled out of release like the lamp lab: a
     /// meeting a script can start and stop without the mouse, so a check of
     /// the real tap can run end to end. `notifyutil -p
-    /// gg.jass.dictate.dev.meeting.toggle` does what the menu would —
+    /// com.nishanthgobi.muninn.dev.meeting.toggle` does what the menu would —
     /// `record a meeting`, or `stop recording` while one runs.
     private func listenForTheMeetingToggle() {
         var token: Int32 = 0
@@ -2340,7 +2380,7 @@ extension DictationCoordinator {
     }
 
     /// Development only, beside the toggle: `notifyutil -p
-    /// gg.jass.dictate.dev.meeting.probe-sweep` during a meeting plays the
+    /// com.nishanthgobi.muninn.dev.meeting.probe-sweep` during a meeting plays the
     /// quiet probe at five levels and logs what the tap heard of each
     /// (measurement 02). Without a meeting it does nothing.
     private func listenForTheProbeSweep() {
@@ -2355,7 +2395,7 @@ extension DictationCoordinator {
         }
     }
 
-    /// Development only: `notifyutil -p gg.jass.dictate.dev.meeting.lose-tap`
+    /// Development only: `notifyutil -p com.nishanthgobi.muninn.dev.meeting.lose-tap`
     /// during a meeting takes its tap for dead and rebuilds it.
     private func listenForTheTapLoss() {
         var token: Int32 = 0
@@ -2591,6 +2631,10 @@ extension DictationCoordinator {
                 }
             }
             .store(in: &meetingCancellables)
+        built.$task
+            .removeDuplicates()
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &meetingCancellables)
         // settings › history watches this object too, and its rows say which
         // transcript is being made again.
         built.$transcribingAgain
@@ -2662,7 +2706,7 @@ extension DictationCoordinator {
             }
         case .gettingReady, .recovering, .gapBegan, .gapEnded, .problemBegan,
              .problemCleared, .micMuted, .micUnmuted, .writingItOut, .readingAgain,
-             .hookFailed, .transcribingAgain, .transcribedAgain,
+             .hookFailed, .notFiled, .transcribingAgain, .transcribedAgain,
              .couldNotTranscribeAgain:
             break
         }
@@ -2671,7 +2715,7 @@ extension DictationCoordinator {
             let duration: TimeInterval
             switch event {
             case .hookFailed, .engineFailed, .spoolFailed, .saveFailed, .couldNotTranscribeAgain,
-                 .transcribedAgain, .micFailed: duration = 4
+                 .transcribedAgain, .micFailed, .notFiled: duration = 4
             // a recovered meeting arrives unprompted and is about yesterday:
             // two seconds is not long enough to read it.
             case .saved(let summary): duration = summary.recovered ? 4 : 2
@@ -2987,7 +3031,7 @@ extension DictationCoordinator {
     /// Development only, compiled out of release like the meeting toggle:
     /// the call watcher's two suggestions and the nudge, faked, so the
     /// pill's questions can be seen and clicked without a call or an hour
-    /// of silence. `notifyutil -p gg.jass.dictate.dev.call.suggest-record`
+    /// of silence. `notifyutil -p com.nishanthgobi.muninn.dev.call.suggest-record`
     /// is a zoom call beginning, `….call.suggest-stop` one ending under a
     /// recording, `….meeting.nudge` the quiet hour running out.
     private func listenForTheCallChecks() {

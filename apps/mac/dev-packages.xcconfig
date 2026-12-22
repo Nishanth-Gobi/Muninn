@@ -12,8 +12,8 @@
 // the lookup is nested: a named target finds YES and the debug value, any
 // other target finds nothing and the optimized one.
 
-DEV_UNOPTIMIZED_AndrewDictate = YES
-DEV_UNOPTIMIZED_AndrewDictateTests = YES
+DEV_UNOPTIMIZED_Muninn = YES
+DEV_UNOPTIMIZED_MuninnTests = YES
 DEV_UNOPTIMIZED = $(DEV_UNOPTIMIZED_$(TARGET_NAME))
 
 DEV_SWIFT_OPTIMIZATION_YES = -Onone

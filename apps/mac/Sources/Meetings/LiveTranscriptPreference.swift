@@ -9,7 +9,7 @@ import Foundation
 /// it stay away — which is what the preference has always meant for
 /// everybody who has one (SPEC §11).
 enum LiveTranscriptPreference {
-    static let key = "AndrewDictate.liveTranscriptOpen"
+    static let key = "Muninn.liveTranscriptOpen"
 
     static func wasOpenLastTime(in defaults: UserDefaults = .standard) -> Bool {
         defaults.object(forKey: key) as? Bool ?? true

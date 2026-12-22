@@ -149,7 +149,7 @@ final class DictionaryStore: ObservableObject {
                 .isEmpty
         guard !clearsAWorkingRule else {
             lastFailure = """
-                a word has to become something. remove the row to drop the \
+                A word has to become something. Remove the row to drop the \
                 rule.
                 """
             return false
@@ -220,7 +220,7 @@ final class DictionaryStore: ObservableObject {
                 """
             )
             lastFailure = """
-                couldn’t import that file — it may not be a dictionary.
+                Couldn’t import that file — it may not be a dictionary.
                 """
             return nil
         }
@@ -310,7 +310,7 @@ final class DictionaryStore: ObservableObject {
                 """
             )
             lastFailure = """
-                couldn’t export your dictionary — nothing was written.
+                Couldn’t export your dictionary — nothing was written.
                 """
             return false
         }
@@ -339,8 +339,8 @@ final class DictionaryStore: ObservableObject {
             )
             loadFailed = true
             lastFailure = """
-                couldn’t read your dictionary — the file may be damaged. \
-                your saved words are still on disk.
+                Couldn’t read your dictionary — the file may be damaged. \
+                Your saved words are still on disk.
                 """
         }
     }
@@ -410,7 +410,7 @@ final class DictionaryStore: ObservableObject {
                 """
             )
             lastFailure = """
-                couldn’t save your dictionary — that change lives only in \
+                Couldn’t save your dictionary — that change lives only in \
                 this window.
                 """
             return false
@@ -452,7 +452,7 @@ final class DictionaryStore: ObservableObject {
                 """
             )
             lastFailure = """
-                couldn’t set the damaged dictionary file aside — nothing \
+                Couldn’t set the damaged dictionary file aside — nothing \
                 was overwritten.
                 """
             return false

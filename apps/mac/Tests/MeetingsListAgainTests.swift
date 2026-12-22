@@ -81,9 +81,9 @@ final class MeetingsListAgainTests: XCTestCase {
 
         model.isRecording = true
 
-        XCTAssertEqual(model.again(for: zoom), .wait("recording"))
+        XCTAssertEqual(model.again(for: zoom), .wait("Recording"))
         model.isRecording = false
-        XCTAssertNotEqual(model.again(for: zoom), .wait("recording"))
+        XCTAssertNotEqual(model.again(for: zoom), .wait("Recording"))
     }
 
     /// the one being redone says so, and every other row waits its turn.
@@ -97,7 +97,7 @@ final class MeetingsListAgainTests: XCTestCase {
         model.transcribingAgain = zoom.fileURL
 
         XCTAssertEqual(model.again(for: zoom), .running)
-        XCTAssertEqual(model.again(for: chrome), .wait("one at a time"))
+        XCTAssertEqual(model.again(for: chrome), .wait("One at a time"))
     }
 
     /// a row with no audio has no action to wait on.
@@ -117,7 +117,7 @@ final class MeetingsListAgainTests: XCTestCase {
         try await keepAudio(for: zoom)
         let model = list([zoom])
 
-        XCTAssertEqual(model.again(for: zoom), .wait("no model installed"))
+        XCTAssertEqual(model.again(for: zoom), .wait("No model installed"))
     }
 
     // MARK: - choosing one

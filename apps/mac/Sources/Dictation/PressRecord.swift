@@ -6,7 +6,7 @@ import Foundation
 ///
 /// never any of the words. not what the engine heard, not what was pasted,
 /// not a length that would give either away — a word count is the most a
-/// record knows about them, which is what makes it safe to send to jass.
+/// record knows about them, which is what makes it safe to share.
 struct PressRecord: Equatable, Sendable, Codable {
     /// every way a press ends. the cap ending a take is not one of them: a
     /// capped take still ends in one of these, and `capped` says the rest.

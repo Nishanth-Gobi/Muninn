@@ -15,7 +15,7 @@ final class AboutWindowController: NSWindowController {
         let rootView = AboutView(bundle: bundle, settings: settings)
         let hostingController = NSHostingController(rootView: rootView)
         let window = NSWindow(contentViewController: hostingController)
-        window.title = "about"
+        window.title = "About"
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
@@ -44,28 +44,11 @@ final class AboutWindowController: NSWindowController {
 }
 
 struct AboutView: View {
-    enum UpdateStatus: Equatable {
-        case idle
-        case checking
-        case upToDate
-        case newer(String, URL)
-        /// the bundle in /Applications is already the new one — brew swapped
-        /// it, and this process is the copy that was running at the time.
-        case alreadyInstalled(String)
-        case unreachable
-    }
-
     @ObservedObject private var settings: AppSettings
     @State private var showsRecord = false
     @State private var versionCopied = false
-    @State private var upgradeCopied = false
-    @State private var updateStatus: UpdateStatus = .idle
     private let version: String
     private let build: String
-    /// brew put it there, brew replaces it. a dmg user handed a `brew upgrade`
-    /// line would paste an error into their terminal, so they get sent to the
-    /// page the dmg is on instead.
-    private let installedByHomebrew: Bool
 
     init(
         bundle: Bundle = .main,
@@ -82,7 +65,6 @@ struct AboutView: View {
 
         version = shortVersion ?? "development"
         self.build = build ?? "development"
-        installedByHomebrew = UpdateOffer.Install.detect() == .homebrew
     }
 
     var body: some View {
@@ -98,9 +80,9 @@ struct AboutView: View {
                     .frame(width: 96, height: 96)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("andrew")
+            .accessibilityLabel("Muninn")
 
-            Text("Andrew Dictate")
+            Text("Muninn")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(BrandUI.textPrimary)
                 .padding(.top, 10)
@@ -113,17 +95,19 @@ struct AboutView: View {
             } label: {
                 Text(
                     versionCopied
-                        ? "copied"
-                        : "version \(version) · build \(build)"
+                        ? "Copied"
+                        : "Version \(version) · build \(build)"
                 )
                 .font(BrandUI.machineFont(size: 11))
                 .foregroundStyle(BrandUI.textSecondary)
             }
             .buttonStyle(.plain)
-            .help("click to copy")
+            .help("Click to copy")
             .padding(.top, 8)
 
-            updatesLine
+            Text("A fork, updated by hand.")
+                .font(.system(size: 11))
+                .foregroundStyle(BrandUI.textSecondary)
                 .padding(.top, 7)
 
             Spacer(minLength: 12)
@@ -134,15 +118,15 @@ struct AboutView: View {
                 .font(.system(size: 10.5))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(BrandUI.textSecondary)
-                .tint(BrandUI.gold.opacity(0.85))
+                .tint(BrandUI.bone.opacity(0.85))
                 .help(Self.licenceTooltip)
 
-            // a name in a hand font is a signature (jass.gg's role
-            // system) — the one place the hand font is allowed.
+            // a name in a hand font is a signature — the one place the hand
+            // font is allowed.
             Text(signatureMarkdown)
                 .font(BrandUI.handFont(size: 15))
                 .foregroundStyle(BrandUI.textSecondary)
-                .tint(BrandUI.gold)
+                .tint(BrandUI.bone)
                 .padding(.top, 5)
         }
         .padding(.top, 30)
@@ -151,33 +135,20 @@ struct AboutView: View {
         .frame(width: 300, height: 344)
         .brandGlassWindow()
         .preferredColorScheme(.dark)
-        // brew can swap the bundle while this window sits open, so the line
-        // rechecks the disk when the window appears and whenever the app is
-        // brought forward. no network in either path.
-        .task {
-            noteAnyUpgradeOnDisk()
-        }
-        .onReceive(
-            NotificationCenter.default.publisher(
-                for: NSApplication.didBecomeActiveNotification
-            )
-        ) { _ in
-            noteAnyUpgradeOnDisk()
-        }
     }
 
     /// one slot, two lines. the tagline is the screen; the lifetime word
-    /// count is the reward for poking andrew.
+    /// count is the reward for poking muninn.
     @ViewBuilder
     private var taglineOrRecord: some View {
         ZStack {
             if showsRecord {
                 Text(lifetimeWordsText)
-                    .foregroundStyle(BrandUI.goldPale)
+                    .foregroundStyle(BrandUI.bonePale)
                     .transition(.opacity)
             } else {
-                Text("escape the keyboard.")
-                    .foregroundStyle(BrandUI.gold)
+                Text("Escape the keyboard.")
+                    .foregroundStyle(BrandUI.bone)
                     .transition(.opacity)
             }
         }
@@ -190,170 +161,42 @@ struct AboutView: View {
         let count = settings.totalWordsDictated.formatted(
             .number.grouping(.automatic)
         )
-        return "andrew has typed \(count) words. undefeated."
+        return "Muninn has kept \(count) of your words."
     }
 
     // single literals, not `+` chains: a chain of eight string literals
     // sent the release compiler into "unable to type-check in reasonable
     // time" and failed a tag build.
     private static let licenceTooltip = """
-        FluidAudio: Apache-2.0 · parakeet weights: CC-BY-4.0 · \
-        WhisperKit: MIT · whisper weights: MIT · \
-        needle engine and whistle weights: Apache-2.0 · silero vad: MIT · \
-        this app: MIT
+        FluidAudio: Apache-2.0 · Parakeet weights: CC-BY-4.0 · \
+        WhisperKit: MIT · Whisper weights: MIT · \
+        Needle engine and Whistle weights: Apache-2.0 · Silero VAD: MIT · \
+        This app: MIT
         """
 
     private static let creditsSource = """
-        built on [FluidAudio](https://github.com/FluidInference/FluidAudio), \
-        [parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2), \
+        Built on [FluidAudio](https://github.com/FluidInference/FluidAudio), \
+        [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2), \
+        [Parakeet Ultra](https://huggingface.co/moondream/parakeet-ultra), \
         [WhisperKit](https://github.com/argmaxinc/WhisperKit), \
-        [whisper](https://github.com/openai/whisper), \
-        [whistle](https://huggingface.co/Cactus-Compute/whistle) \
-        and [silero](https://github.com/snakers4/silero-vad)
+        [Whisper](https://github.com/openai/whisper), \
+        [Whistle](https://huggingface.co/Cactus-Compute/whistle) \
+        and [Silero](https://github.com/snakers4/silero-vad)
         """
 
     private var creditsMarkdown: AttributedString {
         (try? AttributedString(markdown: Self.creditsSource))
             ?? AttributedString(
-                "built on FluidAudio, parakeet, WhisperKit, whisper and silero"
+                "Built on FluidAudio, Parakeet, WhisperKit, Whisper and Silero"
             )
     }
 
     private var signatureMarkdown: AttributedString {
         let markdown =
-            "[made by jass](https://jass.gg) · "
-            + "[open source]"
-            + "(https://github.com/jassuwu/andrew-dictate)"
+            "[Made by Nishanth](https://nishanthgobi.com) · "
+            + "[Source](https://github.com/Nishanth-Gobi/muninn)"
         return (try? AttributedString(markdown: markdown))
-            ?? AttributedString("made by jass")
-    }
-
-    /// asks github only when clicked, and a tag that doesn't parse never
-    /// says "upgrade" — the quiet failure is "couldn't check", not a lie.
-    @ViewBuilder
-    private var updatesLine: some View {
-        Group {
-            switch updateStatus {
-            case .idle:
-                Button("check for updates") { checkForUpdates() }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(BrandUI.textSecondary)
-
-            case .checking:
-                Text("checking…")
-                    .foregroundStyle(BrandUI.textSecondary)
-
-            case .upToDate:
-                Text("you're on the latest.")
-                    .foregroundStyle(BrandUI.textSecondary)
-
-            case let .newer(version, page):
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 4) {
-                        Text("\(version) is out —")
-                            .foregroundStyle(BrandUI.gold)
-                        Link("what changed", destination: page)
-                            .foregroundStyle(BrandUI.textSecondary)
-                    }
-                    upgradeInstruction
-                }
-
-            case let .alreadyInstalled(version):
-                Button {
-                    AppRelaunch.now()
-                } label: {
-                    Text("\(version) is installed — restart andrew")
-                        .foregroundStyle(BrandUI.gold)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .buttonStyle(.plain)
-                .help("quits andrew and opens it again")
-
-            case .unreachable:
-                Text("couldn't check — try again later.")
-                    .foregroundStyle(BrandUI.textSecondary)
-            }
-        }
-        .font(.system(size: 11))
-    }
-
-    /// the command, not a tab: every copy was installed with one brew line,
-    /// so the update is one brew line — and it is the whole instruction,
-    /// because brew carries the gatekeeper approval and the permission grants
-    /// across. a github page would teach a dmg drag nobody here did.
-    @ViewBuilder
-    private var upgradeInstruction: some View {
-        if installedByHomebrew {
-            VStack(alignment: .leading, spacing: 2) {
-                Button {
-                    copyUpgradeCommand()
-                } label: {
-                    Text(
-                        upgradeCopied
-                            ? "copied — paste it in terminal"
-                            : UpdateCheck.upgradeCommand
-                    )
-                    .font(BrandUI.machineFont(size: 9.5))
-                    .foregroundStyle(BrandUI.goldPale)
-                    .multilineTextAlignment(.leading)
-                    // two lines are reserved either way, so the flash cannot
-                    // shuffle everything under it.
-                    .lineLimit(2, reservesSpace: true)
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-                .buttonStyle(.plain)
-                .help("click to copy")
-
-                Text("no xattr step — your permissions stay.")
-                    .font(.system(size: 10))
-                    .foregroundStyle(BrandUI.textSecondary)
-            }
-        } else {
-            Text("the new dmg is on the release page.")
-                .font(.system(size: 10))
-                .foregroundStyle(BrandUI.textSecondary)
-        }
-    }
-
-    /// the upgrade may have already landed: brew replaces the bundle under a
-    /// running app, so ask the disk before asking github. costs one plist
-    /// read and no network.
-    private func noteAnyUpgradeOnDisk() {
-        guard let installed = UpdateCheck.installedVersion(
-            atBundle: Bundle.main.bundleURL
-        ),
-            UpdateCheck.isNewer(tag: installed, than: version)
-        else {
-            return
-        }
-        updateStatus = .alreadyInstalled(installed)
-    }
-
-    private func checkForUpdates() {
-        noteAnyUpgradeOnDisk()
-        if case .alreadyInstalled = updateStatus {
-            return
-        }
-
-        updateStatus = .checking
-        Task {
-            do {
-                let latest = try await UpdateCheck.fetchLatest()
-                updateStatus = UpdateCheck.isNewer(
-                    tag: latest.version,
-                    than: version
-                )
-                    ? .newer(
-                        UpdateCheck.numbers(in: latest.version)
-                            .map(String.init)
-                            .joined(separator: "."),
-                        latest.page
-                    )
-                    : .upToDate
-            } catch {
-                updateStatus = .unreachable
-            }
-        }
+            ?? AttributedString("Made by Nishanth")
     }
 
     private func copyVersion() {
@@ -367,17 +210,6 @@ struct AboutView: View {
         Task {
             try? await Task.sleep(for: .seconds(1.2))
             versionCopied = false
-        }
-    }
-
-    private func copyUpgradeCommand() {
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(UpdateCheck.upgradeCommand, forType: .string)
-        upgradeCopied = true
-        Task {
-            try? await Task.sleep(for: .seconds(1.2))
-            upgradeCopied = false
         }
     }
 }

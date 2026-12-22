@@ -8,11 +8,11 @@ struct WordFixerView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("what it heard")
+            Text("What It Heard")
                 .font(BrandUI.sectionLabelFont)
                 .foregroundStyle(BrandUI.textSecondary)
 
-            Text("click a word that came out wrong. click the one next to it to take both.")
+            Text("Click a word that came out wrong. Click the one next to it to take both.")
                 .font(.system(size: 12))
                 .foregroundStyle(BrandUI.textSecondary)
 
@@ -46,23 +46,23 @@ struct WordFixerView: View {
 
             if let phrase = viewModel.selectedPhrase {
                 HStack(spacing: 8) {
-                    Text("heard")
+                    Text("Heard")
                         .foregroundStyle(BrandUI.textSecondary)
                     Text("“\(phrase)”")
                         .font(BrandUI.machineFont(size: 13))
-                        .foregroundStyle(BrandUI.goldPale)
+                        .foregroundStyle(BrandUI.bonePale)
                     Text("→")
                         .foregroundStyle(BrandUI.textSecondary)
-                    TextField("what you meant", text: $viewModel.replacement)
+                    TextField("What you meant", text: $viewModel.replacement)
                         .textFieldStyle(.roundedBorder)
                         .frame(width: 170)
                         .onSubmit { viewModel.save() }
-                    Button("save") { viewModel.save() }
+                    Button("Save") { viewModel.save() }
                         .disabled(!viewModel.canSave)
                 }
                 .font(.system(size: 13))
             } else {
-                Text("nothing picked yet.")
+                Text("Nothing picked yet.")
                     .font(.system(size: 13))
                     .foregroundStyle(BrandUI.textSecondary)
             }
@@ -79,14 +79,14 @@ struct WordFixerView: View {
                 // the button's own label is the whole receipt.
                 if !viewModel.saved.isEmpty {
                     Button(action: copyFixedLine) {
-                        Text(lineCopied ? "copied" : "copy the fixed line")
+                        Text(lineCopied ? "Copied" : "Copy the Fixed Line")
                             .font(.system(size: 11))
-                            .foregroundStyle(BrandUI.gold)
+                            .foregroundStyle(BrandUI.bone)
                     }
                     .buttonStyle(.plain)
                 }
 
-                Text("saved words are corrected from now on, everywhere.")
+                Text("Saved words are corrected from now on, everywhere.")
                     .font(.system(size: 11))
                     .foregroundStyle(BrandUI.textSecondary)
             }
@@ -128,17 +128,17 @@ private struct WordChip: View {
         Button(action: action) {
             Text(text)
                 .font(BrandUI.machineFont(size: 14))
-                .foregroundStyle(isSaved ? BrandUI.gold : BrandUI.textPrimary)
+                .foregroundStyle(isSaved ? BrandUI.bone : BrandUI.textPrimary)
                 .padding(.horizontal, 5)
                 .padding(.vertical, 3)
                 .background(
                     RoundedRectangle(cornerRadius: 4)
-                        .fill(isSelected ? BrandUI.gold.opacity(0.2) : .clear)
+                        .fill(isSelected ? BrandUI.bone.opacity(0.2) : .clear)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 4)
                         .stroke(
-                            isSaved || isSelected ? BrandUI.gold : .clear,
+                            isSaved || isSelected ? BrandUI.bone : .clear,
                             lineWidth: 1
                         )
                 )
@@ -213,7 +213,7 @@ final class WordFixerWindowController: NSWindowController {
                 rootView: WordFixerView(viewModel: viewModel)
             )
         )
-        window.title = "fix a word"
+        window.title = "Correct a Word"
         window.styleMask = [.titled, .closable, .resizable]
         window.setContentSize(NSSize(width: 520, height: 420))
         window.minSize = NSSize(width: 420, height: 280)

@@ -28,14 +28,14 @@ struct MeetingsBrowserView: View {
                         .foregroundStyle(BrandUI.attention)
 
                     if viewModel.canTryAgain {
-                        Button("try again") {
+                        Button("Try Again") {
                             Task { await viewModel.tryAgain() }
                         }
                         .font(.caption)
                         .disabled(viewModel.tryingAgain)
                     }
 
-                    Button("show in finder") {
+                    Button("Show in Finder") {
                         NSWorkspace.shared.activateFileViewerSelecting([folder])
                     }
                     .font(.caption)
@@ -49,8 +49,8 @@ struct MeetingsBrowserView: View {
                 // must not read like one.
                 Text(
                     viewModel.isSearching
-                        ? "nothing matches “\(viewModel.trimmedQuery)”."
-                        : "no meetings yet."
+                        ? "Nothing matches “\(viewModel.trimmedQuery)”."
+                        : "No meetings yet."
                 )
                 .font(BrandUI.bodyFont)
                 .foregroundStyle(BrandUI.textSecondary)
@@ -58,16 +58,20 @@ struct MeetingsBrowserView: View {
             } else {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(viewModel.filtered) { meeting in
-                            MeetingRow(
-                                meeting: meeting,
-                                audioNote: viewModel.audioNote(for: meeting),
-                                again: viewModel.again(for: meeting),
-                                transcribeAgain: { viewModel.transcribeAgain(meeting, with: $0) },
-                                deleteAudio: { viewModel.deleteAudio(of: meeting) },
-                                delete: { viewModel.delete(meeting) }
-                            )
-                            Divider().overlay(BrandUI.hairline)
+                        if viewModel.isGrouped {
+                            ForEach(viewModel.groups) { group in
+                                TaskHeader(
+                                    group: group,
+                                    isFolded: viewModel.isFolded(group),
+                                    toggle: { viewModel.toggle(group) }
+                                )
+                                Divider().overlay(BrandUI.hairline)
+                                if !viewModel.isFolded(group) {
+                                    rows(group.meetings)
+                                }
+                            }
+                        } else {
+                            rows(viewModel.filtered)
                         }
                     }
                     .padding(.vertical, 6)
@@ -78,14 +82,80 @@ struct MeetingsBrowserView: View {
         .preferredColorScheme(.dark)
     }
 
+    private func rows(_ meetings: [MeetingSummary]) -> some View {
+        ForEach(meetings) { meeting in
+            MeetingRow(
+                meeting: meeting,
+                audioNote: viewModel.audioNote(for: meeting),
+                again: viewModel.again(for: meeting),
+                tasks: viewModel.canFile(meeting) ? viewModel.tasks : nil,
+                file: { viewModel.file(meeting, under: $0) },
+                transcribeAgain: { viewModel.transcribeAgain(meeting, with: $0) },
+                deleteAudio: { viewModel.deleteAudio(of: meeting) },
+                delete: { viewModel.delete(meeting) }
+            )
+            Divider().overlay(BrandUI.hairline)
+        }
+    }
+
     /// what the line says: how many, or that they are being tried.
     private var setAsideSentence: String {
         if viewModel.tryingAgain {
-            return "trying again…"
+            return "Trying again…"
         }
         return viewModel.setAsideCount == 1
             ? "1 recording couldn't be transcribed"
             : "\(viewModel.setAsideCount) recordings couldn't be transcribed"
+    }
+}
+
+/// a task's name over its meetings, and what it knows one click away.
+private struct TaskHeader: View {
+    let group: MeetingsListModel.Group
+    let isFolded: Bool
+    let toggle: () -> Void
+
+    @State private var isHovering = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Button(action: toggle) {
+                HStack(spacing: 8) {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 9, weight: .semibold))
+                        .rotationEffect(.degrees(isFolded ? 0 : 90))
+                        .foregroundStyle(BrandUI.textSecondary)
+
+                    Text(group.task?.name ?? "No Task")
+                        .font(BrandUI.bodyFont.weight(.medium))
+                        .foregroundStyle(
+                            group.task == nil ? BrandUI.textSecondary : BrandUI.bone)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+
+                    Text("\(group.meetings.count)")
+                        .font(BrandUI.machineFont(size: 12))
+                        .foregroundStyle(BrandUI.textSecondary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(isFolded ? "Shows its meetings" : "Hides its meetings")
+
+            Spacer(minLength: 8)
+
+            if let task = group.task {
+                Button("Show in Finder") {
+                    NSWorkspace.shared.activateFileViewerSelecting([task.transcripts])
+                }
+                .font(.caption)
+                .opacity(isHovering ? 1 : 0)
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 8)
+        .background(BrandUI.hairline.opacity(0.35))
+        .onHover { isHovering = $0 }
     }
 }
 
@@ -95,6 +165,9 @@ private struct MeetingRow: View {
     let audioNote: String?
     /// `transcribe again with ▸`, or why it is off, or that it is running.
     let again: MeetingsListModel.Again
+    /// where it can be filed, or nil when it cannot be.
+    let tasks: [MeetingTask]?
+    let file: (MeetingTask?) -> Void
     let transcribeAgain: (SpeechModel) -> Void
     let deleteAudio: () -> Void
     let delete: () -> Void
@@ -113,7 +186,7 @@ private struct MeetingRow: View {
                 .foregroundStyle(BrandUI.textPrimary)
 
                 separator
-                Text(meeting.app)
+                Text(MeetingApps.displayName(meeting.app))
                     .foregroundStyle(BrandUI.textSecondary)
                     .lineLimit(1)
 
@@ -139,7 +212,7 @@ private struct MeetingRow: View {
                 // it is happening.
                 if again == .running {
                     separator
-                    Text("transcribing again…")
+                    Text("Transcribing again…")
                         .foregroundStyle(BrandUI.textSecondary)
                         .lineLimit(1)
                 }
@@ -151,19 +224,20 @@ private struct MeetingRow: View {
             // actions appear on hover: a list that grows for years should
             // not be a wall of buttons.
             HStack(spacing: 6) {
-                Button("open", action: open)
-                    .help("open the transcript")
-                Button("show in finder") {
+                Button("Open", action: open)
+                    .help("Open the transcript")
+                Button("Show in Finder") {
                     NSWorkspace.shared.activateFileViewerSelecting(
                         [meeting.fileURL]
                     )
                 }
+                fileAction
                 againAction
                 if audioNote != nil {
-                    Button("delete audio now", action: deleteAudio)
-                        .help("the transcript stays")
+                    Button("Delete Audio Now", action: deleteAudio)
+                        .help("The transcript stays")
                 }
-                Button("delete", action: delete)
+                Button("Delete", action: delete)
             }
             .font(.caption)
             .opacity(isHovering ? 1 : 0)
@@ -175,6 +249,24 @@ private struct MeetingRow: View {
         .onHover { isHovering = $0 }
     }
 
+    @ViewBuilder
+    private var fileAction: some View {
+        if let tasks {
+            Menu("File Under") {
+                ForEach(tasks) { task in
+                    Button(task.name) { file(task) }
+                        .disabled(task == meeting.task)
+                }
+                if meeting.task != nil {
+                    Divider()
+                    Button("No Task") { file(nil) }
+                }
+            }
+            .fixedSize()
+            .help("Moves the transcript to the task's context/meetings folder")
+        }
+    }
+
     /// while the audio is kept, the models to read it again with. off, it
     /// says why beside itself, so the row never has a dead button.
     @ViewBuilder
@@ -183,19 +275,19 @@ private struct MeetingRow: View {
         case .none:
             EmptyView()
         case .offer(let models):
-            Menu("transcribe again with") {
+            Menu("Transcribe Again With") {
                 ForEach(models, id: \.self) { model in
                     Button(model.shortName) { transcribeAgain(model) }
                 }
             }
-            .help("read the kept audio again; the transcript is replaced")
+            .help("Read the kept audio again; the transcript is replaced")
         case .wait(let why):
             Text(why)
                 .foregroundStyle(BrandUI.textSecondary)
-            Menu("transcribe again with") {}
+            Menu("Transcribe Again With") {}
                 .disabled(true)
         case .running:
-            Menu("transcribe again with") {}
+            Menu("Transcribe Again With") {}
                 .disabled(true)
         }
     }
@@ -227,7 +319,7 @@ private struct MeetingRow: View {
     /// looking whole, so anything short of complete is drawn in attention.
     private var completeness: (text: String, tint: Color) {
         if meeting.recovered {
-            return ("recovered", BrandUI.attention)
+            return ("Recovered", BrandUI.attention)
         }
         if meeting.gapCount > 0 {
             return (
@@ -236,9 +328,9 @@ private struct MeetingRow: View {
             )
         }
         if !meeting.complete {
-            return ("incomplete", BrandUI.attention)
+            return ("Incomplete", BrandUI.attention)
         }
-        return ("complete", BrandUI.textSecondary)
+        return ("Complete", BrandUI.textSecondary)
     }
 }
 

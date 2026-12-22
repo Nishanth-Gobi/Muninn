@@ -38,7 +38,7 @@ final class UtteranceMachineHearingTests: XCTestCase {
             inserter: inserter,
             clock: clock,
             dictionary: { [] },
-            ownBundleIdentifier: "gg.jass.dictate.dev",
+            ownBundleIdentifier: "com.nishanthgobi.muninn.dev",
             coolDuration: 0.3
         )
         machine.onEvent = { [weak self] event in
@@ -159,7 +159,7 @@ final class UtteranceMachineHearingTests: XCTestCase {
         XCTAssertEqual(pills, [])
 
         await pass(.milliseconds(100))
-        XCTAssertEqual(pills, [Pill("no sound from MacBook Pro Microphone", 2.4)])
+        XCTAssertEqual(pills, [Pill("No sound from MacBook Pro Microphone", 2.4)])
         XCTAssertTrue(events.contains(.microphoneDropped))
         XCTAssertEqual(mic.cancels, 1)
         XCTAssertEqual(m.state, .idle)
@@ -199,7 +199,7 @@ final class UtteranceMachineHearingTests: XCTestCase {
         XCTAssertEqual(outcomes, [])
 
         await pass(.milliseconds(100))
-        XCTAssertEqual(pills, [Pill("no sound from AirPods Pro", 2.4)])
+        XCTAssertEqual(pills, [Pill("No sound from AirPods Pro", 2.4)])
         XCTAssertEqual(outcomes, [.noAudio])
     }
 
@@ -232,7 +232,7 @@ final class UtteranceMachineHearingTests: XCTestCase {
         await pass(.seconds(1))
 
         XCTAssertEqual(lockFlags, [true, false])
-        XCTAssertEqual(pills.last, Pill("no sound from MacBook Pro Microphone", 2.4))
+        XCTAssertEqual(pills.last, Pill("No sound from MacBook Pro Microphone", 2.4))
         XCTAssertEqual(outcomes, [.noAudio])
 
         m.keyUp()
@@ -257,7 +257,7 @@ final class UtteranceMachineHearingTests: XCTestCase {
         XCTAssertEqual(outcomes, [])
 
         await pass(.milliseconds(100))
-        XCTAssertEqual(pills, [Pill("no sound from MacBook Pro Microphone", 2.4)])
+        XCTAssertEqual(pills, [Pill("No sound from MacBook Pro Microphone", 2.4)])
         XCTAssertTrue(events.contains(.microphoneDropped))
         XCTAssertEqual(mic.cancels, 1)
         XCTAssertEqual(m.state, .idle)
@@ -282,7 +282,7 @@ final class UtteranceMachineHearingTests: XCTestCase {
         XCTAssertEqual(outcomes, [])
 
         await pass(.milliseconds(100))
-        XCTAssertEqual(pills, [Pill("no sound from AirPods Pro", 2.4)])
+        XCTAssertEqual(pills, [Pill("No sound from AirPods Pro", 2.4)])
         XCTAssertEqual(outcomes, [.noAudio])
     }
 
@@ -317,7 +317,7 @@ final class UtteranceMachineHearingTests: XCTestCase {
         await pass(.seconds(1))
         XCTAssertEqual(outcomes, [])
         await pass(.seconds(1))
-        XCTAssertEqual(pills, [Pill("no sound from MacBook Pro Microphone", 2.4)])
+        XCTAssertEqual(pills, [Pill("No sound from MacBook Pro Microphone", 2.4)])
         XCTAssertEqual(outcomes, [.noAudio])
     }
 
@@ -329,7 +329,7 @@ final class UtteranceMachineHearingTests: XCTestCase {
         m.keyDown()
         await pass(.seconds(1))
 
-        XCTAssertEqual(pills, [Pill("no sound from the microphone", 2.4)])
+        XCTAssertEqual(pills, [Pill("No sound from the microphone", 2.4)])
         XCTAssertEqual(outcomes, [.noAudio])
     }
 
@@ -348,7 +348,7 @@ final class UtteranceMachineHearingTests: XCTestCase {
         m.keyUp()
         await settle { !self.pills.isEmpty }
 
-        XCTAssertEqual(pills, [Pill("no sound from MacBook Pro Microphone", 2.4)])
+        XCTAssertEqual(pills, [Pill("No sound from MacBook Pro Microphone", 2.4)])
         XCTAssertEqual(engine.heard.count, 0)
         XCTAssertEqual(retryOffers, [])
         XCTAssertTrue(events.contains(.microphoneDropped))
@@ -389,7 +389,7 @@ final class UtteranceMachineHearingTests: XCTestCase {
         m.keyUp()
         await settle { !self.pills.isEmpty }
 
-        XCTAssertEqual(pills, [Pill("no sound from MacBook Pro Microphone", 2.4)])
+        XCTAssertEqual(pills, [Pill("No sound from MacBook Pro Microphone", 2.4)])
         XCTAssertEqual(engine.heard.count, 0)
         XCTAssertEqual(retryOffers, [])
         XCTAssertEqual(outcomes, [.noAudio])
@@ -407,7 +407,7 @@ final class UtteranceMachineHearingTests: XCTestCase {
         await settle { !self.pills.isEmpty }
         await pass(.seconds(1))
 
-        XCTAssertEqual(pills, [Pill("no sound from MacBook Pro Microphone", 2.4)])
+        XCTAssertEqual(pills, [Pill("No sound from MacBook Pro Microphone", 2.4)])
         XCTAssertEqual(mic.cancels, 0)
         XCTAssertEqual(chimes, [])
         XCTAssertEqual(outcomes, [.noAudio])
@@ -445,7 +445,7 @@ final class UtteranceMachineHearingTests: XCTestCase {
         m.keyUp()
         await settle { !self.pills.isEmpty }
 
-        XCTAssertEqual(pills, [Pill("heard nothing", 2.4)])
+        XCTAssertEqual(pills, [Pill("Heard nothing", 2.4)])
         XCTAssertEqual(engine.heard.count, 1)
         XCTAssertFalse(events.contains(.microphoneDropped))
         XCTAssertEqual(retryOffers, [])
@@ -464,7 +464,7 @@ final class UtteranceMachineHearingTests: XCTestCase {
         m.keyUp()
         await settle { !self.pills.isEmpty }
 
-        XCTAssertEqual(pills, [Pill("couldn't transcribe — tap to try again", 4)])
+        XCTAssertEqual(pills, [Pill("Couldn't transcribe — tap to try again", 4)])
         XCTAssertFalse(events.contains(.microphoneDropped))
         XCTAssertEqual(retryOffers, [true])
         XCTAssertEqual(outcomes, [.couldNotTranscribe])

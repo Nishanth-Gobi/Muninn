@@ -31,8 +31,8 @@ struct ArchiveBrowserView: View {
                     // either.
                     Text(
                         viewModel.isSearching
-                            ? "nothing matches “\(viewModel.trimmedQuery)”."
-                            : "nothing kept yet."
+                            ? "Nothing matches “\(viewModel.trimmedQuery)”."
+                            : "Nothing kept yet."
                     )
                     .font(BrandUI.bodyFont)
                     .foregroundStyle(BrandUI.textSecondary)
@@ -109,11 +109,11 @@ private struct ArchiveRow: View {
                 Button(action: copy) {
                     // the label says it happened, in place. a pinned width
                     // keeps the two buttons beside it from shifting.
-                    Text(copied ? "copied" : "copy")
+                    Text(copied ? "Copied" : "Copy")
                         .frame(width: 44, alignment: .leading)
                 }
-                Button("fix a word", action: fixAWord)
-                Button("delete", action: delete)
+                Button("Correct a Word", action: fixAWord)
+                Button("Delete", action: delete)
             }
             .font(.caption)
             .opacity(isHovering ? 1 : 0)
@@ -127,13 +127,13 @@ private struct ArchiveRow: View {
     private var isSearching: Bool { !query.isEmpty }
 
     private var heardLine: AttributedString {
-        var line = AttributedString("heard “")
+        var line = AttributedString("Heard “")
         line += highlighted(dictation.heard)
         line += AttributedString("”")
         return line
     }
 
-    /// the matched run in gold: a hit you still have to hunt for on the line
+    /// the matched run in bone: a hit you still have to hunt for on the line
     /// is not much of a hit. matched the way the filter matches — case- and
     /// diacritic-insensitive — or the highlight would miss what the list found.
     private func highlighted(_ text: String) -> AttributedString {
@@ -148,7 +148,7 @@ private struct ArchiveRow: View {
         ) {
             if let lower = AttributedString.Index(found.lowerBound, within: out),
                let upper = AttributedString.Index(found.upperBound, within: out) {
-                out[lower..<upper].mergeAttributes(Self.ink(BrandUI.gold))
+                out[lower..<upper].mergeAttributes(Self.ink(BrandUI.bone))
             }
             from = found.upperBound
         }

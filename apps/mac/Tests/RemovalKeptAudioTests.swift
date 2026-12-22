@@ -11,7 +11,7 @@ final class RemovalKeptAudioTests: XCTestCase {
         support = FileManager.default.temporaryDirectory
             .appendingPathComponent("removal-kept-audio-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
-        domain = "gg.jass.dictate.test-\(UUID().uuidString)"
+        domain = "com.nishanthgobi.muninn.test-\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: domain)!
     }
 
@@ -41,7 +41,7 @@ final class RemovalKeptAudioTests: XCTestCase {
         let entry = try XCTUnwrap(remover().plan().entries.first { $0.item == .meetingLeftovers })
         XCTAssertTrue(entry.exists)
         XCTAssertGreaterThan(entry.bytes, 4_000)
-        XCTAssertEqual(entry.item.title, "meeting audio and the hook log")
+        XCTAssertEqual(entry.item.title, "Meeting audio and the hook log")
 
         XCTAssertEqual(remover().remove([.meetingLeftovers]), [])
         XCTAssertFalse(FileManager.default.fileExists(atPath: kept.path))

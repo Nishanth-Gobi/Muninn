@@ -42,14 +42,14 @@ final class EngineSwitchStateTests: XCTestCase {
             .reverted(
                 to: .parakeetV2,
                 message:
-                    "couldn't switch — still on parakeet v2"
+                    "Couldn't switch — still on Parakeet v2"
             )
         )
         XCTAssertEqual(state.activeVersion, .parakeetV2)
         XCTAssertNil(state.targetVersion)
         XCTAssertEqual(
             state.failureMessage,
-            "couldn't switch — still on parakeet v2"
+            "Couldn't switch — still on Parakeet v2"
         )
     }
 

@@ -18,9 +18,9 @@ enum KeepMeetingAudio: String, CaseIterable, Identifiable, Sendable {
     /// The words the settings row offers.
     var label: String {
         switch self {
-        case .deleteAtOnce: "delete at once"
-        case .oneDay: "one day"
-        case .sevenDays: "seven days"
+        case .deleteAtOnce: "Delete at Once"
+        case .oneDay: "One Day"
+        case .sevenDays: "Seven Days"
         }
     }
 
@@ -29,9 +29,9 @@ enum KeepMeetingAudio: String, CaseIterable, Identifiable, Sendable {
     var caption: String {
         switch self {
         case .deleteAtOnce:
-            "deleted the moment the transcript is written. a transcript that comes out thin keeps its audio on this mac, never in the transcripts folder, until you delete it."
+            "Deleted the moment the transcript is written. A transcript that comes out thin keeps its audio on this Mac, never in the transcripts folder, until you delete it."
         case .oneDay, .sevenDays:
-            "it stays on this mac, never in the transcripts folder, and is deleted by itself after that. a transcript that comes out thin keeps its audio until you delete it."
+            "It stays on this Mac, never in the transcripts folder, and is deleted by itself after that. A transcript that comes out thin keeps its audio until you delete it."
         }
     }
 
@@ -267,6 +267,21 @@ struct KeptAudio: Sendable {
         } catch {
             Self.logger.error("could not relabel kept audio: \(error.localizedDescription, privacy: .public)")
             return false
+        }
+    }
+
+    /// Its transcript was filed somewhere else, and the audio is still that
+    /// transcript's: without this, history would lose sight of it and the
+    /// sweep would take the file for one you had thrown away.
+    func follow(_ transcript: URL, to moved: URL) {
+        guard let entry = entry(for: transcript) else { return }
+        let label = Label(
+            transcript: moved, started: entry.label.started, model: entry.label.model,
+            until: entry.label.until, gaps: entry.label.gaps)
+        do {
+            try write(label, to: labelURL(entry.id))
+        } catch {
+            Self.logger.error("kept audio could not follow its transcript: \(error.localizedDescription, privacy: .public)")
         }
     }
 

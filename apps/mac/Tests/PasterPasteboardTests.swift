@@ -91,6 +91,102 @@ final class PasterPasteboardTests: XCTestCase {
         XCTAssertEqual(text(in: restored), ["copied since"])
     }
 
+    /// one flavour its owner can no longer hand over — an office copy, an
+    /// app since quit — still leaves the rest of the clipboard to put back.
+    func testAnUnreadableFlavourKeepsTheRestOfTheClipboard() throws {
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        pasteboard.clearContents()
+        let item = NSPasteboardItem()
+        item.setString("what you had", forType: .string)
+        item.setDataProvider(
+            BrokenPromise(),
+            forTypes: [NSPasteboard.PasteboardType("com.example.promised")]
+        )
+        pasteboard.writeObjects([item])
+
+        let snapshot = try XCTUnwrap(Paster.snapshot(of: pasteboard))
+
+        XCTAssertEqual(text(in: snapshot), ["what you had"])
+    }
+
+    // MARK: - a whole paste, with nothing typed anywhere
+
+    func testAPastePostsTheKeyAndPutsTheClipboardBack() async throws {
+        let pasteboard = clipboard(holding: "what you had")
+        defer { pasteboard.releaseGlobally() }
+        let keys = Keys()
+        let paster = paster(on: pasteboard, keys)
+
+        let outcome = await paster.paste(
+            "the words", reasonForLeavingOnPasteboard: { nil })
+
+        XCTAssertEqual(outcome.result, .pasted)
+        XCTAssertEqual(pasteboard.string(forType: .string), "the words")
+        // queued behind the restore, so by the time it writes, that is done.
+        await paster.copy("next", to: .withUniqueName())
+        XCTAssertEqual(keys.presses, [true, false])
+        XCTAssertEqual(pasteboard.string(forType: .string), "what you had")
+    }
+
+    func testAReasonToStopShortLeavesTheWordsAndPostsNothing() async {
+        let pasteboard = clipboard(holding: "what you had")
+        defer { pasteboard.releaseGlobally() }
+        let keys = Keys()
+
+        let outcome = await paster(on: pasteboard, keys).paste(
+            "the words", reasonForLeavingOnPasteboard: { .focusChanged })
+
+        XCTAssertEqual(outcome.result, .leftOnPasteboard(.focusChanged))
+        XCTAssertEqual(keys.presses, [])
+        XCTAssertEqual(pasteboard.string(forType: .string), "the words")
+    }
+
+    /// the last look at where focus is can take a second in an app that is
+    /// slow to answer. an esc in it is an esc: nothing is typed, and what
+    /// you had copied is back.
+    func testAnEscDuringTheLastCheckPostsNothing() async {
+        let pasteboard = clipboard(holding: "what you had")
+        defer { pasteboard.releaseGlobally() }
+        let keys = Keys()
+        let paster = paster(on: pasteboard, keys)
+        let checks = Checks()
+
+        let pasting = Task {
+            await paster.paste("the words", reasonForLeavingOnPasteboard: {
+                checks.count += 1
+                if checks.count == 2 {
+                    checks.pasting?.cancel()
+                }
+                return nil
+            })
+        }
+        checks.pasting = pasting
+        let outcome = await pasting.value
+
+        XCTAssertEqual(checks.count, 2)
+        XCTAssertEqual(outcome.result, .leftOnPasteboard(.cancelled))
+        XCTAssertEqual(keys.presses, [])
+        XCTAssertEqual(pasteboard.string(forType: .string), "what you had")
+    }
+
+    private func clipboard(holding text: String) -> NSPasteboard {
+        let pasteboard = NSPasteboard.withUniqueName()
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+        return pasteboard
+    }
+
+    private func paster(on pasteboard: NSPasteboard, _ keys: Keys) -> Paster {
+        Paster(
+            pasteboard: pasteboard,
+            mayPostKeys: { true },
+            postKey: { _, isDown in
+                keys.presses.append(isDown)
+                return true
+            })
+    }
+
     // MARK: - a copy you asked for
 
     /// the menu's copy timings and copy diagnostics: a plain write you can
@@ -131,4 +227,26 @@ final class PasterPasteboardTests: XCTestCase {
                 .compactMap { String(data: $0.data, encoding: .utf8) }
         }
     }
+}
+
+/// a promised flavour whose owner never delivers.
+private final class BrokenPromise: NSObject, NSPasteboardItemDataProvider {
+    func pasteboard(
+        _ pasteboard: NSPasteboard?,
+        item: NSPasteboardItem,
+        provideDataForType type: NSPasteboard.PasteboardType
+    ) {}
+}
+
+/// how many times a paste has asked, and the paste itself.
+@MainActor
+private final class Checks {
+    var count = 0
+    var pasting: Task<PasteOutcome, Never>?
+}
+
+/// the ⌘V a paste would have posted: down, then up.
+@MainActor
+private final class Keys {
+    var presses: [Bool] = []
 }

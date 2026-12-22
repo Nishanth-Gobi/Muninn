@@ -27,6 +27,6 @@ struct LearnedAnnouncements {
         guard !words.isEmpty else {
             return nil
         }
-        return "learned: " + words.joined(separator: ", ")
+        return "Learned: " + words.joined(separator: ", ")
     }
 }

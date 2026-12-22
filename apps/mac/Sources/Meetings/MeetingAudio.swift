@@ -375,6 +375,12 @@ actor SpoolAudioFile {
         try file.write(from: buffer)
     }
 
+    /// How many frames the file holds, without reading them. Throws as
+    /// `read` would for a file that will not open.
+    static func frames(_ url: URL) throws -> Int {
+        Int(try AVAudioFile(forReading: url, commonFormat: .pcmFormatFloat32, interleaved: false).length)
+    }
+
     static func read(_ url: URL) throws -> (you: [Float], them: [Float]) {
         let file = try AVAudioFile(forReading: url, commonFormat: .pcmFormatFloat32, interleaved: false)
         let frames = AVAudioFrameCount(file.length)

@@ -2,7 +2,7 @@ import Foundation
 
 /// what a correction you made to text we inserted can teach the dictionary.
 ///
-/// four rules, decided with Jass (ADR 0046): only our span is read (the
+/// four rules, decided upstream (ADR 0046): only our span is read (the
 /// watcher's job, not this one's); only swaps — a few words the engine wrote
 /// replaced by a few others; only sound-alikes; and only on the second
 /// identical swap. one-off corrections teach nothing, and nothing here touches the

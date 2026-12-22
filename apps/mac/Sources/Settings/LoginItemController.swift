@@ -29,12 +29,12 @@ final class LoginItemController: ObservableObject {
             isUnregistered = false
         case .requiresApproval:
             isEnabled = true
-            message = "approval is required in system settings"
+            message = "Approval is required in System Settings"
             isAvailable = true
             isUnregistered = false
         case .notFound:
             isEnabled = false
-            message = "launch at login is unavailable"
+            message = "Launch at login is unavailable"
             isAvailable = false
             isUnregistered = false
         case .notRegistered:
@@ -60,7 +60,7 @@ final class LoginItemController: ObservableObject {
             refresh()
         } catch {
             refresh()
-            message = "couldn’t update launch at login"
+            message = "Couldn’t update launch at login"
         }
     }
 }

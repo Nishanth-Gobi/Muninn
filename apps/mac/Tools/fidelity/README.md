@@ -25,7 +25,7 @@ the first build fetches FluidAudio, pinned to the same version as
 .build/release/fidelity passages
 ```
 
-reads `~/Library/Application Support/Andrew Dictate Dev/dictations.jsonl` and
+reads `~/Library/Application Support/Muninn Dev/dictations.jsonl` and
 picks about 20 distinct dictations of 60 to 250 words, spread across that
 range, as things to read aloud. it prints a count and nothing of the text. the
 prompts go to `prompts.json` in the recordings folder below. it will not
@@ -106,15 +106,15 @@ an hour. close other heavy work first; a busy cpu moves the numbers.
 ## 5. the app's own numbers
 
 ```
-log show --last 1d --predicate 'subsystem == "gg.jass.dictate" AND category == "press"' \
+log show --last 1d --predicate 'subsystem == "com.nishanthgobi.muninn" AND category == "press"' \
   | .build/release/fidelity presses
 ```
 
 reads press-log lines on stdin (from `log show`, `log stream`, or `copy
 diagnostics`) and prints key-up → ⌘V for delivered presses by word count, the
 same under 15 s of audio split by stage, and key-down → first audio by how the
-mic is attached. `gg.jass.dictate` is the release build; the dev build logs
-under `gg.jass.dictate.dev`.
+mic is attached. `com.nishanthgobi.muninn` is the release build; the dev build logs
+under `com.nishanthgobi.muninn.dev`.
 
 ## 6. the mic
 
@@ -134,5 +134,5 @@ microphone access.
 ## where things are
 
 recordings and prompts are your voice and your own words. they live outside the
-repo, in `~/Library/Application Support/Andrew Dictate Dev/fidelity/`, and are
+repo, in `~/Library/Application Support/Muninn Dev/fidelity/`, and are
 never committed.

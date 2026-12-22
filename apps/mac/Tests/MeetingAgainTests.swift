@@ -136,7 +136,7 @@ final class MeetingAgainTests: XCTestCase {
 
         XCTAssertEqual(try Data(contentsOf: file), before)
         XCTAssertEqual(
-            events.last, .couldNotTranscribeAgain("whisper turbo heard nobody speak"))
+            events.last, .couldNotTranscribeAgain("Whisper turbo heard nobody speak"))
     }
 
     /// Audio with nothing in it is not a meeting that was silent: reading it
@@ -329,8 +329,8 @@ final class MeetingAgainTests: XCTestCase {
             .transcribedAgain(summary, .whisperLargeV3),
         ])
         XCTAssertEqual(events.map(\.hudText), [
-            "transcribing again with whisper large…",
-            "transcribed again · whisper large",
+            "Transcribing again with Whisper large…",
+            "Transcribed again · Whisper large",
         ])
     }
 
@@ -347,9 +347,9 @@ final class MeetingAgainTests: XCTestCase {
         }
 
         XCTAssertEqual(
-            said(complete: false, gaps: 0), "transcribed again · whisper turbo · incomplete, audio kept")
-        XCTAssertEqual(said(complete: false, gaps: 1), "transcribed again · whisper turbo · 1 gap")
-        XCTAssertEqual(said(complete: false, gaps: 2), "transcribed again · whisper turbo · 2 gaps")
+            said(complete: false, gaps: 0), "Transcribed again · Whisper turbo · incomplete, audio kept")
+        XCTAssertEqual(said(complete: false, gaps: 1), "Transcribed again · Whisper turbo · 1 gap")
+        XCTAssertEqual(said(complete: false, gaps: 2), "Transcribed again · Whisper turbo · 2 gaps")
     }
 
     // MARK: - the audio after it
@@ -455,7 +455,7 @@ final class MeetingAgainTests: XCTestCase {
         XCTAssertEqual(events, [
             .transcribingAgain(.whisperLargeV3Turbo),
             .couldNotTranscribeAgain(
-                "whisper turbo read it thin: far fewer words than the talk that was heard"),
+                "Whisper turbo read it thin: far fewer words than the talk that was heard"),
         ])
         let entry = try XCTUnwrap(kept.entry(for: file))
         XCTAssertEqual(entry.label.until, until)
@@ -520,7 +520,7 @@ final class MeetingAgainTests: XCTestCase {
     /// it could not and that nothing changed, the audio is still there for
     /// another try, and a hook has nothing to be told.
     func testAModelThatThrowsLeavesTheFileExactlyAsItWasAndSaysSo() async throws {
-        hook = try script("#!/bin/sh\ntouch \"$ANDREW_FOLDER/hook-ran\"\nexit 0\n")
+        hook = try script("#!/bin/sh\ntouch \"$MUNINN_FOLDER/hook-ran\"\nexit 0\n")
         let file = try await existingMeeting(thin: true)
         let before = try Data(contentsOf: file)
         let again = FakeTranscriber()
@@ -536,7 +536,7 @@ final class MeetingAgainTests: XCTestCase {
         ])
         XCTAssertEqual(
             events.last?.hudText,
-            "couldn't transcribe again — the model fell over. the transcript is as it was")
+            "Couldn't transcribe again — the model fell over. The transcript is as it was")
         XCTAssertNotNil(kept.entry(for: file), "the audio is still there")
         try await Task.sleep(for: .milliseconds(300))
         XCTAssertFalse(FileManager.default.fileExists(
@@ -551,8 +551,8 @@ final class MeetingAgainTests: XCTestCase {
     func testTheHookRunsAgainForTheNewFileAndSaysItIsARerun() async throws {
         hook = try script("""
             #!/bin/sh
-            cat > "$ANDREW_FOLDER/seen.json"
-            echo "$ANDREW_AGAIN" > "$ANDREW_FOLDER/again.txt"
+            cat > "$MUNINN_FOLDER/seen.json"
+            echo "$MUNINN_AGAIN" > "$MUNINN_FOLDER/again.txt"
             exit 0
             """)
         let gap = MeetingSession.Gap(began: .seconds(5), ended: .seconds(8))
@@ -583,8 +583,8 @@ final class MeetingAgainTests: XCTestCase {
     func testTheHookOfAFirstSaveSaysItIsNotARerun() async throws {
         hook = try script("""
             #!/bin/sh
-            cat > "$ANDREW_FOLDER/seen.json"
-            echo "$ANDREW_AGAIN" > "$ANDREW_FOLDER/again.txt"
+            cat > "$MUNINN_FOLDER/seen.json"
+            echo "$MUNINN_AGAIN" > "$MUNINN_FOLDER/again.txt"
             exit 0
             """)
         let live = FakeTranscriber()
