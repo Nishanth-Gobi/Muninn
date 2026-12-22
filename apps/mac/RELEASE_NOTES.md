@@ -1,3 +1,9 @@
+## 0.14.1
+
+dictation on macOS 27.3: a macbook's built-in mic is heard again.
+
+- on macOS 27.3 the built-in mic comes as three channels, which the audio converter turned into silence, so every take ended "No sound from MacBook Pro Microphone". muninn now mixes the channels itself first.
+
 ## 0.14.0
 
 the first muninn: the same dictation and meetings, under a new name and a raven, with meetings filed by task.
