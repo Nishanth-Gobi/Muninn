@@ -32,7 +32,7 @@ open "/Applications/Muninn.app"
 - `./signing-setup.sh` makes a certificate of your own, once. every build is signed with it, so macOS keeps the mic and accessibility permissions from one build to the next. it lives in `~/.muninn-signing`: back that folder up, because a new one means granting the permissions again.
 - `./build-local.sh` builds the app into `apps/mac/.build-local`. the first build takes several minutes.
 - `ditto` copies it into applications with its signature intact.
-- `open` starts it. setup asks for the permissions and which jobs you want: dictation and meetings, which share one ~600 mb model (parakeet ultra), so ticking meetings costs nothing more to download. then it lives in the menu bar, with no dock icon.
+- `open` starts it. setup asks for the permissions and which jobs you want: dictation and meetings, which share one ~600 mb model (parakeet ultra), so ticking meetings costs nothing more to download. then it lives in the menu bar. `Open Muninn…` in its menu, or opening the app again, brings up its window, and muninn sits in the dock only while that is open.
 
 a build made on your mac is never marked as downloaded, so it needs no `xattr`. two things differ from an xcode build: the images are loose files rather than an asset catalog, and controls the app does not colour itself use your system accent.
 

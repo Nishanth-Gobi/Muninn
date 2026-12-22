@@ -1482,11 +1482,15 @@ final class DictationCoordinator: ObservableObject {
 
     /// the user double-clicked the app while it was already living in the
     /// menu bar — for a window-less app, that is what "reopening" means.
-    func handleReopen() {
+    /// true when it answered the reopen with setup; false leaves the
+    /// answer to the caller, which opens the main window.
+    @discardableResult
+    func handleReopen() -> Bool {
         guard refreshPermissions(moment: .launchOrReopen) == .present else {
-            return
+            return false
         }
         presentOnboarding()
+        return true
     }
 
     /// says it where the user is already looking, without taking the screen.

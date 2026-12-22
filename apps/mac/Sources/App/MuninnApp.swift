@@ -317,10 +317,8 @@ struct MuninnApp: App {
 
             Divider()
 
-            SettingsLink {
-                Text("Settings…")
-            }
-            .keyboardShortcut(",")
+            OpenMainWindowButton(title: "Open Muninn…")
+                .keyboardShortcut(",")
 
             // Zero rows when everything works, one click when it does not.
             // SPEC §5 makes settings the router; this is the shortcut for the
@@ -373,24 +371,17 @@ struct MuninnApp: App {
         } label: {
             // the badge wears what the coordinator says it is: a take, a
             // meeting's rim, a call nobody records, or a setup gap.
-            Image(
-                nsImage: MenuBarBrandIcon.image(for: coordinator.badgeLook)
-            )
-            .accessibilityLabel(menuBarLabel)
-            .task {
-                lifecycleDelegate.onReopen = { [weak coordinator] in
-                    coordinator?.handleReopen()
-                }
-                lifecycleDelegate.onTerminate = { [weak coordinator] in
-                    coordinator?.prepareToQuit() ?? .terminateNow
-                }
-            }
+            MenuBarBadge(
+                coordinator: coordinator,
+                lifecycleDelegate: lifecycleDelegate,
+                accessibilityLabel: menuBarLabel)
         }
 
-        // the system settings scene, not a hand-rolled window: pane chrome,
-        // per-pane window title, and dimmed traffic lights come free, and
-        // they're what the HIG asks of a settings window (ADR 0036).
-        Settings {
+        // the app's one window, the way raycast keeps one: muninn lives in
+        // the menu bar, and this is where you go to look something up or
+        // change it. it never opens on its own at launch; the menu, ⌘, and
+        // opening muninn again from spotlight or finder bring it up.
+        Window("Muninn", id: MainWindow.id) {
             SettingsView(
                 coordinator: coordinator,
                 meetingsLoader: {
@@ -399,7 +390,77 @@ struct MuninnApp: App {
                         tasks: coordinator.meetingTasks)
                 }
             )
+            .modifier(MainWindow.DockWhileOpen())
         }
         .windowResizability(.contentSize)
+        .defaultLaunchBehavior(.suppressed)
+        .commands {
+            CommandGroup(replacing: .appSettings) {
+                OpenMainWindowButton(title: "Settings…")
+                    .keyboardShortcut(",")
+            }
+        }
+    }
+}
+
+/// the badge in the menu bar, and the one view that is always there to
+/// hear a reopen: opening muninn from spotlight or finder while it runs
+/// shows setup if it is unfinished, and the main window otherwise.
+private struct MenuBarBadge: View {
+    @ObservedObject var coordinator: DictationCoordinator
+    let lifecycleDelegate: AppLifecycleDelegate
+    let accessibilityLabel: String
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        // the badge wears what the coordinator says it is: a take, a
+        // meeting's rim, a call nobody records, or a setup gap.
+        Image(nsImage: MenuBarBrandIcon.image(for: coordinator.badgeLook))
+            .accessibilityLabel(accessibilityLabel)
+            .task {
+                lifecycleDelegate.onReopen = { [weak coordinator, openWindow] in
+                    guard let coordinator, !coordinator.handleReopen() else { return }
+                    MainWindow.open(with: openWindow)
+                }
+                lifecycleDelegate.onTerminate = { [weak coordinator] in
+                    coordinator?.prepareToQuit() ?? .terminateNow
+                }
+            }
+    }
+}
+
+private struct OpenMainWindowButton: View {
+    let title: String
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        Button(title) {
+            MainWindow.open(with: openWindow)
+        }
+    }
+}
+
+enum MainWindow {
+    static let id = "main"
+
+    @MainActor
+    static func open(with openWindow: OpenWindowAction) {
+        openWindow(id: id)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    /// muninn is in the dock and in ⌘-tab while its window is open, like
+    /// any app you are using, and back to the menu bar alone once it closes.
+    struct DockWhileOpen: ViewModifier {
+        func body(content: Content) -> some View {
+            content
+                .onAppear {
+                    NSApp.setActivationPolicy(.regular)
+                    NSApp.activate(ignoringOtherApps: true)
+                }
+                .onDisappear {
+                    NSApp.setActivationPolicy(.accessory)
+                }
+        }
     }
 }
