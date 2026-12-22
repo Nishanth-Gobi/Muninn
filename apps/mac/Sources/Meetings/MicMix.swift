@@ -9,9 +9,7 @@ enum MicMix {
 
     static func mono(_ channels: [[Float]]) -> [Float] {
         guard channels.count > 1 else { return channels.first ?? [] }
-        let levels = channels.map(rms)
-        let loudest = levels.max() ?? 0
-        let live = channels.indices.filter { levels[$0] >= loudest * floor }
+        let live = liveChannels(channels.map(rms))
         guard live.count > 1 else { return channels[live[0]] }
 
         var mixed = [Float](repeating: 0, count: channels[0].count)
@@ -25,6 +23,13 @@ enum MicMix {
             mixed[f] /= count
         }
         return mixed
+    }
+
+    /// The channels that carry the voice: those within `floor` of the
+    /// loudest, by level. All of them when all are silent.
+    static func liveChannels(_ levels: [Float]) -> [Int] {
+        let loudest = levels.max() ?? 0
+        return levels.indices.filter { levels[$0] >= loudest * floor }
     }
 
     /// The tap is stereo (`stereoGlobalTapButExcludeProcesses`), and its
