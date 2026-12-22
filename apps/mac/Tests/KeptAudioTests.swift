@@ -158,13 +158,13 @@ final class KeptAudioTests: XCTestCase {
         XCTAssertEqual(left.first?.label.until, writtenAt.addingTimeInterval(3 * 86_400))
     }
 
-    /// A thin meeting's audio has no date: a month on, the sweep still
-    /// leaves it, and the label says it waits for you.
+    /// A thin meeting's audio has no date: up to the thirty days nothing
+    /// outlives, the sweep leaves it, and the label says it waits for you.
     func testAThinMeetingsAudioOutlivesItsDay() async throws {
         transcribers.lineUp(thin(), thin())
 
         try await meeting(seconds: 2)
-        wall.advance(by: 30 * 86_400)
+        wall.advance(by: KeptAudio.longestKept - 86_400)
         kept.sweep()
 
         XCTAssertEqual(try keptFiles().map(\.pathExtension), ["json", "m4a"])

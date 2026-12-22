@@ -203,6 +203,7 @@ final class LazyMeetings {
             sweeping = Task.detached(priority: .utility) { [weak self] in
                 while !Task.isCancelled, self != nil {
                     keptAudio.sweep()
+                    spool.sweepSetAside()
                     try? await Task.sleep(for: sweepEvery)
                 }
             }

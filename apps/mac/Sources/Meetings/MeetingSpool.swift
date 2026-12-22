@@ -245,8 +245,9 @@ struct MeetingSpool: Sendable {
     }
 
     /// Out of the way, not away: `orphans()` stops offering it and nothing
-    /// deletes it — not even a recording already set aside under the same
-    /// name, which this one then sits beside.
+    /// deletes it but `sweepSetAside`'s limits — not even a recording
+    /// already set aside under the same name, which this one then sits
+    /// beside.
     func setAside(_ handle: Handle) {
         let fm = FileManager.default
         let folder = root.appendingPathComponent(
@@ -337,6 +338,50 @@ struct MeetingSpool: Sendable {
         let names = (try? FileManager.default.contentsOfDirectory(
             atPath: unreadableFolder.path)) ?? []
         return names.filter { !$0.hasPrefix(".") }.count
+    }
+
+    /// Recordings set aside are raw audio, the heaviest thing the app
+    /// keeps, and are held to kept audio's limits: none outlives its
+    /// meeting by more than `KeptAudio.longestKept`, and past
+    /// `ceilingBytes` together the oldest go first. Returns how many went.
+    @discardableResult
+    func sweepSetAside(
+        now: Date = Date(),
+        ceilingBytes: Int64 = KeptAudio.ceilingBytes
+    ) -> Int {
+        let fm = FileManager.default
+        let names = (try? fm.contentsOfDirectory(atPath: unreadableFolder.path)) ?? []
+        let aside = names.filter { !$0.hasPrefix(".") }
+            .map { unreadableFolder.appendingPathComponent($0, isDirectory: true) }
+            .map { (folder: $0, made: Self.made($0), bytes: Self.bytes(in: $0)) }
+            .sorted { $0.made < $1.made }
+        let tooOld = aside.filter { $0.made.addingTimeInterval(KeptAudio.longestKept) <= now }
+        let left = aside.filter { $0.made.addingTimeInterval(KeptAudio.longestKept) > now }
+        let overweight = left.map(\.bytes).reduce(0, +) - ceilingBytes
+        let tooHeavy = left.reduce(into: (freed: Int64(0), folders: [URL]())) { acc, entry in
+            guard acc.freed < overweight else { return }
+            acc.freed += entry.bytes
+            acc.folders.append(entry.folder)
+        }.folders
+        let gone = tooOld.map(\.folder) + tooHeavy
+        gone.forEach { try? fm.removeItem(at: $0) }
+        return gone.count
+    }
+
+    /// When a recording began: its folder is made when it starts, and
+    /// setting it aside moves it without making it again.
+    private static func made(_ folder: URL) -> Date {
+        let values = try? folder.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
+        return values?.creationDate ?? values?.contentModificationDate ?? .distantPast
+    }
+
+    private static func bytes(in folder: URL) -> Int64 {
+        let files = (try? FileManager.default.contentsOfDirectory(
+            at: folder, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+        return files
+            .compactMap { try? $0.resourceValues(forKeys: [.fileSizeKey]).fileSize }
+            .map(Int64.init)
+            .reduce(0, +)
     }
 
     /// One directory read, so launch can tell "a crash left something" from

@@ -331,7 +331,7 @@ final class MeetingCoverageTests: XCTestCase {
     /// A spool a crash left behind, `seconds` of it loud on both sides.
     private func orphan(seconds: Int) async throws {
         let handle = try spool.begin(.init(
-            app: "teams", started: Date(timeIntervalSince1970: 1_787_000_000),
+            app: "teams", started: Date().addingTimeInterval(-3_600),
             engine: "whisper-large-v3-turbo", model: .whisperLargeV3Turbo))
         let file = try SpoolAudioFile(url: handle.audioURL)
         for s in 0..<seconds {
