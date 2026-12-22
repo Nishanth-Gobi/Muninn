@@ -129,6 +129,7 @@ targets:
       # the real recorder, for the one test that runs it against the
       # audio server (AudioRecorderHardwareTests).
       - Sources/Audio/AudioRecorder.swift
+      - Sources/Audio/TranscriptionAudio.swift
       - Sources/Audio/MicDescription+CoreAudio.swift
       - Sources/Audio/AudioSoundFlag.swift
       - Sources/Audio/CaptureCapWarning.swift

@@ -196,7 +196,6 @@ final class AudioRecorder: DisposableMicCapture {
 /// the bound device and the notifiers are lock-guarded and read from
 /// anywhere.
 private final class CaptureEngine: @unchecked Sendable {
-    private static let targetSampleRate = 16_000.0
     private static let tapDuration = 0.1
     private static let preRollDuration = 0.3
     // one utterance is capped at 5 minutes. the buffer pool is allocated up
@@ -209,7 +208,6 @@ private final class CaptureEngine: @unchecked Sendable {
     // said out loud before the cap arrives, so the take ending under the
     // user's finger is something they saw coming.
     private static let capWarningLead = 30.0
-    private static let conversionBufferCapacity: AVAudioFrameCount = 16_384
 
     let levelStorage = AudioLevelStorage()
     let soundFlag = AudioSoundFlag()
@@ -364,9 +362,9 @@ private final class CaptureEngine: @unchecked Sendable {
         levelStorage.reset()
 
         let buffers = try captureStorage.finish()
-        return try Self.convertToTranscriptionFormat(
-            buffers,
-            from: inputFormat
+        return try TranscriptionAudio.samples(
+            from: buffers,
+            format: inputFormat
         )
     }
 
@@ -742,89 +740,6 @@ private final class CaptureEngine: @unchecked Sendable {
             capNotifier: capNotifier,
             capApproachingNotifier: capApproachingNotifier
         )
-    }
-
-    private static func convertToTranscriptionFormat(
-        _ buffers: [AVAudioPCMBuffer],
-        from inputFormat: AVAudioFormat
-    ) throws -> [Float] {
-        guard !buffers.isEmpty else {
-            return []
-        }
-
-        guard let targetFormat = AVAudioFormat(
-            commonFormat: .pcmFormatFloat32,
-            sampleRate: targetSampleRate,
-            channels: 1,
-            interleaved: false
-        ),
-        let converter = AVAudioConverter(from: inputFormat, to: targetFormat),
-        let outputBuffer = AVAudioPCMBuffer(
-            pcmFormat: targetFormat,
-            frameCapacity: conversionBufferCapacity
-        ) else {
-            throw AudioRecorderError.unavailableBuffer
-        }
-
-        converter.downmix = true
-        converter.sampleRateConverterQuality = AVAudioQuality.max.rawValue
-
-        let sourceFrameCount = buffers.reduce(into: 0) {
-            $0 += Int($1.frameLength)
-        }
-        let estimatedOutputCount = Int(
-            ceil(Double(sourceFrameCount) * targetSampleRate / inputFormat.sampleRate)
-        )
-        var samples: [Float] = []
-        samples.reserveCapacity(estimatedOutputCount)
-
-        let source = AudioConversionSource(buffers: buffers)
-        var reachedEnd = false
-
-        while !reachedEnd {
-            outputBuffer.frameLength = 0
-            var conversionError: NSError?
-            let status = converter.convert(
-                to: outputBuffer,
-                error: &conversionError
-            ) { _, inputStatus in
-                guard let buffer = source.next() else {
-                    inputStatus.pointee = .endOfStream
-                    return nil
-                }
-
-                inputStatus.pointee = .haveData
-                return buffer
-            }
-
-            if outputBuffer.frameLength > 0 {
-                guard let channel = outputBuffer.floatChannelData?[0] else {
-                    throw AudioRecorderError.unavailableBuffer
-                }
-
-                samples.append(
-                    contentsOf: UnsafeBufferPointer(
-                        start: channel,
-                        count: Int(outputBuffer.frameLength)
-                    )
-                )
-            }
-
-            switch status {
-            case .haveData:
-                break
-            case .endOfStream:
-                reachedEnd = true
-            case .error:
-                throw AudioRecorderError.conversionFailed(conversionError)
-            case .inputRanDry:
-                throw AudioRecorderError.conversionFailed(conversionError)
-            @unknown default:
-                throw AudioRecorderError.conversionFailed(conversionError)
-            }
-        }
-
-        return samples
     }
 }
 
@@ -1361,23 +1276,5 @@ private final class AudioCaptureStorage: @unchecked Sendable {
         }
 
         return true
-    }
-}
-
-private final class AudioConversionSource: @unchecked Sendable {
-    private let buffers: [AVAudioPCMBuffer]
-    private var index = 0
-
-    init(buffers: [AVAudioPCMBuffer]) {
-        self.buffers = buffers
-    }
-
-    func next() -> AVAudioPCMBuffer? {
-        guard index < buffers.count else {
-            return nil
-        }
-
-        defer { index += 1 }
-        return buffers[index]
     }
 }
