@@ -317,7 +317,7 @@ struct MuninnApp: App {
 
             Divider()
 
-            OpenMainWindowButton(title: "Open Muninn…")
+            OpenMainWindowButton(title: "Open Muninn")
                 .keyboardShortcut(",")
 
             // Zero rows when everything works, one click when it does not.

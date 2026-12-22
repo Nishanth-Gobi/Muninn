@@ -108,7 +108,7 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(selection: $selection) {
+            List {
                 Section("Library") {
                     ForEach(MainSection.library) { sidebarRow($0) }
                 }
@@ -116,6 +116,7 @@ struct SettingsView: View {
                     ForEach(MainSection.settings) { sidebarRow($0) }
                 }
             }
+            .listStyle(.sidebar)
             .navigationSplitViewColumnWidth(190)
         } detail: {
             Group {
@@ -133,6 +134,8 @@ struct SettingsView: View {
             }
             .frame(minWidth: 800, minHeight: 620)
             .navigationTitle(selection.title)
+            // the title sits on the page, not on a strip of its own.
+            .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         }
         .brandGlassWindow()
         .foregroundStyle(BrandUI.textPrimary)
@@ -460,9 +463,29 @@ struct SettingsView: View {
     /// list first: the two things anyone comes here for are "fix a word
     /// in something i said" and "delete something i said". keeping-or-not
     /// is a footer, because it's set once and never looked at again.
+    /// drawn by hand rather than by the list's own selection, which only
+    /// knows the system accent: a build without an asset catalog has no
+    /// bone to give it, and a blue row is the one thing here not in the
+    /// palette.
     private func sidebarRow(_ section: MainSection) -> some View {
-        Label(section.title, systemImage: section.systemImage)
-            .tag(section)
+        let isSelected = section == selection
+        return Button {
+            selection = section
+        } label: {
+            Label(section.title, systemImage: section.systemImage)
+                .foregroundStyle(isSelected ? BrandUI.bonePale : BrandUI.textPrimary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 5)
+                .padding(.horizontal, 8)
+                .background(
+                    RoundedRectangle(cornerRadius: 7)
+                        .fill(isSelected ? BrandUI.bone.opacity(0.18) : .clear)
+                )
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .listRowInsets(EdgeInsets(top: 1, leading: 6, bottom: 1, trailing: 6))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     @ViewBuilder
