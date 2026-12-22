@@ -2,34 +2,49 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-enum SettingsTab: String, CaseIterable, Identifiable {
-    case dictation
+/// the main window's sidebar. the library is what muninn has kept — other
+/// people's words and your own, which ADR 0022 keeps apart on purpose, and
+/// the words it was taught — and settings is how it behaves.
+enum MainSection: String, CaseIterable, Identifiable {
     case meetings
+    case dictations
     case dictionary
-    case history
+    case dictationSettings
+    case meetingSettings
     case general
 
     var id: String { rawValue }
 
+    static let library: [MainSection] = [.meetings, .dictations, .dictionary]
+    static let settings: [MainSection] = [.dictationSettings, .meetingSettings, .general]
+
     var title: String {
         switch self {
-        case .dictation: "Dictation"
-        case .dictionary: "Dictionary"
-        case .history: "History"
         case .meetings: "Meetings"
+        case .dictations: "Dictations"
+        case .dictionary: "Dictionary"
+        case .dictationSettings: "Dictation"
+        case .meetingSettings: "Meeting Recording"
         case .general: "General"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .meetings: "person.2.wave.2"
+        case .dictations: "text.bubble"
+        case .dictionary: "character.book.closed"
+        case .dictationSettings: "waveform"
+        case .meetingSettings: "record.circle"
+        case .general: "gearshape"
         }
     }
 }
 
-/// history holds two different nouns — your own speech, and other people's
-/// words — and ADR 0022 keeps them apart on purpose. one switch, not two
-/// panes: it is the same question asked of two piles.
-private enum HistorySegment: String, CaseIterable, Identifiable {
-    case dictations = "Dictations"
-    case meetings = "Meetings"
-
-    var id: String { rawValue }
+/// the two piles a history page can show.
+private enum HistorySegment {
+    case dictations
+    case meetings
 }
 
 struct SettingsView: View {
@@ -43,8 +58,7 @@ struct SettingsView: View {
 
     private let modelStore: ModelStore
 
-    @State private var selectedTab: SettingsTab = .dictation
-    @State private var historySegment: HistorySegment = .dictations
+    @State private var selection: MainSection = .meetings
     @State private var installedModels: [InstalledModel] = []
     @State private var pendingModelRemoval: SpeechModel?
     @State private var pendingArchiveWipe = false
@@ -93,44 +107,33 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        TabView(selection: $selectedTab) {
-            Tab(
-                "Dictation",
-                systemImage: "waveform",
-                value: SettingsTab.dictation
-            ) {
-                dictationTab
+        NavigationSplitView {
+            List(selection: $selection) {
+                Section("Library") {
+                    ForEach(MainSection.library) { sidebarRow($0) }
+                }
+                Section("Settings") {
+                    ForEach(MainSection.settings) { sidebarRow($0) }
+                }
             }
-            Tab(
-                "Meetings",
-                systemImage: "person.2.wave.2",
-                value: SettingsTab.meetings
-            ) {
-                meetingsTab
+            .navigationSplitViewColumnWidth(190)
+        } detail: {
+            Group {
+                switch selection {
+                // the lists fill the window; a settings page scrolls when
+                // the window is shorter than it.
+                case .meetings, .dictations:
+                    page(for: selection)
+                case .dictionary, .dictationSettings, .meetingSettings, .general:
+                    ScrollView {
+                        page(for: selection)
+                            .padding(.top, 12)
+                    }
+                }
             }
-            Tab(
-                "Dictionary",
-                systemImage: "character.book.closed",
-                value: SettingsTab.dictionary
-            ) {
-                dictionaryTab
-            }
-            Tab(
-                "History",
-                systemImage: "clock.arrow.circlepath",
-                value: SettingsTab.history
-            ) {
-                historyTab
-            }
-            Tab(
-                "General",
-                systemImage: "gearshape",
-                value: SettingsTab.general
-            ) {
-                generalTab
-            }
+            .frame(minWidth: 800, minHeight: 620)
+            .navigationTitle(selection.title)
         }
-        .frame(width: 800)
         .brandGlassWindow()
         .foregroundStyle(BrandUI.textPrimary)
         .font(BrandUI.bodyFont)
@@ -164,18 +167,12 @@ struct SettingsView: View {
                 meetings.reload()
             }
         }
-        .onChange(of: selectedTab) { _, tab in
-            if tab == .history {
-                browser.reload()
-                meetings.reload()
-            }
-            if tab == .general {
-                timings = coordinator.timingsSummary()
-            }
-        }
-        .onChange(of: historySegment) { _, segment in
-            if segment == .meetings {
-                meetings.reload()
+        .onChange(of: selection) { _, section in
+            switch section {
+            case .meetings: meetings.reload()
+            case .dictations: browser.reload()
+            case .general: timings = coordinator.timingsSummary()
+            case .dictionary, .dictationSettings, .meetingSettings: break
             }
         }
         .onChange(of: coordinator.enginePreparationState) { _, state in
@@ -463,22 +460,29 @@ struct SettingsView: View {
     /// list first: the two things anyone comes here for are "fix a word
     /// in something i said" and "delete something i said". keeping-or-not
     /// is a footer, because it's set once and never looked at again.
-    private var historyTab: some View {
+    private func sidebarRow(_ section: MainSection) -> some View {
+        Label(section.title, systemImage: section.systemImage)
+            .tag(section)
+    }
+
+    @ViewBuilder
+    private func page(for section: MainSection) -> some View {
+        switch section {
+        case .meetings: historyPage(.meetings)
+        case .dictations: historyPage(.dictations)
+        case .dictionary: dictionaryTab
+        case .dictationSettings: dictationTab
+        case .meetingSettings: meetingsTab
+        case .general: generalTab
+        }
+    }
+
+    private func historyPage(_ historySegment: HistorySegment) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                Picker("", selection: $historySegment) {
-                    ForEach(HistorySegment.allCases) { segment in
-                        Text(segment.rawValue).tag(segment)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .frame(width: 240)
-                .accessibilityLabel("What history shows")
-
                 Spacer(minLength: 8)
 
-                historySearchField
+                historySearchField(historySegment)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 10)
@@ -497,10 +501,10 @@ struct SettingsView: View {
                     viewModel: browser,
                     fixAWord: { coordinator.openWordFixer(for: $0) }
                 )
-                .frame(height: 330)
+                .frame(minHeight: 330, maxHeight: .infinity)
             case .meetings:
                 MeetingsBrowserView(viewModel: meetings)
-                    .frame(height: 330)
+                    .frame(minHeight: 330, maxHeight: .infinity)
             }
 
             rowDivider
@@ -516,7 +520,8 @@ struct SettingsView: View {
 
     /// one field for two piles: each model owns its own query, so switching
     /// segments leaves the other search where you left it.
-    @ViewBuilder private var historySearchField: some View {
+    @ViewBuilder
+    private func historySearchField(_ historySegment: HistorySegment) -> some View {
         switch historySegment {
         case .dictations:
             // "what you said" is dictation language on purpose — the other

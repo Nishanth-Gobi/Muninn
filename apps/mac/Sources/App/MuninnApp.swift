@@ -392,7 +392,8 @@ struct MuninnApp: App {
             )
             .modifier(MainWindow.DockWhileOpen())
         }
-        .windowResizability(.contentSize)
+        .windowResizability(.contentMinSize)
+        .defaultSize(width: 1000, height: 720)
         .defaultLaunchBehavior(.suppressed)
         .commands {
             CommandGroup(replacing: .appSettings) {
