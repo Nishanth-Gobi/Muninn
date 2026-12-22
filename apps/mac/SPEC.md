@@ -86,7 +86,7 @@ working targets, not commitments: key-up → transcript ≤ 250ms, key-up → in
 
 ## 8. distribution
 
-- unsigned in v1 (ADR 0009): github releases dmg + personal tap cask `nishanth-gobi/tap/muninn` (not made yet); README documents the gatekeeper step honestly. signing + notarization + sparkle gate the "tell other people" milestone.
+- unsigned in v1 (ADR 0009): github releases dmg + personal tap cask `nishanth-gobi/tap/muninn` (Nishanth-Gobi/homebrew-tap, bumped by the release workflow); README documents the gatekeeper step honestly. signing + notarization + sparkle gate the "tell other people" milestone.
 - **about screen:** FluidAudio (Apache-2.0) notice, parakeet weights (CC-BY-4.0) attribution, needle engine and whistle weights (Apache-2.0, licence in the bundle), MIT license.
 - **updates — not in this fork.** the app never asks for a newer version: it is rebuilt from source, or upgraded by whatever installed it. the original's daily check (ADR 0043) asked its own site, about its own versions.
 

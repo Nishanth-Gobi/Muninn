@@ -32,7 +32,7 @@ open "/Applications/Muninn.app"
 - `./signing-setup.sh` makes a certificate of your own, once. every build is signed with it, so macOS keeps the mic and accessibility permissions from one build to the next. it lives in `~/.muninn-signing`: back that folder up, because a new one means granting the permissions again.
 - `./build-local.sh` builds the app into `apps/mac/.build-local`. the first build takes several minutes.
 - `ditto` copies it into applications with its signature intact.
-- `open` starts it. setup asks for the permissions and which jobs you want: dictation and meetings, which share one ~600 mb model (parakeet ultra), so ticking meetings costs nothing more to download. then it lives in the menu bar. `Open Muninn…` in its menu, or opening the app again, brings up its window, and muninn sits in the dock only while that is open.
+- `open` starts it. setup asks for the permissions and which jobs you want: dictation and meetings, which share one ~600 mb model (parakeet ultra), so ticking meetings costs nothing more to download. then it lives in the menu bar. `Open Muninn` in its menu, or opening the app again, brings up its window, and muninn sits in the dock only while that is open.
 
 a build made on your mac is never marked as downloaded, so it needs no `xattr`. two things differ from an xcode build: the images are loose files rather than an asset catalog, and controls the app does not colour itself use your system accent.
 
@@ -40,7 +40,15 @@ to update: change the code, run `./build-local.sh`, quit the app from the menu b
 
 ### on another mac
 
-the same steps work on any apple silicon mac on macOS 26. copy `~/.muninn-signing` across first if you want every mac to sign with the same certificate; otherwise `./signing-setup.sh` makes one there. `brew install --cask nishanth-gobi/tap/muninn` is planned and not published yet.
+```sh
+brew install --cask nishanth-gobi/tap/muninn
+xattr -dr com.apple.quarantine "/Applications/Muninn.app"
+open "/Applications/Muninn.app"
+```
+
+any apple silicon mac on macOS 26. every release is built, tested and signed by github with the same certificate as your own builds, then the [tap](https://github.com/Nishanth-Gobi/homebrew-tap) is bumped to it. the app is not notarized, so `xattr` clears the downloaded mark once; without it macOS asks you to allow it under privacy & security. `brew upgrade --cask muninn` updates it, and the permissions carry over because the signer stays the same.
+
+to build there instead, the steps above work too: copy `~/.muninn-signing` across first if you want every mac to sign with the same certificate.
 
 ## credits
 
