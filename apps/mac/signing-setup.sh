@@ -15,7 +15,7 @@
 set -euo pipefail
 
 NAME="Andrew Dictate Signing"
-DIR="${ANDREW_SIGNING_DIR:-$HOME/.andrew-dictate-signing}"
+DIR="${MUNINN_SIGNING_DIR:-$HOME/.andrew-dictate-signing}"
 KEYCHAIN="$DIR/signing.keychain-db"
 
 if [ -f "$DIR/signing.p12" ]; then

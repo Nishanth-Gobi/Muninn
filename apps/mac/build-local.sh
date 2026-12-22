@@ -22,7 +22,7 @@ ICON="art/$MODULE.icns"
 OUT="$PWD/.build-local"
 PKG="$OUT/package"
 APP="$OUT/$NAME.app"
-SIGNING="${ANDREW_SIGNING_DIR:-$HOME/.andrew-dictate-signing}"
+SIGNING="${MUNINN_SIGNING_DIR:-$HOME/.andrew-dictate-signing}"
 
 echo "▸ copying sources"
 mkdir -p "$PKG"

@@ -279,19 +279,19 @@ final class AppSettings: ObservableObject {
     /// the stored key keeps its original spelling on purpose — renaming it
     /// would hand every existing user a fresh onboarding window.
     private static let onboardingDismissedKey =
-        "AndrewDictate.onboardingCompleted"
-    private static let preRollKey = "AndrewDictate.preRollEnabled"
+        "Muninn.onboardingCompleted"
+    private static let preRollKey = "Muninn.preRollEnabled"
     private static let soundFeedbackKey =
-        "AndrewDictate.soundFeedbackEnabled"
-    private static let keepDictationsKey = "AndrewDictate.keepDictations"
+        "Muninn.soundFeedbackEnabled"
+    private static let keepDictationsKey = "Muninn.keepDictations"
     /// the key from when dictation only had parakeet to pick from, kept so
     /// the pick survives the update.
-    private static let dictationModelKey = "AndrewDictate.engineVersion"
-    private static let cleanupEnabledKey = "AndrewDictate.cleanupEnabled"
+    private static let dictationModelKey = "Muninn.engineVersion"
+    private static let cleanupEnabledKey = "Muninn.cleanupEnabled"
     private static let dismissedSuggestionsKey =
-        "AndrewDictate.dismissedSuggestions"
+        "Muninn.dismissedSuggestions"
     private static let totalWordsDictatedKey =
-        "AndrewDictate.totalWordsDictated"
+        "Muninn.totalWordsDictated"
     /// whether this mac set the app up for dictation at all. someone who
     /// ticked only meetings must not be asked for accessibility at every
     /// launch — the gate reads this before it reads the permissions.
@@ -304,7 +304,7 @@ final class AppSettings: ObservableObject {
         }
     }
 
-    private static let dictationWantedKey = "AndrewDictate.dictationWanted"
+    private static let dictationWantedKey = "Muninn.dictationWanted"
 
     /// whether this mac set meetings up: the meeting model came down for
     /// meetings, or a meeting was recorded. not the same as the meeting
@@ -332,32 +332,32 @@ final class AppSettings: ObservableObject {
         userDefaults.set(meetingsSetUp, forKey: Self.meetingsSetUpKey)
     }
 
-    private static let meetingsSetUpKey = "AndrewDictate.meetingsSetUp"
-    private static let meetingModelKey = "AndrewDictate.meetingModel"
-    private static let meetingShortcutKey = "AndrewDictate.meetingShortcut"
-    private static let meetingsFolderKey = "AndrewDictate.meetingsFolder"
-    private static let tasksFolderKey = "AndrewDictate.tasksFolder"
-    private static let meetingHookKey = "AndrewDictate.meetingHook"
-    private static let keepMeetingAudioKey = "AndrewDictate.keepMeetingAudio"
+    private static let meetingsSetUpKey = "Muninn.meetingsSetUp"
+    private static let meetingModelKey = "Muninn.meetingModel"
+    private static let meetingShortcutKey = "Muninn.meetingShortcut"
+    private static let meetingsFolderKey = "Muninn.meetingsFolder"
+    private static let tasksFolderKey = "Muninn.tasksFolder"
+    private static let meetingHookKey = "Muninn.meetingHook"
+    private static let keepMeetingAudioKey = "Muninn.keepMeetingAudio"
     private static let meetingHookLastRunAtKey =
-        "AndrewDictate.meetingHookLastRunAt"
+        "Muninn.meetingHookLastRunAt"
     private static let meetingHookLastRunLabelKey =
-        "AndrewDictate.meetingHookLastRunLabel"
+        "Muninn.meetingHookLastRunLabel"
 
-    /// `~/andrew-dictate` — no spaces anywhere the app creates a path, so a
+    /// `~/muninn` — no spaces anywhere the app creates a path, so a
     /// hook can be a one-line shell script (SPEC §11). deliberately not
     /// inside ~/Documents or ~/Desktop: those are the two folders macOS
     /// syncs to icloud on its own, and a meeting holds other people's words.
     static let defaultMeetingsFolder: URL = FileManager.default
         .homeDirectoryForCurrentUser
-        .appendingPathComponent("andrew-dictate", isDirectory: true)
+        .appendingPathComponent("muninn", isDirectory: true)
 
     /// where the default used to point. an install that already wrote
     /// transcripts there keeps it — a new default must not orphan them.
     static let legacyMeetingsFolder: URL = FileManager.default
         .homeDirectoryForCurrentUser
         .appendingPathComponent("Documents", isDirectory: true)
-        .appendingPathComponent("andrew-dictate", isDirectory: true)
+        .appendingPathComponent("muninn", isDirectory: true)
 
     /// the parent to write under when nobody has picked one: the old one if
     /// it already holds a `meetings/` folder, the new default otherwise.

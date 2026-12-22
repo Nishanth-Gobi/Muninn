@@ -57,7 +57,7 @@ struct HotkeyBinding: Codable, Hashable, Identifiable, Sendable {
 extension UserDefaults {
     func hotkeyBinding() -> HotkeyBinding {
         guard let data = data(
-            forKey: "AndrewDictate.hotkey.dictation"
+            forKey: "Muninn.hotkey.dictation"
         ),
               let binding = try? JSONDecoder().decode(
                   HotkeyBinding.self,
@@ -74,6 +74,6 @@ extension UserDefaults {
             return
         }
 
-        set(data, forKey: "AndrewDictate.hotkey.dictation")
+        set(data, forKey: "Muninn.hotkey.dictation")
     }
 }

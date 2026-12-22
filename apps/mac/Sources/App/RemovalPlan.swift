@@ -171,7 +171,7 @@ struct Remover {
                         item: item,
                         bytes: 0,
                         exists: item == .permissions
-                            ? domain?["AndrewDictate.onboardingCompleted"] as? Bool == true
+                            ? domain?["Muninn.onboardingCompleted"] as? Bool == true
                             : domain?.isEmpty == false
                     )
                 }

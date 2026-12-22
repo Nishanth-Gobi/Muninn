@@ -36,17 +36,17 @@ final class MeetingHookTests: XCTestCase {
 
     func testTheEnvironmentMirrorsThePayload() {
         let env = event().environment()
-        XCTAssertEqual(env["ANDREW_EVENT"], "meeting-saved")
-        XCTAssertEqual(env["ANDREW_TRANSCRIPT"], dir.appendingPathComponent("t.md").path)
-        XCTAssertEqual(env["ANDREW_FOLDER"], dir.path)
-        XCTAssertEqual(env["ANDREW_APP"], "zoom")
-        XCTAssertEqual(env["ANDREW_DURATION_S"], "6120")
-        XCTAssertEqual(env["ANDREW_COMPLETE"], "false")
-        XCTAssertEqual(env["ANDREW_GAPS"], "[[41.2,63.0]]")
-        XCTAssertEqual(env["ANDREW_RECOVERED"], "false")
-        XCTAssertEqual(env["ANDREW_AGAIN"], "0")
-        XCTAssertEqual(env["ANDREW_PREVIOUS"], "")
-        XCTAssertNotNil(env["ANDREW_STARTED_AT"])
+        XCTAssertEqual(env["MUNINN_EVENT"], "meeting-saved")
+        XCTAssertEqual(env["MUNINN_TRANSCRIPT"], dir.appendingPathComponent("t.md").path)
+        XCTAssertEqual(env["MUNINN_FOLDER"], dir.path)
+        XCTAssertEqual(env["MUNINN_APP"], "zoom")
+        XCTAssertEqual(env["MUNINN_DURATION_S"], "6120")
+        XCTAssertEqual(env["MUNINN_COMPLETE"], "false")
+        XCTAssertEqual(env["MUNINN_GAPS"], "[[41.2,63.0]]")
+        XCTAssertEqual(env["MUNINN_RECOVERED"], "false")
+        XCTAssertEqual(env["MUNINN_AGAIN"], "0")
+        XCTAssertEqual(env["MUNINN_PREVIOUS"], "")
+        XCTAssertNotNil(env["MUNINN_STARTED_AT"])
     }
 
     /// a transcript made again says so, and the rest of the payload is as it
@@ -58,8 +58,8 @@ final class MeetingHookTests: XCTestCase {
             JSONSerialization.jsonObject(with: again.payloadJSON()) as? [String: Any])
         XCTAssertEqual(object["again"] as? Bool, true)
         XCTAssertEqual(object["event"] as? String, "meeting-saved")
-        XCTAssertEqual(again.environment()["ANDREW_AGAIN"], "1")
-        XCTAssertEqual(again.environment()["ANDREW_EVENT"], "meeting-saved")
+        XCTAssertEqual(again.environment()["MUNINN_AGAIN"], "1")
+        XCTAssertEqual(again.environment()["MUNINN_EVENT"], "meeting-saved")
     }
 
     /// a transcript that moved is another event, so a hook that only copies
@@ -72,15 +72,15 @@ final class MeetingHookTests: XCTestCase {
             JSONSerialization.jsonObject(with: filed.payloadJSON()) as? [String: Any])
         XCTAssertEqual(object["event"] as? String, "meeting-filed")
         XCTAssertEqual(object["previous"] as? String, "/docs/meetings/2026-08/t.md")
-        XCTAssertEqual(filed.environment()["ANDREW_EVENT"], "meeting-filed")
-        XCTAssertEqual(filed.environment()["ANDREW_PREVIOUS"], "/docs/meetings/2026-08/t.md")
+        XCTAssertEqual(filed.environment()["MUNINN_EVENT"], "meeting-filed")
+        XCTAssertEqual(filed.environment()["MUNINN_PREVIOUS"], "/docs/meetings/2026-08/t.md")
     }
 
     func testAScriptThatExitsZeroSucceedsAndItsOutputIsLogged() async throws {
         let script = try write(script: """
             #!/bin/sh
             cat
-            echo "app=$ANDREW_APP arg=$1"
+            echo "app=$MUNINN_APP arg=$1"
             exit 0
             """)
         let log = dir.appendingPathComponent("logs/hooks.log")

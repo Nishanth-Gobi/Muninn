@@ -16,7 +16,7 @@ docs/adr/
 *.local
 .env
 .env.*
-AndrewDictate-*.dmg
+Muninn-*.dmg
 
 # wayfinder map & tickets (local working docs, same as ADRs)
 docs/wayfinder/

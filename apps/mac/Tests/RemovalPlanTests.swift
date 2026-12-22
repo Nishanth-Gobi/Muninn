@@ -282,7 +282,7 @@ extension RemovalPlanTests {
         nonisolated(unsafe) var resetFor: [String] = []
         // persistent domains are machine-wide, not per suite: a fixed name
         // would leak between runs and turn "fresh machine" into a lie.
-        let domain = "gg.jass.dictate.test-\(UUID().uuidString)"
+        let domain = "com.nishanthgobi.muninn.test-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: domain)!
         defer { defaults.removePersistentDomain(forName: domain) }
         let remover = Remover(
@@ -297,7 +297,7 @@ extension RemovalPlanTests {
             remover.plan().entries.first { $0.item == .permissions }?.exists, false,
             "nothing was ever asked for on a fresh machine")
         defaults.setPersistentDomain(
-            ["AndrewDictate.onboardingCompleted": true], forName: domain)
+            ["Muninn.onboardingCompleted": true], forName: domain)
         XCTAssertEqual(remover.plan().entries.first { $0.item == .permissions }?.exists, true)
 
         let failed = remover.remove([.permissions])
@@ -307,7 +307,7 @@ extension RemovalPlanTests {
 
     func testAPermissionResetThatFailsIsReported() {
         struct Nope: Error {}
-        let domain = "gg.jass.dictate.test-\(UUID().uuidString)"
+        let domain = "com.nishanthgobi.muninn.test-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: domain)!
         defer { defaults.removePersistentDomain(forName: domain) }
         let remover = Remover(
@@ -329,7 +329,7 @@ extension RemovalPlanTests {
             at: support.appendingPathComponent("meeting-spool/abc"), withIntermediateDirectories: true)
         try Data([1, 2, 3]).write(to: support.appendingPathComponent("hooks.log"))
         defer { try? FileManager.default.removeItem(at: support) }
-        let domain = "gg.jass.dictate.test-\(UUID().uuidString)"
+        let domain = "com.nishanthgobi.muninn.test-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: domain)!
         defer { defaults.removePersistentDomain(forName: domain) }
         let remover = Remover(

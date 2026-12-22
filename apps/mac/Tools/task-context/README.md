@@ -26,4 +26,4 @@ when claude cannot be reached the block says `not read yet` and why, and setting
 ./update-context path/to/task/context/meetings/2026-08-14-1430-zoom.md
 ```
 
-`ANDREW_CLAUDE` names another claude to run. the tests need neither: `python3 test_update_context.py`.
+`MUNINN_CLAUDE` names another claude to run. the tests need neither: `python3 test_update_context.py`.

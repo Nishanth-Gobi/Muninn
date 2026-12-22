@@ -101,7 +101,7 @@ final class MeetingCoverageTests: XCTestCase {
     /// written once, with the reading that has more in it, and says it is
     /// not whole and why — in its front matter, and to the hook.
     func testAReadingThatIsStillThinIsWrittenIncompleteWithItsReason() async throws {
-        hook = try script("#!/bin/sh\ncat > \"$ANDREW_FOLDER/seen.json\"\nexit 0\n")
+        hook = try script("#!/bin/sh\ncat > \"$MUNINN_FOLDER/seen.json\"\nexit 0\n")
         let (live, again) = stillThin()
         transcribers.lineUp(live, again)
 
@@ -175,7 +175,7 @@ final class MeetingCoverageTests: XCTestCase {
     /// written as it is — not whole, with the reason it was thin, and its
     /// audio kept.
     func testAReadingAgainThatThrowsLeavesTheLiveReadingWrittenIncompleteWithItsAudio() async throws {
-        hook = try script("#!/bin/sh\ncat > \"$ANDREW_FOLDER/seen.json\"\nexit 0\n")
+        hook = try script("#!/bin/sh\ncat > \"$MUNINN_FOLDER/seen.json\"\nexit 0\n")
         let (live, again) = stillThin()
         again.batchFailure = Unreadable()
         transcribers.lineUp(live, again)

@@ -3,7 +3,7 @@ import Foundation
 /// What a hook is told when a meeting has been saved, or its transcript has
 /// been filed somewhere else since. The transcript path
 /// goes in as `$1`, this goes in as json on stdin, and the same facts ride
-/// along as `ANDREW_*` for one-line shell hooks (ADR 0040).
+/// along as `MUNINN_*` for one-line shell hooks (ADR 0040).
 struct MeetingSavedEvent: Equatable, Sendable {
     enum Kind: String, Sendable {
         case saved = "meeting-saved"
@@ -56,19 +56,19 @@ struct MeetingSavedEvent: Equatable, Sendable {
             }.joined(separator: ",")
             + "]"
         return [
-            "ANDREW_EVENT": kind.rawValue,
-            "ANDREW_TRANSCRIPT": transcript.path,
-            "ANDREW_FOLDER": folder.path,
-            "ANDREW_APP": app,
-            "ANDREW_STARTED_AT": Self.iso8601.string(from: startedAt),
-            "ANDREW_DURATION_S": String(durationS),
-            "ANDREW_COMPLETE": String(complete),
-            "ANDREW_GAPS": gapsJSON,
-            "ANDREW_RECOVERED": String(recovered),
+            "MUNINN_EVENT": kind.rawValue,
+            "MUNINN_TRANSCRIPT": transcript.path,
+            "MUNINN_FOLDER": folder.path,
+            "MUNINN_APP": app,
+            "MUNINN_STARTED_AT": Self.iso8601.string(from: startedAt),
+            "MUNINN_DURATION_S": String(durationS),
+            "MUNINN_COMPLETE": String(complete),
+            "MUNINN_GAPS": gapsJSON,
+            "MUNINN_RECOVERED": String(recovered),
             // `0` and `1`, not `false` and `true`: it is the one flag a
-            // one-line hook tests with `[ "$ANDREW_AGAIN" = 1 ]`.
-            "ANDREW_AGAIN": again ? "1" : "0",
-            "ANDREW_PREVIOUS": previous?.path ?? "",
+            // one-line hook tests with `[ "$MUNINN_AGAIN" = 1 ]`.
+            "MUNINN_AGAIN": again ? "1" : "0",
+            "MUNINN_PREVIOUS": previous?.path ?? "",
         ]
     }
 

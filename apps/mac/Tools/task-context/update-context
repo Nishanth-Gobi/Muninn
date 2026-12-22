@@ -191,7 +191,7 @@ def search_path():
 
 def read_with_claude(text):
     path = search_path()
-    claude = os.environ.get("ANDREW_CLAUDE") or shutil.which("claude", path=path)
+    claude = os.environ.get("MUNINN_CLAUDE") or shutil.which("claude", path=path)
     if not claude:
         raise Failed("claude is not installed, or not where this script looks")
     command = [
@@ -249,7 +249,7 @@ def main(argv, environment):
         return 2
     transcript = Path(argv[1]).absolute()
     name = transcript.name
-    previous = environment.get("ANDREW_PREVIOUS")
+    previous = environment.get("MUNINN_PREVIOUS")
     kept = moved_block(Path(previous) if previous else None, name)
 
     context = context_file(transcript)

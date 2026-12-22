@@ -1,6 +1,6 @@
-name: AndrewDictate
+name: Muninn
 options:
-  bundleIdPrefix: gg.jass
+  bundleIdPrefix: com.nishanthgobi
   deploymentTarget:
     macOS: "26.0"
   createIntermediateGroups: true
@@ -23,7 +23,7 @@ packages:
     exactVersion: 1.1.0
 
 targets:
-  AndrewDictate:
+  Muninn:
     type: application
     platform: macOS
     sources:
@@ -53,8 +53,8 @@ targets:
     settings:
       base:
         PRODUCT_NAME: Andrew Dictate
-        PRODUCT_MODULE_NAME: AndrewDictate
-        PRODUCT_BUNDLE_IDENTIFIER: gg.jass.dictate
+        PRODUCT_MODULE_NAME: Muninn
+        PRODUCT_BUNDLE_IDENTIFIER: com.nishanthgobi.muninn
         # apple silicon only, as the spec has always said. the intel slice
         # could never run this app and was pure build cost.
         ARCHS: arm64
@@ -77,7 +77,7 @@ targets:
         # and the shipped one sit on the same mac without fighting over
         # permissions or writing to the same archive.
         Debug:
-          PRODUCT_BUNDLE_IDENTIFIER: gg.jass.dictate.dev
+          PRODUCT_BUNDLE_IDENTIFIER: com.nishanthgobi.muninn.dev
           PRODUCT_NAME: Andrew Dictate Dev
           # xcode's own signing runs *after* every script phase, so it would
           # overwrite the re-sign below with a fresh ad-hoc one. off, then;
@@ -116,7 +116,7 @@ targets:
         NSMicrophoneUsageDescription: "andrew dictate uses your microphone for local dictation. with pre-roll on, the mic stays warm while the app runs."
         NSDocumentsFolderUsageDescription: "andrew dictate writes your meeting transcripts here."
 
-  AndrewDictateTests:
+  MuninnTests:
     type: bundle.unit-test
     platform: macOS
     sources:
@@ -214,13 +214,13 @@ targets:
         SWIFT_STRICT_CONCURRENCY: complete
 
 schemes:
-  AndrewDictate:
+  Muninn:
     build:
       targets:
-        AndrewDictate: all
-        AndrewDictateTests:
+        Muninn: all
+        MuninnTests:
           - test
     test:
       config: Debug
       targets:
-        - AndrewDictateTests
+        - MuninnTests

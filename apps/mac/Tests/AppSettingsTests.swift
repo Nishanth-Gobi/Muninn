@@ -73,13 +73,13 @@ final class AppSettingsTests: XCTestCase {
         let (userDefaults, suiteName) = makeUserDefaults()
         defer { userDefaults.removePersistentDomain(forName: suiteName) }
 
-        userDefaults.set("v3", forKey: "AndrewDictate.engineVersion")
+        userDefaults.set("v3", forKey: "Muninn.engineVersion")
         XCTAssertEqual(AppSettings(userDefaults: userDefaults).dictationModel, .parakeetV3)
 
-        userDefaults.set("v2", forKey: "AndrewDictate.engineVersion")
+        userDefaults.set("v2", forKey: "Muninn.engineVersion")
         XCTAssertEqual(AppSettings(userDefaults: userDefaults).dictationModel, .parakeetV2)
 
-        userDefaults.set("whisperLargeV3Turbo", forKey: "AndrewDictate.engineVersion")
+        userDefaults.set("whisperLargeV3Turbo", forKey: "Muninn.engineVersion")
         XCTAssertEqual(AppSettings(userDefaults: userDefaults).dictationModel, .whisperLargeV3Turbo)
     }
 
@@ -100,7 +100,7 @@ final class AppSettingsTests: XCTestCase {
     func testHotkeyRebindKeepsExistingDictationPersistenceKey() throws {
         let (userDefaults, suiteName) = makeUserDefaults()
         defer { userDefaults.removePersistentDomain(forName: suiteName) }
-        let key = "AndrewDictate.hotkey.dictation"
+        let key = "Muninn.hotkey.dictation"
         userDefaults.set(
             try JSONEncoder().encode(HotkeyBinding.leftOption),
             forKey: key
@@ -165,7 +165,7 @@ final class AppSettingsTests: XCTestCase {
         XCTAssertEqual(
             settings.meetingsFolder,
             FileManager.default.homeDirectoryForCurrentUser
-                .appendingPathComponent("andrew-dictate", isDirectory: true)
+                .appendingPathComponent("muninn", isDirectory: true)
         )
         XCTAssertFalse(settings.meetingsFolder.pathComponents.contains("Documents"))
         XCTAssertNil(settings.meetingHook)
@@ -180,9 +180,9 @@ final class AppSettingsTests: XCTestCase {
         ).appendingPathComponent(UUID().uuidString, isDirectory: true)
         let legacy = home
             .appendingPathComponent("Documents", isDirectory: true)
-            .appendingPathComponent("andrew-dictate", isDirectory: true)
+            .appendingPathComponent("muninn", isDirectory: true)
         let fallback = home
-            .appendingPathComponent("andrew-dictate", isDirectory: true)
+            .appendingPathComponent("muninn", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: home) }
 
         XCTAssertEqual(
@@ -215,7 +215,7 @@ final class AppSettingsTests: XCTestCase {
 
         XCTAssertEqual(settings.meetingsFolder, legacy)
         XCTAssertEqual(
-            userDefaults.string(forKey: "AndrewDictate.meetingsFolder"),
+            userDefaults.string(forKey: "Muninn.meetingsFolder"),
             legacy.path(percentEncoded: false)
         )
     }
@@ -252,7 +252,7 @@ final class AppSettingsTests: XCTestCase {
             .appendingPathComponent("Mobile Documents", isDirectory: true)
             .appendingPathComponent("com~apple~CloudDocs", isDirectory: true)
             .appendingPathComponent("Documents", isDirectory: true)
-            .appendingPathComponent("andrew-dictate", isDirectory: true)
+            .appendingPathComponent("muninn", isDirectory: true)
 
         XCTAssertTrue(AppSettings.syncsToICloud(synced))
         XCTAssertFalse(AppSettings.syncsToICloud(AppSettings.defaultMeetingsFolder))
@@ -306,7 +306,7 @@ final class AppSettingsTests: XCTestCase {
         settings.setMeetingShortcut(shortcut)
 
         XCTAssertEqual(AppSettings(userDefaults: userDefaults).meetingShortcut, shortcut)
-        let stored = try XCTUnwrap(userDefaults.data(forKey: "AndrewDictate.meetingShortcut"))
+        let stored = try XCTUnwrap(userDefaults.data(forKey: "Muninn.meetingShortcut"))
         XCTAssertEqual(
             try JSONDecoder().decode(MeetingShortcut.self, from: stored), shortcut)
     }
@@ -317,7 +317,7 @@ final class AppSettingsTests: XCTestCase {
         defer { userDefaults.removePersistentDomain(forName: suiteName) }
         userDefaults.set(
             Data(#"{"keyCode":46,"keyName":"M","modifiers":3}"#.utf8),
-            forKey: "AndrewDictate.meetingShortcut")
+            forKey: "Muninn.meetingShortcut")
 
         XCTAssertEqual(
             AppSettings(userDefaults: userDefaults).meetingShortcut,
@@ -331,7 +331,7 @@ final class AppSettingsTests: XCTestCase {
         defer { userDefaults.removePersistentDomain(forName: suiteName) }
         userDefaults.set(
             Data(#"{"keyCode":13,"keyName":"W","modifiers":8}"#.utf8),
-            forKey: "AndrewDictate.meetingShortcut")
+            forKey: "Muninn.meetingShortcut")
 
         XCTAssertNil(AppSettings(userDefaults: userDefaults).meetingShortcut)
     }
@@ -355,7 +355,7 @@ final class AppSettingsTests: XCTestCase {
         settings.setMeetingShortcut(nil)
 
         XCTAssertNil(AppSettings(userDefaults: userDefaults).meetingShortcut)
-        XCTAssertNil(userDefaults.data(forKey: "AndrewDictate.meetingShortcut"))
+        XCTAssertNil(userDefaults.data(forKey: "Muninn.meetingShortcut"))
     }
 
     func testSettingsRefuseAMeetingShortcutThatHoldsTheDictationKey() {
@@ -409,7 +409,7 @@ final class AppSettingsTests: XCTestCase {
     func testMeetingModelsStoredBeforeParakeetStillLoad() throws {
         let (userDefaults, suiteName) = makeUserDefaults()
         defer { userDefaults.removePersistentDomain(forName: suiteName) }
-        let key = "AndrewDictate.meetingModel"
+        let key = "Muninn.meetingModel"
 
         userDefaults.set("whisperLargeV3", forKey: key)
         XCTAssertEqual(AppSettings(userDefaults: userDefaults).meetingModel, .whisperLargeV3)
@@ -443,7 +443,7 @@ final class AppSettingsTests: XCTestCase {
         defer { userDefaults.removePersistentDomain(forName: suiteName) }
         userDefaults.set(
             "future-model",
-            forKey: "AndrewDictate.meetingModel"
+            forKey: "Muninn.meetingModel"
         )
 
         XCTAssertEqual(
@@ -453,7 +453,7 @@ final class AppSettingsTests: XCTestCase {
     }
 
     private func makeUserDefaults() -> (UserDefaults, String) {
-        let suiteName = "AndrewDictateTests.AppSettings.\(UUID().uuidString)"
+        let suiteName = "MuninnTests.AppSettings.\(UUID().uuidString)"
         let userDefaults = UserDefaults(suiteName: suiteName)!
         userDefaults.removePersistentDomain(forName: suiteName)
         return (userDefaults, suiteName)

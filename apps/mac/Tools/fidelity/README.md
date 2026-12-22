@@ -106,15 +106,15 @@ an hour. close other heavy work first; a busy cpu moves the numbers.
 ## 5. the app's own numbers
 
 ```
-log show --last 1d --predicate 'subsystem == "gg.jass.dictate" AND category == "press"' \
+log show --last 1d --predicate 'subsystem == "com.nishanthgobi.muninn" AND category == "press"' \
   | .build/release/fidelity presses
 ```
 
 reads press-log lines on stdin (from `log show`, `log stream`, or `copy
 diagnostics`) and prints key-up → ⌘V for delivered presses by word count, the
 same under 15 s of audio split by stage, and key-down → first audio by how the
-mic is attached. `gg.jass.dictate` is the release build; the dev build logs
-under `gg.jass.dictate.dev`.
+mic is attached. `com.nishanthgobi.muninn` is the release build; the dev build logs
+under `com.nishanthgobi.muninn.dev`.
 
 ## 6. the mic
 

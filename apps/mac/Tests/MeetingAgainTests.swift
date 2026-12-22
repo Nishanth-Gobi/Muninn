@@ -520,7 +520,7 @@ final class MeetingAgainTests: XCTestCase {
     /// it could not and that nothing changed, the audio is still there for
     /// another try, and a hook has nothing to be told.
     func testAModelThatThrowsLeavesTheFileExactlyAsItWasAndSaysSo() async throws {
-        hook = try script("#!/bin/sh\ntouch \"$ANDREW_FOLDER/hook-ran\"\nexit 0\n")
+        hook = try script("#!/bin/sh\ntouch \"$MUNINN_FOLDER/hook-ran\"\nexit 0\n")
         let file = try await existingMeeting(thin: true)
         let before = try Data(contentsOf: file)
         let again = FakeTranscriber()
@@ -551,8 +551,8 @@ final class MeetingAgainTests: XCTestCase {
     func testTheHookRunsAgainForTheNewFileAndSaysItIsARerun() async throws {
         hook = try script("""
             #!/bin/sh
-            cat > "$ANDREW_FOLDER/seen.json"
-            echo "$ANDREW_AGAIN" > "$ANDREW_FOLDER/again.txt"
+            cat > "$MUNINN_FOLDER/seen.json"
+            echo "$MUNINN_AGAIN" > "$MUNINN_FOLDER/again.txt"
             exit 0
             """)
         let gap = MeetingSession.Gap(began: .seconds(5), ended: .seconds(8))
@@ -583,8 +583,8 @@ final class MeetingAgainTests: XCTestCase {
     func testTheHookOfAFirstSaveSaysItIsNotARerun() async throws {
         hook = try script("""
             #!/bin/sh
-            cat > "$ANDREW_FOLDER/seen.json"
-            echo "$ANDREW_AGAIN" > "$ANDREW_FOLDER/again.txt"
+            cat > "$MUNINN_FOLDER/seen.json"
+            echo "$MUNINN_AGAIN" > "$MUNINN_FOLDER/again.txt"
             exit 0
             """)
         let live = FakeTranscriber()

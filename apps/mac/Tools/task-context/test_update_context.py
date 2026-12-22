@@ -50,8 +50,8 @@ class UpdateContextTests(unittest.TestCase):
     def run_for(self, transcript, previous=""):
         return subprocess.run(
             [str(SCRIPT), str(transcript)], capture_output=True, text=True,
-            env={**os.environ, "ANDREW_CLAUDE": str(self.claude),
-                 "ANDREW_PREVIOUS": str(previous)})
+            env={**os.environ, "MUNINN_CLAUDE": str(self.claude),
+                 "MUNINN_PREVIOUS": str(previous)})
 
     def test_a_meeting_is_added_under_what_is_there(self):
         transcript = self.meeting()
@@ -197,7 +197,7 @@ class UpdateContextTests(unittest.TestCase):
         paths = [self.meeting(f"2026-08-{day:02}-1000-zoom.md") for day in range(1, 7)]
         runs = [subprocess.Popen(
             [str(SCRIPT), str(path)], stdout=subprocess.DEVNULL,
-            env={**os.environ, "ANDREW_CLAUDE": str(self.claude)}) for path in paths]
+            env={**os.environ, "MUNINN_CLAUDE": str(self.claude)}) for path in paths]
         for run in runs:
             self.assertEqual(run.wait(), 0)
 

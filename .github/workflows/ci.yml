@@ -33,11 +33,11 @@ jobs:
 
       - name: build
         run: |
-          xcodebuild -project AndrewDictate.xcodeproj -scheme AndrewDictate \
+          xcodebuild -project Muninn.xcodeproj -scheme Muninn \
             -configuration Debug build -derivedDataPath .build -quiet
 
       - name: test
         run: |
-          xcodebuild -project AndrewDictate.xcodeproj -scheme AndrewDictate \
+          xcodebuild -project Muninn.xcodeproj -scheme Muninn \
             -configuration Debug test -destination 'platform=macOS' \
             -derivedDataPath .build

@@ -71,7 +71,7 @@ final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
 
 @main
 @MainActor
-struct AndrewDictateApp: App {
+struct MuninnApp: App {
     @StateObject private var coordinator = DictationCoordinator()
     @NSApplicationDelegateAdaptor(AppLifecycleDelegate.self)
     private var lifecycleDelegate

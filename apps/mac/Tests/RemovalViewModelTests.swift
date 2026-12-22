@@ -127,7 +127,7 @@ final class RemovalViewModelTests: XCTestCase {
     /// sentences have to be there to draw.
     func testAFailedRemovalKeepsBothTheReasonAndTheItems() {
         defaults.setPersistentDomain(
-            ["AndrewDictate.onboardingCompleted": true], forName: domain
+            ["Muninn.onboardingCompleted": true], forName: domain
         )
         let model = modelThatCannotForgetPermissions()
         XCTAssertTrue(model.selection.contains(.permissions))

@@ -24,7 +24,7 @@ cp badge_512.png badge_1024.png "$BADGE/"
 # the dmg volume icon — the first icon anyone ever sees (release.yml copies it
 # in as .VolumeIcon.icns). built here so it cannot drift from the app icon.
 TMP="$(mktemp -d)"
-STAGE="$TMP/AndrewDictate.iconset"
+STAGE="$TMP/Muninn.iconset"
 mkdir -p "$STAGE"
 cp icon_16.png   "$STAGE/icon_16x16.png"
 cp icon_32.png   "$STAGE/icon_16x16@2x.png"
@@ -36,7 +36,7 @@ cp icon_256.png  "$STAGE/icon_256x256.png"
 cp icon_512.png  "$STAGE/icon_256x256@2x.png"
 cp icon_512.png  "$STAGE/icon_512x512.png"
 cp icon_1024.png "$STAGE/icon_512x512@2x.png"
-iconutil -c icns "$STAGE" -o AndrewDictate.icns
+iconutil -c icns "$STAGE" -o Muninn.icns
 rm -rf "$TMP"
 
 echo "built"

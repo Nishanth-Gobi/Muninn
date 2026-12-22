@@ -98,7 +98,7 @@ final class MeetingCoordinatorTests: XCTestCase {
     }
 
     func testStoppingWritesTheFileDeletesTheSpoolAndRunsTheHook() async throws {
-        hook = try script("#!/bin/sh\ncat > \"$ANDREW_FOLDER/seen.json\"\nexit 0\n")
+        hook = try script("#!/bin/sh\ncat > \"$MUNINN_FOLDER/seen.json\"\nexit 0\n")
         transcriber.finalTurns = [
             .init(speaker: .you, at: .seconds(1), text: "hello"),
             .init(speaker: .them(nil), at: .seconds(2), text: "hi"),
@@ -556,7 +556,7 @@ final class MeetingCoordinatorTests: XCTestCase {
         c.stop()
         await c.untilWrittenOut()
         let saved = try XCTUnwrap(MeetingTranscriptFile.listAll(in: meetingsFolder).first)
-        hook = try script("#!/bin/sh\necho \"$ANDREW_EVENT $ANDREW_PREVIOUS $1\" >> \"$ANDREW_FOLDER/told\"\n")
+        hook = try script("#!/bin/sh\necho \"$MUNINN_EVENT $MUNINN_PREVIOUS $1\" >> \"$MUNINN_FOLDER/told\"\n")
 
         let moved = try c.file(saved.fileURL, under: task)
         try c.file(moved, under: task)
@@ -583,7 +583,7 @@ final class MeetingCoordinatorTests: XCTestCase {
     /// a `meeting`, in its file's name, its front matter and what the hook
     /// is told.
     func testAMeetingStartedWithNoNameIsSavedAsAMeeting() async throws {
-        hook = try script("#!/bin/sh\ncat > \"$ANDREW_FOLDER/seen.json\"\nexit 0\n")
+        hook = try script("#!/bin/sh\ncat > \"$MUNINN_FOLDER/seen.json\"\nexit 0\n")
         let c = coordinator()
         c.start()
         await source.awaitStart()
@@ -605,7 +605,7 @@ final class MeetingCoordinatorTests: XCTestCase {
     /// The call app, when something can tell which one held the mic at the
     /// start (ADR 0047), names the meeting in all three places instead.
     func testAMeetingStartedWithANameIsSavedUnderIt() async throws {
-        hook = try script("#!/bin/sh\ncat > \"$ANDREW_FOLDER/seen.json\"\nexit 0\n")
+        hook = try script("#!/bin/sh\ncat > \"$MUNINN_FOLDER/seen.json\"\nexit 0\n")
         let c = coordinator()
         c.start(name: "zoom")
         await source.awaitStart()

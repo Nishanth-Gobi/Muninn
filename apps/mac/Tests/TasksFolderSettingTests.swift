@@ -7,7 +7,7 @@ final class TasksFolderSettingTests: XCTestCase {
     private var userDefaults: UserDefaults!
 
     override func setUp() {
-        suiteName = "AndrewDictateTests.TasksFolder.\(UUID().uuidString)"
+        suiteName = "MuninnTests.TasksFolder.\(UUID().uuidString)"
         userDefaults = UserDefaults(suiteName: suiteName)!
         userDefaults.removePersistentDomain(forName: suiteName)
     }

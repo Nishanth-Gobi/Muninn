@@ -64,13 +64,13 @@ jobs:
 
       - name: test
         run: |
-          xcodebuild -project AndrewDictate.xcodeproj -scheme AndrewDictate \
+          xcodebuild -project Muninn.xcodeproj -scheme Muninn \
             -configuration Debug test -destination 'platform=macOS' \
             -derivedDataPath .build
 
       - name: build release
         run: |
-          xcodebuild -project AndrewDictate.xcodeproj -scheme AndrewDictate \
+          xcodebuild -project Muninn.xcodeproj -scheme Muninn \
             -configuration Release build -derivedDataPath .build
 
       - name: sign
@@ -110,17 +110,17 @@ jobs:
           STAGE="$(mktemp -d)"
           cp -R "$APP" "$STAGE/"
           ln -s /Applications "$STAGE/Applications"
-          if [ -f art/AndrewDictate.icns ]; then
-            cp art/AndrewDictate.icns "$STAGE/.VolumeIcon.icns"
+          if [ -f art/Muninn.icns ]; then
+            cp art/Muninn.icns "$STAGE/.VolumeIcon.icns"
             SetFile -a C "$STAGE" 2>/dev/null || true
           fi
-          hdiutil create -volname "Andrew Dictate" -srcfolder "$STAGE" -ov -format UDZO "AndrewDictate-$VERSION.dmg"
-          shasum -a 256 "AndrewDictate-$VERSION.dmg" | awk '{print $1}' > dmg.sha256
+          hdiutil create -volname "Andrew Dictate" -srcfolder "$STAGE" -ov -format UDZO "Muninn-$VERSION.dmg"
+          shasum -a 256 "Muninn-$VERSION.dmg" | awk '{print $1}' > dmg.sha256
           echo "dmg sha256: $(cat dmg.sha256)"
 
       - name: version smoke
         run: |
-          MOUNT="$(hdiutil attach "AndrewDictate-$VERSION.dmg" -nobrowse -readonly | grep -o '/Volumes/.*' | tail -1)"
+          MOUNT="$(hdiutil attach "Muninn-$VERSION.dmg" -nobrowse -readonly | grep -o '/Volumes/.*' | tail -1)"
           ACTUAL="$(defaults read "$MOUNT/Andrew Dictate.app/Contents/Info.plist" CFBundleShortVersionString)"
           hdiutil detach "$MOUNT" -quiet
           if [ "$ACTUAL" != "$VERSION" ]; then
@@ -135,7 +135,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: andrew-dictate-dmg
-          path: apps/mac/AndrewDictate-*.dmg
+          path: apps/mac/Muninn-*.dmg
           retention-days: 14
 
       # three lines a person wrote, the commit log folded underneath, and the
@@ -185,7 +185,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "AndrewDictate-$VERSION.dmg" \
+          gh release create "$GITHUB_REF_NAME" "Muninn-$VERSION.dmg" \
             --title "Andrew Dictate $VERSION" \
             --verify-tag \
             --notes-file notes.md

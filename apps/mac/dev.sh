@@ -7,7 +7,7 @@
 # release and installing it on a second mac.
 #
 # Three things make that unnecessary:
-#   * the Debug configuration builds "Andrew Dictate Dev" as gg.jass.dictate.dev,
+#   * the Debug configuration builds "Andrew Dictate Dev" as com.nishanthgobi.muninn.dev,
 #     so it has its own permissions, its own settings and its own data
 #   * it is signed with a *stable* identity, so its designated requirement does
 #     not change between builds and the grants survive a rebuild
@@ -41,8 +41,8 @@ echo "▸ building Debug   (signing as: ${IDENTITY})"
 # the packages optimized, the app not: a dev build dictates at the speed the
 # shipped one does, and the app's own code still debugs (dev-packages.xcconfig).
 xcodebuild build \
-  -project AndrewDictate.xcodeproj \
-  -scheme AndrewDictate \
+  -project Muninn.xcodeproj \
+  -scheme Muninn \
   -configuration Debug \
   -xcconfig dev-packages.xcconfig \
   -destination 'platform=macOS,arch=arm64' \
@@ -69,9 +69,9 @@ open "$INSTALL_PATH"
 
 cat <<NOTE
 
-running: ${APP_NAME}  (gg.jass.dictate.dev)
+running: ${APP_NAME}  (com.nishanthgobi.muninn.dev)
   data:  ~/Library/Application Support/Andrew Dictate Dev/
-  logs:  log stream --predicate 'subsystem == "gg.jass.dictate.dev"'
+  logs:  log stream --predicate 'subsystem == "com.nishanthgobi.muninn.dev"'
 
 the shipped app is untouched — separate permissions, separate archive.
 NOTE

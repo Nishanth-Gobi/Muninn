@@ -8,7 +8,7 @@ final class KeepMeetingAudioSettingTests: XCTestCase {
     private var userDefaults: UserDefaults!
 
     override func setUp() {
-        suiteName = "AndrewDictateTests.KeepMeetingAudio.\(UUID().uuidString)"
+        suiteName = "MuninnTests.KeepMeetingAudio.\(UUID().uuidString)"
         userDefaults = UserDefaults(suiteName: suiteName)!
         userDefaults.removePersistentDomain(forName: suiteName)
     }
@@ -37,7 +37,7 @@ final class KeepMeetingAudioSettingTests: XCTestCase {
     /// a value a later build wrote, and this one has no name for, is the
     /// default: never a meeting kept longer than anyone chose.
     func testAChoiceThisBuildDoesNotKnowIsADay() {
-        userDefaults.set("forever", forKey: "AndrewDictate.keepMeetingAudio")
+        userDefaults.set("forever", forKey: "Muninn.keepMeetingAudio")
 
         XCTAssertEqual(AppSettings(userDefaults: userDefaults).keepMeetingAudio, .oneDay)
     }

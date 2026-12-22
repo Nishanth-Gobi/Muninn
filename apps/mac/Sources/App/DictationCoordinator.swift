@@ -1395,7 +1395,7 @@ final class DictationCoordinator: ObservableObject {
             distributedNotificationObservers.append(observer)
         }
 
-        // a second copy just refused to run and quit (AndrewDictateApp): it
+        // a second copy just refused to run and quit (MuninnApp): it
         // cannot draw anything itself, so the copy that is running says where
         // it is. 2 s, like the other pill that points somewhere — the 1.2 s
         // default is not long enough to read a sentence.
@@ -2362,7 +2362,7 @@ extension DictationCoordinator {
     /// Development only, compiled out of release like the lamp lab: a
     /// meeting a script can start and stop without the mouse, so a check of
     /// the real tap can run end to end. `notifyutil -p
-    /// gg.jass.dictate.dev.meeting.toggle` does what the menu would —
+    /// com.nishanthgobi.muninn.dev.meeting.toggle` does what the menu would —
     /// `record a meeting`, or `stop recording` while one runs.
     private func listenForTheMeetingToggle() {
         var token: Int32 = 0
@@ -2376,7 +2376,7 @@ extension DictationCoordinator {
     }
 
     /// Development only, beside the toggle: `notifyutil -p
-    /// gg.jass.dictate.dev.meeting.probe-sweep` during a meeting plays the
+    /// com.nishanthgobi.muninn.dev.meeting.probe-sweep` during a meeting plays the
     /// quiet probe at five levels and logs what the tap heard of each
     /// (measurement 02). Without a meeting it does nothing.
     private func listenForTheProbeSweep() {
@@ -2391,7 +2391,7 @@ extension DictationCoordinator {
         }
     }
 
-    /// Development only: `notifyutil -p gg.jass.dictate.dev.meeting.lose-tap`
+    /// Development only: `notifyutil -p com.nishanthgobi.muninn.dev.meeting.lose-tap`
     /// during a meeting takes its tap for dead and rebuilds it.
     private func listenForTheTapLoss() {
         var token: Int32 = 0
@@ -3027,7 +3027,7 @@ extension DictationCoordinator {
     /// Development only, compiled out of release like the meeting toggle:
     /// the call watcher's two suggestions and the nudge, faked, so the
     /// pill's questions can be seen and clicked without a call or an hour
-    /// of silence. `notifyutil -p gg.jass.dictate.dev.call.suggest-record`
+    /// of silence. `notifyutil -p com.nishanthgobi.muninn.dev.call.suggest-record`
     /// is a zoom call beginning, `….call.suggest-stop` one ending under a
     /// recording, `….meeting.nudge` the quiet hour running out.
     private func listenForTheCallChecks() {
