@@ -41,12 +41,14 @@ to update: change the code, run `./build-local.sh`, quit the app from the menu b
 ### on another mac
 
 ```sh
-brew install --cask nishanth-gobi/tap/muninn
+brew tap nishanth-gobi/tap
+brew trust nishanth-gobi/tap
+brew install --cask muninn
 xattr -dr com.apple.quarantine "/Applications/Muninn.app"
 open "/Applications/Muninn.app"
 ```
 
-any apple silicon mac on macOS 26. every release is built, tested and signed by github with the same certificate as your own builds, then the [tap](https://github.com/Nishanth-Gobi/homebrew-tap) is bumped to it. the app is not notarized, so `xattr` clears the downloaded mark once; without it macOS asks you to allow it under privacy & security. `brew upgrade --cask muninn` updates it, and the permissions carry over because the signer stays the same.
+any apple silicon mac on macOS 26. every release is built, tested and signed by github with the same certificate as your own builds, then the [tap](https://github.com/Nishanth-Gobi/homebrew-tap) is bumped to it. homebrew loads nothing from a tap you have not trusted, hence `brew trust`, once per mac. the app is not notarized, so `xattr` clears the downloaded mark once; without it macOS asks you to allow it under privacy & security. `brew upgrade --cask muninn` updates it, and the permissions carry over because the signer stays the same.
 
 to build there instead, the steps above work too: copy `~/.muninn-signing` across first if you want every mac to sign with the same certificate.
 

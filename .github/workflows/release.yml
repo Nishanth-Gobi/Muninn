@@ -172,7 +172,7 @@ jobs:
             echo
             echo '---'
             echo
-            echo "install: \`brew install --cask nishanth-gobi/tap/muninn\`, or open the dmg and drag the app to applications. then \`xattr -dr com.apple.quarantine \"/Applications/Muninn.app\"\` and \`open \"/Applications/Muninn.app\"\`. no dock icon — look for muninn in your menu bar."
+            echo "install: \`brew tap nishanth-gobi/tap\`, \`brew trust nishanth-gobi/tap\`, then \`brew install --cask muninn\`; or open the dmg and drag the app to applications. then \`xattr -dr com.apple.quarantine \"/Applications/Muninn.app\"\` and \`open \"/Applications/Muninn.app\"\`. no dock icon — look for muninn in your menu bar."
             echo
             echo "update: \`brew upgrade --cask muninn\`, or the same again over the old one. your permissions carry over, because the signer is the same."
             echo
