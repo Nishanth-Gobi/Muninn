@@ -1,6 +1,10 @@
-# muninn
+<p align="center"><img src="apps/mac/art/icon_256.png" width="160" alt="muninn, a brush-drawn raven in ink on bone"></p>
+
+<h1 align="center">muninn</h1>
 
 a mac menu bar app for talking to your computer, and for remembering what was said. named after one of odin's two ravens: muninn, *memory*, who flies over the world each day and comes back to tell him what happened.
+
+everything runs on your mac: the speech model (parakeet ultra, ~600 mb, shared by both jobs) is downloaded once, and nothing you say leaves the machine.
 
 ## dictate
 
@@ -34,8 +38,14 @@ a build made on your mac is never marked as downloaded, so it needs no `xattr`. 
 
 to update: change the code, run `./build-local.sh`, quit the app from the menu bar, then `ditto` and `open` again. the app never checks for updates on its own.
 
+### on another mac
+
+the same steps work on any apple silicon mac on macOS 26. copy `~/.muninn-signing` across first if you want every mac to sign with the same certificate; otherwise `./signing-setup.sh` makes one there. `brew install --cask nishanth-gobi/tap/muninn` is planned and not published yet.
+
 ## credits
+
+the raven is drawn for muninn, in `apps/mac/art/logo.svg`, with a cut for the menu bar in `logo-small.svg`.
 
 muninn began as a fork of [andrew dictate](https://github.com/jassuwu/andrew-dictate), [mit](LICENSE).
 
-[FluidAudio](https://github.com/FluidInference/FluidAudio) apache-2.0 · [parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) cc-by-4.0 · [WhisperKit](https://github.com/argmaxinc/WhisperKit) mit · [whisper](https://github.com/openai/whisper) mit · [whistle](https://huggingface.co/Cactus-Compute/whistle) apache-2.0 · [silero vad](https://github.com/snakers4/silero-vad) mit
+[FluidAudio](https://github.com/FluidInference/FluidAudio) apache-2.0 · [parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) cc-by-4.0 · [parakeet ultra](https://huggingface.co/moondream/parakeet-ultra) cc-by-4.0 · [WhisperKit](https://github.com/argmaxinc/WhisperKit) mit · [whisper](https://github.com/openai/whisper) mit · [whistle](https://huggingface.co/Cactus-Compute/whistle) apache-2.0 · [silero vad](https://github.com/snakers4/silero-vad) mit
