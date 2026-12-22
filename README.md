@@ -1,35 +1,6 @@
-# andrew dictate
+# muninn
 
-a mac app. it's alpha. the words and the formatting aren't always right, and [they get better over time](https://dictate.jass.gg/changelog).
-
-## this fork
-
-[the original](https://github.com/jassuwu/andrew-dictate) plus meetings filed by task. the rest of this page is the original's, and its brew install and updates give you the original, not this.
-
-- **tasks:** settings › meetings › *your tasks are in*. pick the folder your task folders are in. a meeting recorded for a task is saved in its `context/meetings/`, and history groups meetings by task.
-- **context.md:** settings › meetings › *after a meeting is saved, run*. pick `apps/mac/Tools/task-context/update-context`. it [has claude read each transcript](apps/mac/Tools/task-context/README.md) and keeps the decisions, asks and to-dos in the task's `context/context.md`.
-- **updates:** none in the app, so nothing can replace this one with the original. rebuild to update.
-
-### build and install
-
-no xcode needed, only the command line tools (`xcode-select --install`). from the repo:
-
-```sh
-cd apps/mac
-./signing-setup.sh
-./build-local.sh
-ditto ".build-local/Andrew Dictate.app" "/Applications/Andrew Dictate.app"
-open "/Applications/Andrew Dictate.app"
-```
-
-- `./signing-setup.sh` makes a certificate of your own, once. every build is signed with it, so macOS keeps the mic and accessibility permissions from one build to the next. it lives in `~/.andrew-dictate-signing`: back that folder up, because a new one means granting the permissions again.
-- `./build-local.sh` builds the app into `apps/mac/.build-local`. the first build takes several minutes.
-- `ditto` copies it into applications with its signature intact.
-- `open` starts it. setup asks for the permissions, then it lives in the menu bar.
-
-a build made on your mac is never marked as downloaded, so it needs no `xattr`. two things differ from the original's xcode build: the images are loose files rather than an asset catalog, and controls the app does not colour itself use your system accent instead of gold.
-
-to update: change the code, run `./build-local.sh`, quit the app from its badge, then `ditto` and `open` again.
+a mac menu bar app for talking to your computer, and for remembering what was said. named after one of odin's two ravens: muninn, *memory*, who flies over the world each day and comes back to tell him what happened.
 
 ## dictate
 
@@ -37,37 +8,34 @@ hold `fn`, talk, let go. the text lands where your cursor is, in any app. double
 
 ## meetings
 
-press record in the menu bar, or say yes when the app asks at the start of a call. it never starts by itself. your mic is you, and whatever the mac plays is them. press stop and you get one markdown file with the speakers split out, in english by default. point your agent at the folder. settings can run a script of yours after each meeting is saved.
+press record in the menu bar, or say yes when the app asks at the start of a call. it never starts by itself. your mic is you, and whatever the mac plays is them. press stop and you get one markdown file with the speakers split out.
 
-## install
+- **tasks:** settings › meetings › *your tasks are in*. pick the folder your task folders are in. a meeting recorded for a task is saved in its `context/meetings/`, and history groups meetings by task.
+- **context.md:** settings › meetings › *after a meeting is saved, run*. pick `apps/mac/Tools/task-context/update-context`. it [has claude read each transcript](apps/mac/Tools/task-context/README.md) and keeps the decisions, asks and to-dos in the task's `context/context.md`.
 
-```sh
-brew install --cask jassuwu/tap/andrew-dictate
-```
+## build and install
 
-apple silicon, macOS 26. i'm broke, so i didn't pay apple $99 to sign this. run this once:
-
-```sh
-xattr -dr com.apple.quarantine "/Applications/Andrew Dictate.app"
-open "/Applications/Andrew Dictate.app"
-```
-
-there's no dock icon. it lives in the menu bar as the gold badge. setup asks which jobs you want: dictation (~460 mb), and meetings (~2.9 gb) if you tick it.
-
-no brew? get the dmg from [releases](https://github.com/jassuwu/andrew-dictate/releases). when macOS refuses to open it, click `open anyway` in system settings › privacy & security.
-
-## update
-
-the menu says when there's a new version. if you installed with brew, a click on it updates the app. or:
+apple silicon, macOS 26. no xcode needed, only the command line tools (`xcode-select --install`). from the repo:
 
 ```sh
-brew upgrade --cask jassuwu/tap/andrew-dictate
+cd apps/mac
+./signing-setup.sh
+./build-local.sh
+ditto ".build-local/Muninn.app" "/Applications/Muninn.app"
+open "/Applications/Muninn.app"
 ```
 
-to know, the app sends its version to dictate.jass.gg once a day, and nothing else. settings › general turns that off.
+- `./signing-setup.sh` makes a certificate of your own, once. every build is signed with it, so macOS keeps the mic and accessibility permissions from one build to the next. it lives in `~/.muninn-signing`: back that folder up, because a new one means granting the permissions again.
+- `./build-local.sh` builds the app into `apps/mac/.build-local`. the first build takes several minutes.
+- `ditto` copies it into applications with its signature intact.
+- `open` starts it. setup asks for the permissions and which jobs you want: dictation (~460 mb), and meetings (~2.9 gb with the default model) if you tick it. then it lives in the menu bar, with no dock icon.
+
+a build made on your mac is never marked as downloaded, so it needs no `xattr`. two things differ from an xcode build: the images are loose files rather than an asset catalog, and controls the app does not colour itself use your system accent.
+
+to update: change the code, run `./build-local.sh`, quit the app from the menu bar, then `ditto` and `open` again. the app never checks for updates on its own.
 
 ## credits
 
-[FluidAudio](https://github.com/FluidInference/FluidAudio) apache-2.0 · [parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) cc-by-4.0 · [WhisperKit](https://github.com/argmaxinc/WhisperKit) mit · [whisper](https://github.com/openai/whisper) mit · [whistle](https://huggingface.co/Cactus-Compute/whistle) apache-2.0 · [silero vad](https://github.com/snakers4/silero-vad) mit
+muninn began as a fork of [andrew dictate](https://github.com/jassuwu/andrew-dictate), [mit](LICENSE).
 
-[mit](https://github.com/jassuwu/andrew-dictate/blob/main/LICENSE), so fork it if you want it different. made by [jass](https://jass.gg).
+[FluidAudio](https://github.com/FluidInference/FluidAudio) apache-2.0 · [parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) cc-by-4.0 · [WhisperKit](https://github.com/argmaxinc/WhisperKit) mit · [whisper](https://github.com/openai/whisper) mit · [whistle](https://huggingface.co/Cactus-Compute/whistle) apache-2.0 · [silero vad](https://github.com/snakers4/silero-vad) mit

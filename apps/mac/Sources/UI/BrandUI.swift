@@ -70,7 +70,7 @@ enum BrandUI {
     )
     static let bodyFont = Font.system(size: 13)
 
-    // three roles, borrowed from jass.gg: paper (SF — prose, controls),
+    // three roles, borrowed from the original's site: paper (SF — prose, controls),
     // machine (Ioskeley Mono — anything factual: keys, versions, numbers),
     // hand (Excalifont — a signature, and nothing else; anywhere else a
     // hand font reads as a gimmick). fonts ship in Resources/Fonts (OFL).

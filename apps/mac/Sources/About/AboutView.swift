@@ -80,9 +80,9 @@ struct AboutView: View {
                     .frame(width: 96, height: 96)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("andrew")
+            .accessibilityLabel("muninn")
 
-            Text("Andrew Dictate")
+            Text("Muninn")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(BrandUI.textPrimary)
                 .padding(.top, 10)
@@ -121,8 +121,8 @@ struct AboutView: View {
                 .tint(BrandUI.gold.opacity(0.85))
                 .help(Self.licenceTooltip)
 
-            // a name in a hand font is a signature (jass.gg's role
-            // system) — the one place the hand font is allowed.
+            // a name in a hand font is a signature — the one place the hand
+            // font is allowed.
             Text(signatureMarkdown)
                 .font(BrandUI.handFont(size: 15))
                 .foregroundStyle(BrandUI.textSecondary)
@@ -138,7 +138,7 @@ struct AboutView: View {
     }
 
     /// one slot, two lines. the tagline is the screen; the lifetime word
-    /// count is the reward for poking andrew.
+    /// count is the reward for poking muninn.
     @ViewBuilder
     private var taglineOrRecord: some View {
         ZStack {
@@ -161,7 +161,7 @@ struct AboutView: View {
         let count = settings.totalWordsDictated.formatted(
             .number.grouping(.automatic)
         )
-        return "andrew has typed \(count) words. undefeated."
+        return "muninn has kept \(count) of your words."
     }
 
     // single literals, not `+` chains: a chain of eight string literals
@@ -192,11 +192,10 @@ struct AboutView: View {
 
     private var signatureMarkdown: AttributedString {
         let markdown =
-            "[made by jass](https://jass.gg) · "
-            + "[open source]"
-            + "(https://github.com/jassuwu/andrew-dictate)"
+            "[made by nishanth](https://nishanthgobi.com) · "
+            + "[source](https://github.com/Nishanth-Gobi/muninn)"
         return (try? AttributedString(markdown: markdown))
-            ?? AttributedString("made by jass")
+            ?? AttributedString("made by nishanth")
     }
 
     private func copyVersion() {

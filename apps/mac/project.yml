@@ -52,7 +52,7 @@ targets:
       - package: WhisperKit
     settings:
       base:
-        PRODUCT_NAME: Andrew Dictate
+        PRODUCT_NAME: Muninn
         PRODUCT_MODULE_NAME: Muninn
         PRODUCT_BUNDLE_IDENTIFIER: com.nishanthgobi.muninn
         # apple silicon only, as the spec has always said. the intel slice
@@ -78,7 +78,7 @@ targets:
         # permissions or writing to the same archive.
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: com.nishanthgobi.muninn.dev
-          PRODUCT_NAME: Andrew Dictate Dev
+          PRODUCT_NAME: Muninn Dev
           # xcode's own signing runs *after* every script phase, so it would
           # overwrite the re-sign below with a fresh ad-hoc one. off, then;
           # the script signs, with the real identity or ad hoc as a fallback.
@@ -111,10 +111,10 @@ targets:
         # its own data. the guard is in code instead
         # (Capabilities.refusesASecondInstance).
         LSMinimumSystemVersion: "26.0"
-        NSHumanReadableCopyright: "© 2026 jass. MIT license."
+        NSHumanReadableCopyright: "© 2026 Nishanth Gobi and the original authors. MIT license."
         ATSApplicationFontsPath: Fonts
-        NSMicrophoneUsageDescription: "andrew dictate uses your microphone for local dictation. with pre-roll on, the mic stays warm while the app runs."
-        NSDocumentsFolderUsageDescription: "andrew dictate writes your meeting transcripts here."
+        NSMicrophoneUsageDescription: "muninn uses your microphone for local dictation. with pre-roll on, the mic stays warm while the app runs."
+        NSDocumentsFolderUsageDescription: "muninn writes your meeting transcripts here."
 
   MuninnTests:
     type: bundle.unit-test

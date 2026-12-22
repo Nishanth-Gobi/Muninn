@@ -41,7 +41,7 @@ struct RemovalView: View {
             Divider().overlay(BrandUI.hairline)
 
             Toggle(
-                "also move Andrew Dictate to the trash",
+                "also move Muninn to the trash",
                 isOn: $viewModel.alsoTrashTheApp
             )
             .font(BrandUI.bodyFont)

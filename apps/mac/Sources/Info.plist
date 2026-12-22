@@ -27,10 +27,10 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSDocumentsFolderUsageDescription</key>
-	<string>andrew dictate writes your meeting transcripts here.</string>
+	<string>muninn writes your meeting transcripts here.</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>© 2026 jass. MIT license.</string>
+	<string>© 2026 Nishanth Gobi and the original authors. MIT license.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>andrew dictate uses your microphone for local dictation. with pre-roll on, the mic stays warm while the app runs.</string>
+	<string>muninn uses your microphone for local dictation. with pre-roll on, the mic stays warm while the app runs.</string>
 </dict>
 </plist>

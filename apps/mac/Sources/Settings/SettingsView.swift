@@ -442,7 +442,7 @@ struct SettingsView: View {
             // the pane used to open with an unlabelled grid, so the two
             // rules it already keeps — whole words, any capitalisation —
             // were things you found out by being confused.
-            Text("when andrew hears the word on the left, it writes the one on the right. whole words only, capitals don’t matter — this still applies with cleanup off.")
+            Text("when muninn hears the word on the left, it writes the one on the right. whole words only, capitals don’t matter — this still applies with cleanup off.")
                 .font(.system(size: 11))
                 .foregroundStyle(BrandUI.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -939,7 +939,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 13) {
             SettingsToggleRow(
                 "launch at login",
-                explanation: "starts Andrew Dictate when you sign in.",
+                explanation: "starts Muninn when you sign in.",
                 isOn: Binding(
                     get: { loginItem.isEnabled },
                     set: { loginItem.setEnabled($0) }
@@ -972,7 +972,7 @@ struct SettingsView: View {
 
                     Spacer(minLength: 8)
 
-                    Button("remove Andrew Dictate…") {
+                    Button("remove Muninn…") {
                         showsRemoval = true
                     }
                 }
@@ -1173,7 +1173,7 @@ private struct DictionaryEditor: View {
                             Text("learned")
                                 .font(.caption)
                                 .foregroundStyle(BrandUI.textSecondary)
-                                .help("andrew added this after you fixed the same word twice. remove it and it won’t come back.")
+                                .help("muninn added this after you fixed the same word twice. remove it and it won’t come back.")
                             // one click, and the same never-again as the
                             // menu's undo: the store remembers the pair.
                             Button {
@@ -1185,7 +1185,7 @@ private struct DictionaryEditor: View {
                             }
                             .buttonStyle(.plain)
                             .foregroundStyle(BrandUI.textSecondary)
-                            .help("remove it. andrew won’t learn it again.")
+                            .help("remove it. muninn won’t learn it again.")
                             .accessibilityLabel("undo learned: \(entry.right)")
                         }
                     }
@@ -1199,7 +1199,7 @@ private struct DictionaryEditor: View {
                 if store.entries.isEmpty {
                     // an unreadable file is not an empty dictionary, and
                     // must never be invited to look like one.
-                    Text(store.lastFailure ?? "teach andrew a word.")
+                    Text(store.lastFailure ?? "teach muninn a word.")
                         .font(.caption)
                         .foregroundStyle(
                             store.lastFailure == nil
@@ -1288,7 +1288,7 @@ private struct DictionaryEditor: View {
             Text(
                 """
                 the file has \(words(pending.entries.count)). you’ve taught \
-                andrew \(words(pending.existingCount)).
+                muninn \(words(pending.existingCount)).
                 """
             )
         }
@@ -1303,7 +1303,7 @@ private struct DictionaryEditor: View {
         VStack(alignment: .leading, spacing: 6) {
             BrandSectionHeader("did it get these right?")
 
-            Text("words you said more than once that andrew doesn’t know. teach it the ones it got wrong.")
+            Text("words you said more than once that muninn doesn’t know. teach it the ones it got wrong.")
                 .font(.caption)
                 .foregroundStyle(BrandUI.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

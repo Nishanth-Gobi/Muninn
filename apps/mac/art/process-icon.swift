@@ -3,7 +3,7 @@ import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
 
-// andrew dictate — icon pipeline from the two drawings: logo.svg, and
+// muninn — icon pipeline from the two drawings: logo.svg, and
 // logo-small.svg, its cut for 32 px and under. each draws the whole tile, edge
 // to edge and corners included, so all this does is stand a drawing on a
 // canvas. emits EXACT-pixel PNGs via CGBitmapContext (NSImage.lockFocus

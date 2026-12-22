@@ -900,7 +900,7 @@ final class CoreAudioMeetingSource: MeetingAudioSource, @unchecked Sendable {
             let description = CATapDescription(stereoGlobalTapButExcludeProcesses: [])
             description.isPrivate = true
             description.muteBehavior = .unmuted
-            description.name = "andrew dictate meeting tap"
+            description.name = "muninn meeting tap"
 
             var tapID = AudioObjectID(0)
             try check(AudioHardwareCreateProcessTap(description, &tapID), "AudioHardwareCreateProcessTap", at: progress.stage)
@@ -934,7 +934,7 @@ final class CoreAudioMeetingSource: MeetingAudioSource, @unchecked Sendable {
                 : [kAudioSubDeviceUIDKey: part, kAudioSubDeviceDriftCompensationKey: true]
         }
         var aggregate: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "andrew dictate meeting",
+            kAudioAggregateDeviceNameKey: "muninn meeting",
             kAudioAggregateDeviceUIDKey: uid,
             kAudioAggregateDeviceMainSubDeviceKey: parts[0],
             kAudioAggregateDeviceIsPrivateKey: true,

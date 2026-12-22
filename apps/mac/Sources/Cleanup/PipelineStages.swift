@@ -84,7 +84,7 @@ struct PipelineSelection: Equatable, Sendable {
 /// do with it, so the diagram isn't two boxes that say the same thing.
 enum PipelineSample {
     static let text =
-        "send it to jass at jass dot gg comma and say we shipped "
+        "send it to sam at example dot com comma and say we shipped "
             + "five hundred dollars of credits period"
 
     /// the markers, read out of the transform itself: the line settings

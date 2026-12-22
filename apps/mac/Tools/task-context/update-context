@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """keeps a task's context.md up to date with its meetings.
 
-pick this file in andrew dictate under settings > meetings > "after a meeting
+pick this file in muninn under settings > meetings > "after a meeting
 is saved, run". by hand: update-context <transcript.md>
 
 it only touches a transcript in <task>/context/meetings/. claude reads it with

@@ -206,7 +206,7 @@ final class AppSettingsTests: XCTestCase {
     func testTheOldFolderIsPinnedIntoDefaults() {
         let (userDefaults, suiteName) = makeUserDefaults()
         defer { userDefaults.removePersistentDomain(forName: suiteName) }
-        let legacy = URL(fileURLWithPath: "/tmp/andrew-legacy", isDirectory: true)
+        let legacy = URL(fileURLWithPath: "/tmp/muninn-legacy", isDirectory: true)
 
         let settings = AppSettings(
             userDefaults: userDefaults,
@@ -241,7 +241,7 @@ final class AppSettingsTests: XCTestCase {
         let pinned = AppSettings(
             userDefaults: pinnedDefaults,
             unpickedMeetingsFolder: URL(
-                fileURLWithPath: "/tmp/andrew-legacy", isDirectory: true)
+                fileURLWithPath: "/tmp/muninn-legacy", isDirectory: true)
         )
         XCTAssertTrue(pinned.meetingsFolderWasChosen)
     }

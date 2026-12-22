@@ -30,14 +30,14 @@ enum MenuBarBrandIcon {
     ) -> String? {
         switch look {
         case .idle: nil
-        case .dictating: "Andrew Dictate recording"
-        case .callNotRecorded: "Andrew Dictate, a call is on"
+        case .dictating: "Muninn recording"
+        case .callNotRecorded: "Muninn, a call is on"
         // worn while a meeting gets ready and while one is written out:
         // the menu bar item's label says which.
-        case .gettingReady: "Andrew Dictate busy with a meeting"
-        case .recordingMeeting: "Andrew Dictate recording a meeting"
-        case .meetingProblem: "Andrew Dictate has a problem with the meeting"
-        case .needsSetup: "Andrew Dictate needs setup"
+        case .gettingReady: "Muninn busy with a meeting"
+        case .recordingMeeting: "Muninn recording a meeting"
+        case .meetingProblem: "Muninn has a problem with the meeting"
+        case .needsSetup: "Muninn needs setup"
         }
     }
 
@@ -50,7 +50,7 @@ enum MenuBarBrandIcon {
                 ? "exclamationmark.triangle.fill"
                 : "mic.fill",
             accessibilityDescription: accessibilityDescription(for: look)
-                ?? "Andrew Dictate"
+                ?? "Muninn"
         ) ?? NSImage()
         fallback.isTemplate = true
         return fallback

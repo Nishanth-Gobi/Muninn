@@ -25,7 +25,7 @@ the first build fetches FluidAudio, pinned to the same version as
 .build/release/fidelity passages
 ```
 
-reads `~/Library/Application Support/Andrew Dictate Dev/dictations.jsonl` and
+reads `~/Library/Application Support/Muninn Dev/dictations.jsonl` and
 picks about 20 distinct dictations of 60 to 250 words, spread across that
 range, as things to read aloud. it prints a count and nothing of the text. the
 prompts go to `prompts.json` in the recordings folder below. it will not
@@ -134,5 +134,5 @@ microphone access.
 ## where things are
 
 recordings and prompts are your voice and your own words. they live outside the
-repo, in `~/Library/Application Support/Andrew Dictate Dev/fidelity/`, and are
+repo, in `~/Library/Application Support/Muninn Dev/fidelity/`, and are
 never committed.

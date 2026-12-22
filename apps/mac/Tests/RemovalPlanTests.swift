@@ -11,7 +11,7 @@ final class RemovalPlanTests: XCTestCase {
         try super.setUpWithError()
         root = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
-        support = root.appendingPathComponent("Andrew Dictate Dev", isDirectory: true)
+        support = root.appendingPathComponent("Muninn Dev", isDirectory: true)
         models = root.appendingPathComponent("FluidAudio/Models", isDirectory: true)
         try FileManager.default.createDirectory(
             at: support, withIntermediateDirectories: true

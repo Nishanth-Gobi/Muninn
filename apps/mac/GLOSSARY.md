@@ -1,4 +1,4 @@
-# andrew dictate — glossary
+# muninn — glossary
 
 the domain model. one term, one meaning. if a word isn't here, it doesn't get used in code or docs.
 

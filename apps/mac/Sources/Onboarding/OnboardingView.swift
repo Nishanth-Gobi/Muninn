@@ -103,7 +103,7 @@ final class OnboardingWindowController:
         let hostingController = NSHostingController(rootView: rootView)
         let window = NSWindow(contentViewController: hostingController)
         resizer.window = window
-        window.title = "Andrew Dictate"
+        window.title = "Muninn"
         window.styleMask = [.titled, .closable]
         window.setContentSize(NSSize(width: 460, height: 430))
         window.isReleasedWhenClosed = false
@@ -563,7 +563,7 @@ struct OnboardingView: View {
                 HStack(spacing: 8) {
                     checkbox(isOn: launchAtLogin)
 
-                    Text("start andrew dictate when you sign in")
+                    Text("start muninn when you sign in")
                         .foregroundStyle(
                             launchAtLogin
                                 ? BrandUI.textPrimary
@@ -845,7 +845,7 @@ struct OnboardingView: View {
                     .resizable()
                     .frame(width: 18, height: 18)
                     .accessibilityHidden(true)
-                Text("this badge is andrew, up in your menu bar.")
+                Text("this badge is muninn, up in your menu bar.")
                     .foregroundStyle(BrandUI.textSecondary)
             }
             .font(.caption)
@@ -861,7 +861,7 @@ struct OnboardingView: View {
             permissionRow(
                 "microphone",
                 status: onboarding.microphoneStatus,
-                note: "switch the microphone on for andrew dictate.",
+                note: "switch the microphone on for muninn.",
                 allow: {
                     permissions.requestMicrophoneAccess {
                         await coordinator.requestMicrophoneAccess()
@@ -876,7 +876,7 @@ struct OnboardingView: View {
                 permissionRow(
                     "accessibility",
                     status: onboarding.accessibilityStatus,
-                    note: "find andrew dictate in the list and switch it on.",
+                    note: "find muninn in the list and switch it on.",
                     allow: permissions.requestAccessibilityPrompt,
                     openSettings: permissions.openAccessibilitySettings
                 )
@@ -1179,7 +1179,7 @@ struct OnboardingView: View {
                 // macOS explains this ask better than any line on this card
                 // can, and answering it either way is what registers the app
                 // in privacy › accessibility — so "open settings" arrives at
-                // a list andrew dictate is actually in. Inside the dictation
+                // a list muninn is actually in. Inside the dictation
                 // gate: a meetings-only setup is never asked (SPEC §5).
                 permissions.requestAccessibilityPrompt()
                 coordinator.beginOnboardingEnginePreparation()

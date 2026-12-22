@@ -754,7 +754,7 @@ final class DictationCoordinator: ObservableObject {
     /// Development only (`Capabilities.canResetInPlace`). Wipes this build's
     /// data and settings with no confirmation and restarts, so onboarding can
     /// be tested on the twentieth run without a trip through Finder. Against a
-    /// real archive this would be a foot-gun; against `Andrew Dictate Dev`'s
+    /// real archive this would be a foot-gun; against `Muninn Dev`'s
     /// own folder it is just a fresh start.
     func resetInPlaceForDevelopment() {
         guard Capabilities.current.canResetInPlace else {
@@ -1400,7 +1400,7 @@ final class DictationCoordinator: ObservableObject {
         // it is. 2 s, like the other pill that points somewhere — the 1.2 s
         // default is not long enough to read a sentence.
         let alreadyRunningObserver = distributedCenter.addObserver(
-            forName: .andrewDictateAlreadyRunning,
+            forName: .muninnAlreadyRunning,
             object: nil,
             queue: .main
         ) { [weak self] _ in

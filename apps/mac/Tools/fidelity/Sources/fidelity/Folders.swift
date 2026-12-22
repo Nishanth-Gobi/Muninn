@@ -10,7 +10,7 @@ enum Folders {
 
     /// the dev build's own folder, the same one AppIdentity names.
     static var devSupport: URL {
-        applicationSupport.appendingPathComponent("Andrew Dictate Dev", isDirectory: true)
+        applicationSupport.appendingPathComponent("Muninn Dev", isDirectory: true)
     }
 
     static var history: URL {

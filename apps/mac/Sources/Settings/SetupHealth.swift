@@ -21,7 +21,7 @@ enum SetupHealth {
                 SetupIssue(
                     id: "microphone",
                     title: "microphone",
-                    detail: "andrew can't hear you until macOS allows it."
+                    detail: "muninn can't hear you until macOS allows it."
                 )
             )
         }

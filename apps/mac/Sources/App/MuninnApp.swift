@@ -6,7 +6,7 @@ extension Notification.Name {
     /// the menu bar can say where it is. The bundle id is interpolated
     /// because this is a machine-wide bus: the development build and the
     /// release build must not answer each other.
-    static let andrewDictateAlreadyRunning = Notification.Name(
+    static let muninnAlreadyRunning = Notification.Name(
         "\(AppIdentity.bundleID).alreadyRunning"
     )
 }
@@ -42,7 +42,7 @@ final class AppLifecycleDelegate: NSObject, NSApplicationDelegate {
         // it cannot say anything itself — it is about to be gone — so the
         // copy that is running draws the pill.
         DistributedNotificationCenter.default().postNotificationName(
-            .andrewDictateAlreadyRunning,
+            .muninnAlreadyRunning,
             object: nil,
             deliverImmediately: true
         )
@@ -80,15 +80,15 @@ struct MuninnApp: App {
     /// sentence: what the meeting is doing, or the call nobody records.
     private var menuBarLabel: String {
         if coordinator.needsAttention {
-            return "Andrew Dictate — setup needed"
+            return "Muninn — setup needed"
         }
         if let meeting = coordinator.meetings.phase.spoken {
-            return "Andrew Dictate — \(meeting)"
+            return "Muninn — \(meeting)"
         }
         if let call = coordinator.unrecordedCall {
-            return "Andrew Dictate — call in \(call), not recording"
+            return "Muninn — call in \(call), not recording"
         }
-        return "Andrew Dictate"
+        return "Muninn"
     }
 
     /// `record a meeting`, and under it `record with ▸` when another meeting
@@ -254,7 +254,7 @@ struct MuninnApp: App {
                 .disabled(coordinator.lastHeard == nil)
                 // the only disabled case left is an empty archive, and a
                 // dead row with no sentence explains nothing.
-                .help("after your first dictation — this teaches andrew the word it got wrong.")
+                .help("after your first dictation — this teaches muninn the word it got wrong.")
 
                 // the second time-sensitive row, and it disappears on its
                 // own: the samples of the sentence the model threw on are
@@ -329,7 +329,7 @@ struct MuninnApp: App {
 
             // back from settings (reversing part of ADR 0030, recorded in
             // 0034): the mac-standard home for a menu bar app's identity.
-            Button("about Andrew Dictate") {
+            Button("about Muninn") {
                 coordinator.openAbout()
             }
 
@@ -339,7 +339,7 @@ struct MuninnApp: App {
                 coordinator.copyDiagnostics()
             }
 
-            Button("quit Andrew Dictate") {
+            Button("quit Muninn") {
                 NSApp.terminate(nil)
             }
             .keyboardShortcut("q")

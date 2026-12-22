@@ -5,7 +5,7 @@
 # What it buys is the same signer on every build, and that is what macOS ties
 # the microphone and accessibility permissions to.
 #
-# The certificate and its password stay in ~/.andrew-dictate-signing, readable
+# The certificate and its password stay in ~/.muninn-signing, readable
 # by you alone, in a keychain of their own: your login keychain is not touched.
 # Back that folder up. A new certificate means granting permissions again.
 #
@@ -14,8 +14,8 @@
 #   ./signing-setup.sh --github OWNER/REPO
 set -euo pipefail
 
-NAME="Andrew Dictate Signing"
-DIR="${MUNINN_SIGNING_DIR:-$HOME/.andrew-dictate-signing}"
+NAME="Muninn Signing"
+DIR="${MUNINN_SIGNING_DIR:-$HOME/.muninn-signing}"
 KEYCHAIN="$DIR/signing.keychain-db"
 
 if [ -f "$DIR/signing.p12" ]; then
